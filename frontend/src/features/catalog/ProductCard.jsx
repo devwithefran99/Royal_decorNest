@@ -1,0 +1,59 @@
+import { Link } from 'react-router'
+import { motion } from 'framer-motion'
+import { Plus, Truck } from 'lucide-react'
+import ProductArt from '../../components/ui/ProductArt'
+import TiltCard from '../../components/ui/TiltCard'
+import { useCart } from '../../store/cartStore'
+import { finalPrice } from '../../api/catalog'
+import { formatPrice } from '../../lib/format'
+
+export default function ProductCard({ product, index = 0 }) {
+  const add = useCart((s) => s.add)
+  const onSale = product.salePrice && product.salePrice < product.price
+  const off = onSale ? Math.round((1 - product.salePrice / product.price) * 100) : 0
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.7, delay: (index % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      className="group"
+    >
+      <TiltCard className="overflow-hidden rounded-2xl border border-line bg-surface" max={6}>
+        <Link to={`/products/${product.slug}`} className="block aspect-[4/5] overflow-hidden">
+          <ProductArt
+            art={product.art}
+            label={product.name}
+            className="h-full w-full transition-transform duration-[1.2s] ease-out group-hover:scale-110"
+          />
+        </Link>
+        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+          {onSale && <span className="rounded-full bg-gold-400 px-2.5 py-1 text-[10px] font-bold text-ink">-{off}%</span>}
+          {product.isNew && (
+            <span className="rounded-full bg-ink/70 px-2.5 py-1 text-[10px] font-semibold text-gold-200 backdrop-blur">NEW</span>
+          )}
+        </div>
+        <button
+          onClick={() => add(product, { color: product.colors[0], size: product.sizes[0] })}
+          className="absolute right-3 bottom-3 grid h-11 w-11 translate-y-3 place-items-center rounded-full bg-gold-400 text-ink opacity-0 shadow-lg transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 focus:translate-y-0 focus:opacity-100 max-md:translate-y-0 max-md:opacity-100"
+          aria-label={`Add ${product.name} to cart`}
+        >
+          <Plus size={18} />
+        </button>
+      </TiltCard>
+      <Link to={`/products/${product.slug}`} className="mt-4 block">
+        <h3 className="font-display text-lg leading-snug transition group-hover:text-gold-400">{product.name}</h3>
+        <div className="mt-1.5 flex items-center gap-2.5">
+          <span className="font-semibold">{formatPrice(finalPrice(product))}</span>
+          {onSale && <span className="text-sm text-muted line-through">{formatPrice(product.price)}</span>}
+          {product.isFreeDelivery && (
+            <span className="ml-auto flex items-center gap-1 text-[11px] text-gold-500 dark:text-gold-300">
+              <Truck size={13} /> Free delivery
+            </span>
+          )}
+        </div>
+      </Link>
+    </motion.article>
+  )
+}

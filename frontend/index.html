@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/logo.webp" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta
+      name="description"
+      content="Royal DecorNest: elegant home decor, kitchen delights and gifts, delivered across Bangladesh. Cash on Delivery available."
+    />
+    <title>Royal DecorNest | Home Decor, Kitchen & Gifts in Bangladesh</title>
+    <script>
+      // Apply the saved theme before the page paints, so there is no flash.
+      try {
+        // Night mode is the brand default; day mode only if the visitor chose it.
+        if (localStorage.getItem('rd-theme') === 'light') {
+          document.documentElement.classList.remove('dark')
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

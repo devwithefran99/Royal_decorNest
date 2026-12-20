@@ -1,0 +1,92 @@
+import { Link } from 'react-router'
+import { Mail, MapPin, Phone } from 'lucide-react'
+import Logo from '../ui/Logo'
+import { SHOP } from '../../lib/format'
+
+const cols = [
+  {
+    title: 'Shop',
+    links: [
+      ['/shop', 'All Products'],
+      ['/category/home-decor', 'Home Decor'],
+      ['/category/kitchen', 'Kitchen'],
+      ['/category/gifts', 'Gifts'],
+    ],
+  },
+  {
+    title: 'Help',
+    links: [
+      ['/page/faq', 'FAQ'],
+      ['/page/shipping-returns', 'Shipping & Returns'],
+      ['/page/privacy', 'Privacy Policy'],
+      ['/page/terms', 'Terms'],
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      ['/about', 'Our Story'],
+      ['/contact', 'Contact'],
+      ['/account', 'My Account'],
+    ],
+  },
+]
+
+export default function Footer() {
+  return (
+    <footer className="relative mt-32 overflow-hidden border-t border-line bg-surface">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-gold-400/10 blur-3xl"
+      />
+      <div className="container-x relative grid gap-12 py-20 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <Logo />
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">
+            Bringing elegance to every corner of your home. Decor, gifts and kitchen delights under one roof.
+          </p>
+          <ul className="mt-6 space-y-3 text-sm text-muted">
+            <li className="flex gap-3">
+              <MapPin size={16} className="mt-0.5 shrink-0 text-gold-400" /> {SHOP.address}
+            </li>
+            <li className="flex gap-3">
+              <Phone size={16} className="mt-0.5 shrink-0 text-gold-400" />
+              <a href={`tel:+${SHOP.phoneIntl}`} className="hover:text-gold-400">
+                {SHOP.phone}
+              </a>
+            </li>
+            <li className="flex gap-3">
+              <Mail size={16} className="mt-0.5 shrink-0 text-gold-400" /> Open every day
+            </li>
+          </ul>
+        </div>
+        {cols.map((c) => (
+          <div key={c.title}>
+            <h3 className="eyebrow">{c.title}</h3>
+            <ul className="mt-5 space-y-3">
+              {c.links.map(([to, label]) => (
+                <li key={to}>
+                  <Link to={to} className="text-sm text-fg/80 transition hover:text-gold-400">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="container-x relative flex flex-col items-center justify-between gap-4 border-t border-line py-6 text-xs text-muted sm:flex-row">
+        <p>© {new Date().getFullYear()} Royal DecorNest. All rights reserved.</p>
+        <div className="flex items-center gap-5">
+          <a href={SHOP.facebook} target="_blank" rel="noreferrer" className="hover:text-gold-400">
+            Facebook
+          </a>
+          <a href={SHOP.tiktok} target="_blank" rel="noreferrer" className="hover:text-gold-400">
+            TikTok
+          </a>
+          <span>Cash on Delivery across Bangladesh</span>
+        </div>
+      </div>
+    </footer>
+  )
+}

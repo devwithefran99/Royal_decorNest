@@ -1,0 +1,152 @@
+@import 'tailwindcss';
+
+/* Dark mode is switched by the `dark` class on <html> (see store/themeStore.js). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Brand colours ----------
+   Semantic colours change with the theme; gold stays the same in both. */
+:root {
+  --bg: #f7f2e9;
+  --surface: #fffdf8;
+  --surface-2: #efe7d8;
+  --fg: #17140f;
+  --muted: #6f6656;
+  --line: rgb(23 20 15 / 0.1);
+}
+.dark {
+  --bg: #0b0b0c;
+  --surface: #131315;
+  --surface-2: #1b1b1e;
+  --fg: #f5efe4;
+  --muted: #a39b8c;
+  --line: rgb(245 239 228 / 0.1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+}
+
+@theme {
+  --color-gold-50: #fdf7e3;
+  --color-gold-200: #f8e39a;
+  --color-gold-300: #f3cf55;
+  --color-gold-400: #e5b52e;
+  --color-gold-500: #c9961c;
+  --color-gold-600: #94680f;
+  --color-ink: #0b0b0c;
+
+  --font-display: 'Inter Variable', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-shimmer: shimmer 4s linear infinite;
+  --animate-blob: blob 10s ease-in-out infinite;
+
+  @keyframes blob {
+    0%, 100% { border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%; transform: rotate(0deg); }
+    33% { border-radius: 60% 40% 38% 62% / 55% 60% 40% 45%; transform: rotate(8deg); }
+    66% { border-radius: 38% 62% 60% 40% / 40% 52% 48% 60%; transform: rotate(-6deg); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% center; }
+    to { background-position: -200% center; }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+  /* Headings use the same clean sans-serif: slightly bolder and tighter. */
+  .font-display {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: var(--color-gold-400);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Gold text with a slow moving shine */
+  .text-gold-shine {
+    background: linear-gradient(110deg, #b07d12 10%, #fbe58a 30%, #e5b52e 50%, #b07d12 70%, #fbe58a 90%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-shimmer);
+  }
+  .container-x {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .container-x { padding-inline: 2rem; }
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-gold-500);
+  }
+  .dark .eyebrow { color: var(--color-gold-400); }
+  .input {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: var(--fg);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input::placeholder { color: var(--muted); opacity: 0.7; }
+  .input:focus {
+    border-color: var(--color-gold-400);
+    box-shadow: 0 0 0 3px rgb(229 181 46 / 0.2);
+  }
+  .grain { position: relative; }
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Lenis smooth scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
