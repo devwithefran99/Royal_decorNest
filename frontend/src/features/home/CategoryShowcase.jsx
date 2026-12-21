@@ -26,7 +26,7 @@ export default function CategoryShowcase() {
 
   return (
     <section className="pt-8 pb-12 sm:py-24">
-      <div className="container-x flex justify-center text-center [&>div]:justify-center [&>div]:mb-6 sm:[&>div]:mb-12">
+      <div className="container-x hidden justify-center text-center [&>div]:justify-center [&>div]:mb-6 sm:flex sm:[&>div]:mb-12">
         <SectionHeading eyebrow="Collections" title={<>Shop by <span className="text-gold-shine">category</span></>} />
       </div>
 

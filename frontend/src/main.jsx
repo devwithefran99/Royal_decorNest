@@ -9,8 +9,12 @@ import '@fontsource/hind-siliguri/600.css'
 import './index.css'
 import { router } from './routes'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
-)
+// index.html shows the preloader and resolves __rdReady as its curtains open,
+// so the page's entrance animations play in view instead of behind it.
+;(window.__rdReady || Promise.resolve()).then(() => {
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>,
+  )
+})

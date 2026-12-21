@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" as="image" href="/logo.webp" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0b0c" />
     <meta
       name="description"
@@ -22,8 +22,223 @@
         }
       } catch (e) {}
     </script>
+
+    <!-- ---------- Preloader ----------
+         Plain CSS in the page itself, so it paints on the very first frame,
+         before the JavaScript bundle arrives. main.jsx waits for window.__rdReady. -->
+    <style>
+      html.rdp-lock { overflow: hidden; }
+      #rdp {
+        --rdp-bg: #f7f2e9; --rdp-fg: #17140f; --rdp-muted: #6f6656;
+        position: fixed; inset: 0; z-index: 9999;
+        display: grid; place-items: center;
+        font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color: var(--rdp-fg);
+        pointer-events: all;
+      }
+      .dark #rdp { --rdp-bg: #0b0b0c; --rdp-fg: #f5efe4; --rdp-muted: #a39b8c; }
+
+      /* Two curtain halves that slide apart on exit */
+      .rdp-half { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--rdp-bg); transition: transform 1s cubic-bezier(.76,0,.24,1); }
+      .rdp-half.top { top: 0; }
+      .rdp-half.bot { bottom: 0; }
+      .rdp-haze { /* soft gold glow behind the logo */
+        position: absolute; left: 50%; top: 50%; width: 80vmin; height: 80vmin; translate: -50% -50%;
+        border-radius: 50%; background: radial-gradient(closest-side, rgb(229 181 46 / .16), transparent);
+        animation: rdp-breathe 3.2s ease-in-out infinite; transition: opacity .5s ease;
+      }
+      #rdp.out .rdp-haze, #rdp.out .rdp-dust { opacity: 0; }
+      .rdp-dust { transition: opacity .4s ease; }
+
+      .rdp-seam {
+        position: absolute; top: 50%; left: 0; right: 0; height: 1px; translate: 0 -50%;
+        background: linear-gradient(90deg, transparent, #fbe58a 30%, #fff6d6 50%, #fbe58a 70%, transparent);
+        box-shadow: 0 0 18px 2px rgb(243 207 85 / .55);
+        transform: scaleX(0); opacity: 0;
+        transition: transform .55s cubic-bezier(.65,0,.35,1), opacity .4s ease;
+      }
+
+      .rdp-stage {
+        position: relative; display: grid; place-items: center; gap: 2.2rem;
+        transition: opacity .45s ease, transform .6s cubic-bezier(.65,0,.35,1), filter .45s ease;
+      }
+
+      /* Orbit rings around the logo */
+      .rdp-orbit { position: relative; display: grid; place-items: center; width: min(78vw, 360px); aspect-ratio: 1; }
+      .rdp-orbit svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      .rdp-ring-a { animation: rdp-spin 2.6s linear infinite; transform-origin: 50% 50%; }
+      .rdp-ring-b { animation: rdp-spin 4.2s linear infinite reverse; transform-origin: 50% 50%; }
+      .rdp-dot { filter: drop-shadow(0 0 6px #f3cf55); }
+
+      /* Logo: wipes in from blur, then a light sweep runs across its shape only */
+      .rdp-logo { position: relative; width: 74%; aspect-ratio: 720 / 272; }
+      .rdp-logo img, .rdp-shine { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .rdp-logo img {
+        object-fit: contain;
+        animation: rdp-reveal 1.1s cubic-bezier(.22,1,.36,1) .15s both;
+      }
+      .rdp-shine {
+        -webkit-mask: url(/logo.webp) center / contain no-repeat; mask: url(/logo.webp) center / contain no-repeat;
+        background: linear-gradient(105deg, transparent 35%, rgb(255 248 220 / .95) 50%, transparent 65%) no-repeat;
+        background-size: 250% 100%;
+        animation: rdp-sweep 2.2s cubic-bezier(.45,0,.2,1) 1s infinite;
+        opacity: .85;
+      }
+
+      /* Gold dust */
+      .rdp-dust { position: absolute; inset: 0; pointer-events: none; }
+      .rdp-dust i {
+        position: absolute; bottom: 18%; width: 3px; height: 3px; border-radius: 50%;
+        background: #fbe58a; box-shadow: 0 0 8px 1px #e5b52e; opacity: 0;
+        animation: rdp-rise var(--d, 3s) ease-in var(--w, 0s) infinite;
+      }
+
+      /* Progress */
+      .rdp-meter { display: grid; justify-items: center; gap: .9rem; width: min(64vw, 240px); }
+      .rdp-bar { position: relative; width: 100%; height: 1px; background: rgb(229 181 46 / .18); overflow: visible; }
+      .rdp-fill {
+        position: absolute; inset: 0; transform-origin: left; transform: scaleX(0);
+        background: linear-gradient(90deg, #94680f, #f3cf55, #fff3c4);
+        box-shadow: 0 0 10px rgb(243 207 85 / .7);
+      }
+      .rdp-row { display: flex; width: 100%; justify-content: space-between; font-size: 10px; letter-spacing: .32em; text-transform: uppercase; color: var(--rdp-muted); }
+      .rdp-pct { font-variant-numeric: tabular-nums; color: #e5b52e; letter-spacing: .12em; }
+
+      /* Exit */
+      #rdp.out .rdp-stage { opacity: 0; transform: scale(.94); filter: blur(8px); }
+      #rdp.out .rdp-seam { transform: scaleX(1); opacity: 1; transition-delay: .2s; }
+      #rdp.open .rdp-half.top { transform: translateY(-100%); }
+      #rdp.open .rdp-half.bot { transform: translateY(100%); }
+      #rdp.open .rdp-seam { opacity: 0; transition-delay: 0s; transition-duration: .5s; }
+      #rdp.open { pointer-events: none; }
+
+      @keyframes rdp-spin { to { transform: rotate(360deg); } }
+      @keyframes rdp-breathe { 50% { opacity: .55; scale: 1.12; } }
+      @keyframes rdp-reveal {
+        from { clip-path: inset(0 100% 0 0); filter: blur(14px); transform: scale(1.08); opacity: 0; }
+        60% { opacity: 1; }
+        to { clip-path: inset(0 0 0 0); transform: scale(1); }
+      }
+      @keyframes rdp-sweep { from { background-position: 160% 0; } 70%, to { background-position: -60% 0; } }
+      @keyframes rdp-rise {
+        0% { opacity: 0; transform: translate(0, 0) scale(.6); }
+        15% { opacity: 1; }
+        100% { opacity: 0; transform: translate(var(--x, 0), -46vh) scale(1.2); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #rdp * { animation: none !important; }
+        .rdp-logo img { clip-path: none; }
+        .rdp-half, .rdp-stage, .rdp-seam { transition: opacity .4s ease !important; }
+        #rdp.open .rdp-half { transform: none; opacity: 0; }
+        #rdp.out .rdp-stage { transform: none; filter: none; }
+      }
+    </style>
+    <noscript><style>#rdp { display: none; } html.rdp-lock { overflow: auto; }</style></noscript>
   </head>
   <body>
+    <div id="rdp" role="status" aria-live="polite" aria-label="Loading Royal DecorNest">
+      <div class="rdp-half top"></div>
+      <div class="rdp-half bot"></div>
+      <div class="rdp-haze" aria-hidden="true"></div>
+      <div class="rdp-seam"></div>
+      <div class="rdp-dust" aria-hidden="true">
+        <i style="left:18%;--d:3.4s;--w:.2s;--x:-12px"></i>
+        <i style="left:27%;--d:2.8s;--w:1.1s;--x:10px"></i>
+        <i style="left:36%;--d:3.8s;--w:.6s;--x:-6px"></i>
+        <i style="left:44%;--d:3.1s;--w:1.6s;--x:14px"></i>
+        <i style="left:52%;--d:2.6s;--w:.4s;--x:-10px"></i>
+        <i style="left:59%;--d:3.6s;--w:1.3s;--x:8px"></i>
+        <i style="left:66%;--d:2.9s;--w:.9s;--x:-14px"></i>
+        <i style="left:74%;--d:3.3s;--w:.1s;--x:6px"></i>
+        <i style="left:82%;--d:3.9s;--w:1.8s;--x:-8px"></i>
+      </div>
+      <div class="rdp-stage">
+        <div class="rdp-orbit" aria-hidden="true">
+          <svg viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="rdp-g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fbe58a" />
+                <stop offset=".5" stop-color="#e5b52e" />
+                <stop offset="1" stop-color="#94680f" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="96" fill="none" stroke="rgb(229 181 46 / .12)" stroke-width=".6" />
+            <g class="rdp-ring-a">
+              <circle cx="100" cy="100" r="96" fill="none" stroke="url(#rdp-g)" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="150 454" />
+              <circle class="rdp-dot" cx="196" cy="100" r="2.2" fill="#fff3c4" />
+            </g>
+            <g class="rdp-ring-b">
+              <circle cx="100" cy="100" r="86" fill="none" stroke="rgb(243 207 85 / .45)" stroke-width=".5" stroke-dasharray="2 6" />
+            </g>
+          </svg>
+          <div class="rdp-logo">
+            <img src="/logo.webp" alt="" width="720" height="272" />
+            <div class="rdp-shine"></div>
+          </div>
+        </div>
+        <div class="rdp-meter">
+          <div class="rdp-bar"><div class="rdp-fill"></div></div>
+          <div class="rdp-row"><span>Home decor · Gifts</span><span class="rdp-pct">0%</span></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Runs the preloader, then resolves window.__rdReady so main.jsx mounts the app
+      // just as the curtains open (so the hero's own intro animation is seen).
+      ;(function () {
+        var el = document.getElementById('rdp')
+        var root = document.documentElement
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        var seen = false
+        try { seen = sessionStorage.getItem('rd-preloaded') === '1' } catch (e) {}
+        // Full show on the first visit of a session, a short one on later reloads.
+        var MIN = reduce ? 300 : seen ? 900 : 2000
+        var MAX = 6000
+        var start = performance.now()
+        var loaded = false
+        var resolveReady
+        window.__rdReady = new Promise(function (r) { resolveReady = r })
+        root.classList.add('rdp-lock')
+
+        // Warm the cache for the first hero image so it does not pop in after the reveal.
+        if (location.pathname === '/') new Image().src = '/Image/' + encodeURIComponent('Crystal Gold Candleholder Trio.webp')
+
+        var fill = el.querySelector('.rdp-fill')
+        var pct = el.querySelector('.rdp-pct')
+        var shown = 0
+        function tick(now) {
+          var t = Math.min((now - start) / MIN, 1)
+          var eased = 1 - Math.pow(1 - t, 3)
+          // Hold at 92% until the page has really loaded.
+          var target = loaded && t >= 1 ? 100 : Math.min(eased * 100, 92)
+          shown += (target - shown) * 0.12
+          if (target === 100 && 100 - shown < 0.6) shown = 100
+          fill.style.transform = 'scaleX(' + shown / 100 + ')'
+          pct.textContent = Math.round(shown) + '%'
+          if (shown === 100 || now - start > MAX) return finish()
+          requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+
+        if (document.readyState === 'complete') loaded = true
+        else window.addEventListener('load', function () { loaded = true })
+
+        var done = false
+        function finish() {
+          if (done) return
+          done = true
+          try { sessionStorage.setItem('rd-preloaded', '1') } catch (e) {}
+          el.classList.add('out')
+          setTimeout(function () {
+            resolveReady()
+            el.classList.add('open')
+            root.classList.remove('rdp-lock')
+          }, reduce ? 150 : 650)
+          setTimeout(function () { el.remove() }, reduce ? 700 : 1800)
+        }
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

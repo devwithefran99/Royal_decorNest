@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import Lenis from 'lenis'
 import Header from './Header'
 import Footer from './Footer'
+import BottomNav from './BottomNav'
 import CartDrawer from '../../features/cart/CartDrawer'
 import FlyToCart from '../../features/cart/FlyToCart'
 
@@ -18,6 +19,9 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      {/* Room under the footer so the mobile bottom nav never covers it */}
+      <div aria-hidden className="h-24 bg-surface lg:hidden" />
+      <BottomNav />
       <CartDrawer />
       <FlyToCart />
       <ScrollRestoration />

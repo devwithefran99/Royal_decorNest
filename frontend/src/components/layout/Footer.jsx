@@ -87,6 +87,17 @@ export default function Footer() {
           <span>Cash on Delivery across Bangladesh</span>
         </div>
       </div>
+      <p className="relative pb-5 text-center text-[11px] text-muted/70">
+        Developed by{' '}
+        <a
+          href="https://erfan-hossen.vercel.app/"
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-gold-600 transition hover:text-gold-400 dark:text-gold-300"
+        >
+          Dev.Erfan
+        </a>
+      </p>
     </footer>
   )
 }
