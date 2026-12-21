@@ -1,0 +1,347 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * Royal DecorNest admin: Sneat-style layout (soft canvas, white cards with
+ * gentle shadows, floating topbar, tinted active menu) in the shop's gold.
+ */
+
+:root {
+    --rd-canvas: #f6f3ee;
+    --rd-card: #ffffff;
+    --rd-shadow: 0 0.1875rem 0.5rem 0 rgb(47 43 61 / 0.1);
+    --rd-shadow-lg: 0 0.375rem 1rem 0 rgb(47 43 61 / 0.12);
+    --rd-radius: 0.625rem;
+    --rd-heading: #3b3428;
+    --rd-text: #6f6656;
+}
+
+.dark {
+    --rd-canvas: #0b0b0c;
+    --rd-card: #161618;
+    --rd-shadow: 0 0.1875rem 0.5rem 0 rgb(0 0 0 / 0.35);
+    --rd-shadow-lg: 0 0.375rem 1rem 0 rgb(0 0 0 / 0.45);
+    --rd-heading: #f5efe4;
+    --rd-text: #a39b8c;
+}
+
+/* ---------- Canvas ---------- */
+.fi-body {
+    background-color: var(--rd-canvas);
+    --topbar-height: 4rem;
+}
+
+/* ---------- Sidebar (full height, logo on top, like Sneat) ---------- */
+.fi-sidebar {
+    @apply bg-[var(--rd-card)]!;
+    box-shadow: var(--rd-shadow);
+}
+
+.fi-sidebar-header-ctn::after {
+    display: none;
+}
+
+.fi-sidebar-nav {
+    @apply px-4 py-4;
+}
+
+.fi-sidebar-group-label {
+    @apply text-[0.7rem] font-semibold tracking-[0.12em] uppercase;
+    color: color-mix(in oklab, var(--rd-text) 75%, transparent);
+}
+
+.fi-sidebar-item-btn {
+    @apply rounded-md px-3 py-2.5;
+
+    & > .fi-sidebar-item-label {
+        color: var(--rd-heading);
+        @apply font-medium;
+    }
+
+    & > .fi-icon {
+        color: var(--rd-text);
+    }
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    @apply bg-primary-500/15! dark:bg-primary-400/15!;
+
+    & > .fi-sidebar-item-label,
+    & > .fi-icon {
+        @apply text-primary-700! dark:text-primary-300!;
+    }
+
+    /* Sneat's bar on the edge of the active item */
+    &::after {
+        content: '';
+        @apply absolute inset-y-1 -end-4 w-1 rounded-s-md bg-primary-500;
+    }
+}
+
+/* ---------- Floating topbar ---------- */
+.fi-topbar-ctn {
+    @apply px-3 pt-3 sm:px-4;
+    background: linear-gradient(to bottom, var(--rd-canvas) 70%, transparent);
+}
+
+/*
+ * Desktop: sidebar runs the full height with the logo on top, and the
+ * topbar floats beside it over the content (Sneat layout). The layout is
+ * pulled up under the topbar, and the content pushed back down.
+ */
+@media (width >= 64rem) {
+    .fi-body {
+        --rd-topbar-total: calc(var(--topbar-height) + 1rem);
+    }
+
+    .fi-topbar-ctn {
+        padding: 1rem 1.75rem 0;
+        margin-inline-start: var(--sidebar-width);
+    }
+
+    .fi-body-has-topbar .fi-layout {
+        margin-top: calc(-1 * var(--rd-topbar-total));
+    }
+
+    .fi-body-has-topbar .fi-main-ctn {
+        padding-top: var(--rd-topbar-total);
+    }
+
+    .fi-body-has-topbar .fi-sidebar {
+        top: 0;
+        height: 100dvh;
+    }
+
+    .fi-body-has-topbar .fi-sidebar-header {
+        display: flex;
+        padding-inline: 1.5rem;
+        box-shadow: none;
+        --tw-ring-shadow: 0 0 #0000;
+        background: transparent;
+    }
+
+    /* Logo lives in the sidebar on desktop, not in the topbar */
+    .fi-topbar-start .fi-logo {
+        display: none;
+    }
+
+    .fi-main {
+        @apply px-7!;
+    }
+}
+
+.fi-topbar {
+    @apply rounded-[var(--rd-radius)] ring-0!;
+    background: color-mix(in oklab, var(--rd-card) 92%, transparent);
+    box-shadow: var(--rd-shadow);
+    backdrop-filter: blur(8px);
+}
+
+/* ---------- Page ---------- */
+.fi-main {
+    @apply pt-2;
+}
+
+.fi-header-heading {
+    color: var(--rd-heading);
+    @apply text-2xl font-semibold;
+}
+
+/* ---------- Cards ---------- */
+.fi-section,
+.fi-wi-stats-overview-stat,
+.fi-ta-ctn,
+.rd-card {
+    @apply rounded-[var(--rd-radius)]! ring-0!;
+    background-color: var(--rd-card) !important;
+    box-shadow: var(--rd-shadow);
+}
+
+.rd-card {
+    @apply transition-shadow duration-300;
+
+    &:hover {
+        box-shadow: var(--rd-shadow-lg);
+    }
+}
+
+.rd-heading {
+    color: var(--rd-heading);
+}
+
+.rd-text {
+    color: var(--rd-text);
+}
+
+/* Tinted rounded icon box used on stat cards */
+.rd-icon {
+    @apply grid h-10 w-10 shrink-0 place-items-center rounded-md;
+
+    & svg {
+        @apply h-5 w-5;
+    }
+}
+
+.rd-icon-gold {
+    @apply bg-primary-500/15 text-primary-700 dark:text-primary-300;
+}
+
+.rd-icon-green {
+    @apply bg-emerald-500/15 text-emerald-600 dark:text-emerald-400;
+}
+
+.rd-icon-sky {
+    @apply bg-sky-500/15 text-sky-600 dark:text-sky-400;
+}
+
+.rd-icon-rose {
+    @apply bg-rose-500/15 text-rose-600 dark:text-rose-400;
+}
+
+/* ---------- Login page ---------- */
+.fi-simple-layout {
+    background:
+        radial-gradient(60rem 30rem at 10% -10%, color-mix(in oklab, var(--primary-400) 18%, transparent), transparent),
+        var(--rd-canvas);
+}
+
+.fi-simple-main {
+    @apply rounded-[var(--rd-radius)]! ring-0!;
+    background-color: var(--rd-card) !important;
+    box-shadow: var(--rd-shadow-lg);
+}
+
+/* ---------- Topbar content ---------- */
+.fi-topbar {
+    @apply gap-x-2 px-3 sm:px-4;
+}
+
+.fi-topbar-end {
+    @apply min-w-0 flex-1 gap-x-2 sm:gap-x-3;
+}
+
+.rd-topbar {
+    @apply flex min-w-0 flex-1 items-center gap-2;
+}
+
+.rd-topbar-start {
+    @apply flex min-w-0 flex-1 items-center gap-3;
+}
+
+.rd-date-pill {
+    @apply hidden items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium lg:inline-flex;
+    color: var(--rd-text);
+    background: color-mix(in oklab, var(--rd-canvas) 80%, transparent);
+}
+
+.rd-topbar-actions {
+    @apply flex shrink-0 items-center gap-1 sm:gap-2;
+}
+
+.rd-topbar-btn {
+    @apply relative grid h-10 w-10 place-items-center rounded-full transition duration-200;
+    color: var(--rd-text);
+
+    &:hover {
+        @apply bg-primary-500/12 text-primary-700 dark:text-primary-300;
+    }
+
+    &:focus-visible {
+        @apply ring-2 ring-primary-500 outline-none;
+    }
+}
+
+.rd-topbar-btn-text {
+    @apply md:flex md:w-auto md:gap-2 md:px-3.5 md:text-sm md:font-medium;
+}
+
+.rd-topbar-divider {
+    @apply mx-1 hidden h-7 w-px sm:block;
+    background: var(--rd-text);
+    opacity: 0.2;
+}
+
+/* Sun/moon swap with a little spin */
+.rd-theme-toggle {
+    @apply overflow-hidden;
+}
+
+.rd-theme-icon {
+    @apply absolute inset-0 grid place-items-center transition-all duration-500;
+}
+
+.rd-theme-sun {
+    @apply scale-50 rotate-90 opacity-0;
+}
+
+.dark .rd-theme-sun {
+    @apply scale-100 rotate-0 text-primary-300 opacity-100;
+}
+
+.dark .rd-theme-moon {
+    @apply scale-50 -rotate-90 opacity-0;
+}
+
+/* User: name + role beside the avatar, green "online" dot */
+.fi-user-menu-trigger {
+    @apply relative;
+
+    &::after {
+        content: '';
+        @apply absolute end-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-500;
+        box-shadow: 0 0 0 2px var(--rd-card);
+    }
+
+    & .fi-avatar {
+        @apply h-10 w-10;
+    }
+}
+
+/* ---------- Mobile ---------- */
+@media (width < 64rem) {
+    .fi-body {
+        --topbar-height: 3.75rem;
+    }
+
+    .fi-topbar-ctn {
+        @apply px-3 pt-3;
+    }
+
+    .fi-main {
+        @apply px-3! pt-1 pb-[max(1.5rem,env(safe-area-inset-bottom))];
+    }
+
+    .fi-header-heading {
+        @apply text-xl;
+    }
+
+    .fi-page-header-main-ctn {
+        @apply gap-y-4! py-4!;
+    }
+
+    /* Sidebar drawer: rounded edge, roomy touch targets */
+    .fi-sidebar.fi-sidebar-open {
+        @apply rounded-e-2xl;
+        box-shadow: var(--rd-shadow-lg);
+    }
+
+    .fi-sidebar-item-btn {
+        @apply py-3;
+    }
+
+    .fi-sidebar-item.fi-active > .fi-sidebar-item-btn::after {
+        display: none;
+    }
+
+    .fi-wi-widget,
+    .fi-widgets {
+        @apply gap-4!;
+    }
+}
+
+/* The empty logo slot in the topbar would leave a gap before the date on desktop */
+.fi-topbar-start {
+    @apply me-0;
+}

@@ -8,7 +8,6 @@ import {
   LuSearch as Search,
   LuShoppingBag as ShoppingBag,
   LuSun as Sun,
-  LuTruck as Truck,
   LuUser as User,
 } from 'react-icons/lu'
 import Logo from '../ui/Logo'
@@ -49,18 +48,6 @@ export default function Header() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40">
-      {/* Announcement strip, folds away on scroll */}
-      <motion.div
-        initial={false}
-        animate={{ height: scrolled ? 0 : 'auto', opacity: scrolled ? 0 : 1 }}
-        transition={{ duration: 0.4, ease }}
-        className="overflow-hidden bg-gradient-to-r from-gold-600 via-gold-400 to-gold-600 text-ink"
-      >
-        <p className="flex items-center justify-center gap-2 py-1.5 text-center text-[11px] font-semibold tracking-wide sm:text-xs">
-          <Truck size={14} /> Cash on Delivery all over Bangladesh · Free delivery on selected items
-        </p>
-      </motion.div>
-
       <div className={`transition-all duration-500 ${scrolled ? 'px-3 pt-3 sm:px-5' : 'px-0 pt-0'}`}>
         <div
           className={`mx-auto flex items-center justify-between gap-2 transition-all duration-500 sm:gap-4 ${

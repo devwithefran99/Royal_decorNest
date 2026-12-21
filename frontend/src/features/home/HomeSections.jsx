@@ -11,7 +11,7 @@ import Reveal from '../../components/ui/Reveal'
 import Button from '../../components/ui/Button'
 import ProductArt from '../../components/ui/ProductArt'
 import ProductCard from '../catalog/ProductCard'
-import { getFeatured, getNewArrivals, getTestimonials } from '../../api/catalog'
+import { getFeatured, getNewArrivals } from '../../api/catalog'
 
 export function SectionHeading({ eyebrow, title, action }) {
   return (
@@ -148,29 +148,6 @@ export function Promises() {
             <Icon className="text-gold-400" size={28} strokeWidth={1.4} />
             <h3 className="mt-5 font-display text-xl">{title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-export function Testimonials() {
-  const list = getTestimonials()
-  return (
-    <section className="container-x py-28">
-      <SectionHeading eyebrow="Kind words" title="Homes we’ve helped style" />
-      <div className="grid gap-6 md:grid-cols-3">
-        {list.map((t, i) => (
-          <Reveal key={t.name} delay={i * 0.1}>
-            <figure className="h-full rounded-3xl border border-line bg-surface p-8">
-              <p className="font-display text-5xl leading-none text-gold-400">“</p>
-              <blockquote className="mt-2 leading-relaxed text-fg/90">{t.text}</blockquote>
-              <figcaption className="mt-6 text-sm">
-                <span className="font-semibold">{t.name}</span>
-                <span className="text-muted"> · {t.city}</span>
-              </figcaption>
-            </figure>
           </Reveal>
         ))}
       </div>

@@ -6,8 +6,8 @@ import {
   Newsletter,
   Promises,
   StorySplit,
-  Testimonials,
 } from '../features/home/HomeSections'
+import ReviewWall from '../features/home/ReviewWall'
 
 export default function Home() {
   return (
@@ -18,7 +18,7 @@ export default function Home() {
       <FeaturedProducts />
       <StorySplit />
       <Promises />
-      <Testimonials />
+      <ReviewWall />
       <Newsletter />
     </>
   )

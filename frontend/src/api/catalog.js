@@ -1,6 +1,6 @@
 // Catalog data access. Today it reads the sample data; in Phase 1B each function
 // becomes an API call (e.g. GET /api/v1/products) and the pages stay the same.
-import { categories, products, testimonials } from '../data/catalog'
+import { categories, products } from '../data/catalog'
 
 export function getCategories() {
   return categories
@@ -26,10 +26,6 @@ export function getRelated(product, limit = 4) {
   return products
     .filter((p) => p.category === product.category && p.slug !== product.slug)
     .slice(0, limit)
-}
-
-export function getTestimonials() {
-  return testimonials
 }
 
 /**

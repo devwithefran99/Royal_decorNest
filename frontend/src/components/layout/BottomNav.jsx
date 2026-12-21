@@ -30,7 +30,7 @@ export default function BottomNav() {
     <>
       <nav
         aria-label="Mobile"
-        className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
       >
         <div className="relative mx-auto max-w-md">
           <ul className="grid grid-cols-5 items-end rounded-[1.75rem] border border-fg/10 bg-bg/75 px-1.5 py-1.5 shadow-[0_18px_50px_-12px_rgb(0_0_0/0.45)] backdrop-blur-2xl backdrop-saturate-150">

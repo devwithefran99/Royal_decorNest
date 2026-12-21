@@ -26,7 +26,9 @@ class AdminAuthTest extends TestCase
             ->get('/admin')
             ->assertOk()
             ->assertSee('Overview')
-            ->assertSee('Total Customers');
+            ->assertSee('Total Customers')
+            ->assertSee('rd-theme-toggle', false) // day/night switch in the topbar
+            ->assertSee('Super Admin');
     }
 
     public function test_inactive_admin_is_blocked(): void

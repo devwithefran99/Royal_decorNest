@@ -32,7 +32,7 @@ export default function CartDrawer() {
             onClick={close}
           />
           <motion.aside
-            className="fixed top-0 right-0 bottom-0 z-50 flex w-full max-w-md flex-col border-l border-line bg-bg"
+            className="fixed top-0 right-0 bottom-0 z-50 flex w-[80%] max-w-md flex-col overflow-hidden rounded-l-[2rem] border-l border-line bg-bg shadow-[-20px_0_60px_-10px_rgb(0_0_0/0.45)]"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -68,7 +68,7 @@ export default function CartDrawer() {
                         <p className="mt-0.5 text-xs text-muted">
                           {i.color} · {i.size}
                         </p>
-                        <div className="mt-auto flex items-center justify-between">
+                        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                           <QtyStepper value={i.qty} onChange={(q) => setQty(i.id, q)} small />
                           <p className="text-sm font-semibold">{formatPrice(finalPrice(i.product) * i.qty)}</p>
                         </div>

@@ -235,21 +235,3 @@ export const products = [
     short: 'A dramatic dark platter that makes every dish look its best.',
   }),
 ]
-
-export const testimonials = [
-  {
-    name: 'Nusrat J.',
-    city: 'Dhanmondi, Dhaka',
-    text: 'The jar set looks even better in person. Packed so carefully and delivered in two days.',
-  },
-  {
-    name: 'Tanvir A.',
-    city: 'Chattogram',
-    text: 'Ordered the gift hamper for my parents’ anniversary. They loved it. Cash on Delivery made it easy.',
-  },
-  {
-    name: 'Farhana R.',
-    city: 'Sylhet',
-    text: 'Premium quality at a fair price. My living room finally feels finished.',
-  },
-]

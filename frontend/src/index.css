@@ -63,6 +63,12 @@
   }
 }
 
+/* Review screenshots row (see features/home/ReviewWall.jsx) */
+@keyframes review-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 @layer base {
   html {
     background: var(--bg);
