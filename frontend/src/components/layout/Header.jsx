@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, ChevronDown, Moon, Search, ShoppingBag, Sun, Truck, User } from 'lucide-react'
+import {
+  LuArrowUpRight as ArrowUpRight,
+  LuChevronDown as ChevronDown,
+  LuMoon as Moon,
+  LuSearch as Search,
+  LuShoppingBag as ShoppingBag,
+  LuSun as Sun,
+  LuTruck as Truck,
+  LuUser as User,
+} from 'react-icons/lu'
 import Logo from '../ui/Logo'
 import ProductArt from '../ui/ProductArt'
 import MobileSidebar from './MobileSidebar'

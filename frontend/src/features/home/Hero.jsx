@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { ArrowRight, Star } from 'lucide-react'
+import { LuArrowRight as ArrowRight, LuStar as Star } from 'react-icons/lu'
 import Button from '../../components/ui/Button'
 import HeroSlider, { slides } from './HeroSlider'
 
@@ -23,14 +23,14 @@ export default function Hero() {
   const textY = useTransform(scrollYProgress, [0, 1], ['0%', '20%'])
 
   return (
-    <section ref={ref} className="grain relative flex items-center overflow-hidden pt-24 pb-16 md:min-h-[100svh] md:pb-24">
+    <section ref={ref} className="grain relative flex items-center overflow-hidden pt-28 pb-6 sm:pt-24 sm:pb-16 md:min-h-[100svh] md:pb-24">
       {/* Background glow */}
       <div aria-hidden className="absolute inset-0">
         <div className="absolute top-1/4 right-[-10%] h-[38rem] w-[38rem] rounded-full bg-gold-400/15 blur-[120px]" />
         <div className="absolute bottom-[-20%] left-[-10%] h-[30rem] w-[30rem] rounded-full bg-gold-600/10 blur-[120px]" />
       </div>
 
-      <div className="container-x relative z-10 grid items-center gap-10 md:grid-cols-2 md:gap-12">
+      <div className="container-x relative z-10 grid items-center gap-4 sm:gap-10 md:grid-cols-2 md:gap-12">
         {/* Product slider: top on mobile, right on desktop */}
         <motion.div
           className="order-first md:order-last"
@@ -59,15 +59,15 @@ export default function Hero() {
                     hide: { opacity: 0, transition: { duration: 0.3 } },
                   }}
                 >
-                  <FadeUp reduce={reduce} className="eyebrow">{sl.eyebrow}</FadeUp>
-                  <Heading className="mt-6 font-display text-[11vw] leading-[0.95] font-semibold tracking-tight sm:text-6xl lg:text-7xl">
+                  <FadeUp reduce={reduce} className="eyebrow block">{sl.eyebrow}</FadeUp>
+                  <Heading className="mt-3 font-display text-[8.5vw] leading-[1.05] font-semibold tracking-tight sm:mt-6 sm:text-6xl sm:leading-[0.95] lg:text-7xl">
                     {sl.headline.map((w, j) => (
-                      <FadeUp key={w} reduce={reduce} className={`block pb-1 ${j === 0 ? 'text-gold-shine' : ''}`}>
+                      <FadeUp key={w} reduce={reduce} className={`mr-[0.25em] inline-block pb-1 sm:mr-0 sm:block ${j === 0 ? 'text-gold-shine' : ''}`}>
                         {w}
                       </FadeUp>
                     ))}
                   </Heading>
-                  <FadeUp reduce={reduce} className="mt-8 max-w-md text-base leading-relaxed text-muted sm:text-lg">
+                  <FadeUp reduce={reduce} className="mt-8 hidden max-w-md text-base leading-relaxed text-muted sm:block sm:text-lg">
                     {sl.text}
                   </FadeUp>
                 </motion.div>
@@ -75,20 +75,22 @@ export default function Hero() {
             })}
           </div>
           <motion.div
-            className="mt-10 flex flex-wrap items-center gap-4"
+            className="mt-5 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.8 }}
           >
-            <Button to="/shop">
-              Explore the collection <ArrowRight size={16} />
+            <Button to="/shop" className="max-sm:px-5 max-sm:py-3">
+              <span className="sm:hidden">Shop now</span>
+              <span className="hidden sm:inline">Explore the collection</span>
+              <ArrowRight size={16} />
             </Button>
-            <Button to="/category/gifts" variant="outline">
+            <Button to="/category/gifts" variant="outline" className="max-sm:px-5 max-sm:py-3">
               Shop gifts
             </Button>
           </motion.div>
           <motion.div
-            className="mt-12 flex items-center gap-4 text-sm text-muted"
+            className="mt-12 hidden items-center gap-4 text-sm text-muted sm:flex"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.3 }}
@@ -129,7 +131,7 @@ export default function Hero() {
 function FadeUp({ reduce, className, children }) {
   return (
     <motion.span
-      className={`block ${className}`}
+      className={className}
       variants={{
         show: { opacity: [0, 1], y: reduce ? 0 : [24, 0], transition: { duration: 0.6, ease } },
         hide: { opacity: 0, y: reduce ? 0 : -12, transition: { duration: 0.3 } },

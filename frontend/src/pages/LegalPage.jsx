@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { motion } from 'framer-motion'
-import { CalendarDays, CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Printer } from 'lucide-react'
+import {
+  LuCalendarDays as CalendarDays,
+  LuCircleCheck as CheckCircle2,
+  LuClock as Clock,
+  LuMail as Mail,
+  LuMapPin as MapPin,
+  LuMessageCircle as MessageCircle,
+  LuPhone as Phone,
+  LuPrinter as Printer,
+} from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import Reveal from '../components/ui/Reveal'
 import { LEGAL, LEGAL_LINKS } from '../data/legal'

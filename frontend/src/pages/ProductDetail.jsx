@@ -1,7 +1,14 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { motion } from 'framer-motion'
-import { Check, ChevronRight, RotateCcw, ShieldCheck, Star, Truck } from 'lucide-react'
+import {
+  LuCheck as Check,
+  LuChevronRight as ChevronRight,
+  LuRotateCcw as RotateCcw,
+  LuShieldCheck as ShieldCheck,
+  LuStar as Star,
+  LuTruck as Truck,
+} from 'react-icons/lu'
 import ProductArt from '../components/ui/ProductArt'
 import TiltCard from '../components/ui/TiltCard'
 import Button from '../components/ui/Button'
@@ -12,6 +19,7 @@ import { finalPrice, getCategory, getProduct, getRelated } from '../api/catalog'
 import { DEFAULT_FEES } from '../lib/delivery'
 import { formatPrice } from '../lib/format'
 import { useCart } from '../store/cartStore'
+import { flyToCart } from '../store/flyStore'
 import NotFound from './NotFound'
 
 export default function ProductDetail() {
@@ -27,6 +35,7 @@ function ProductView({ product }) {
   const [size, setSize] = useState(product.sizes[0])
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
+  const gallery = useRef(null)
   const category = getCategory(product.category)
   const onSale = product.salePrice && product.salePrice < product.price
 
@@ -35,7 +44,8 @@ function ProductView({ product }) {
   const [view, setView] = useState(0)
 
   function addToCart() {
-    add(product, { color, size, qty })
+    add(product, { color, size, qty, silent: true })
+    flyToCart(gallery.current, product)
     setAdded(true)
     setTimeout(() => setAdded(false), 1800)
   }
@@ -57,11 +67,13 @@ function ProductView({ product }) {
         <div className="mt-8 grid gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Gallery */}
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <TiltCard className="overflow-hidden rounded-3xl border border-line" max={5}>
-              <motion.div key={view} initial={{ opacity: 0.4, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
-                <ProductArt art={product.art} label={product.name} className={`aspect-square w-full transition-transform duration-700 ${views[view]}`} />
-              </motion.div>
-            </TiltCard>
+            <div ref={gallery}>
+              <TiltCard className="overflow-hidden rounded-3xl border border-line" max={5}>
+                <motion.div key={view} initial={{ opacity: 0.4, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
+                  <ProductArt art={product.art} label={product.name} className={`aspect-square w-full transition-transform duration-700 ${views[view]}`} />
+                </motion.div>
+              </TiltCard>
+            </div>
             <div className="mt-4 grid grid-cols-4 gap-3">
               {views.map((v, i) => (
                 <button
@@ -118,7 +130,7 @@ function ProductView({ product }) {
                 <ShieldCheck size={18} className="shrink-0 text-gold-400" /> Cash on Delivery: pay when it arrives
               </li>
               <li className="flex items-center gap-4 p-4">
-                <RotateCcw size={18} className="shrink-0 text-gold-400" /> Damaged on arrival? Free replacement
+                <RotateCcw size={18} className="shrink-0 text-gold-400" /> Damaged? Check in front of the rider for a free replacement
               </li>
             </ul>
 

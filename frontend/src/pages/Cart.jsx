@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { X } from 'lucide-react'
+import { LuX as X } from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import ProductArt from '../components/ui/ProductArt'
 import Button from '../components/ui/Button'

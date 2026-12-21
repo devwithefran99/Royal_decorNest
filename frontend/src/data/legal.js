@@ -8,7 +8,7 @@ import { DEFAULT_FEES, ZONES } from '../lib/delivery'
 import { formatPrice, SHOP } from '../lib/format'
 
 const BRAND = 'Royal DecorNest'
-const UPDATED = '20 December 2026'
+const UPDATED = '21 December 2026'
 
 export const LEGAL = {
   privacy: {
@@ -173,7 +173,7 @@ export const LEGAL = {
     glance: [
       'Your order is confirmed only after our team calls you.',
       'You pay Cash on Delivery, including the delivery charge.',
-      'Check your parcel in front of the rider and report damage within 24 hours.',
+      'Check your parcel in front of the rider. Once the rider has left, we cannot replace or exchange a damaged or wrong item.',
       'Unused items in original packaging can be returned within 3 days.',
     ],
     sections: [
@@ -268,8 +268,9 @@ export const LEGAL = {
         id: 'receiving',
         title: 'Receiving your parcel and damaged items',
         body: [
-          'Please check your parcel in front of the delivery rider before you pay, if you can.',
-          'If an item arrives broken, damaged or wrong, tell us within 24 hours of delivery and send a photo of the item and the packaging. We will replace it at no extra cost, or refund it if a replacement is not available.',
+          'You must open and check your parcel in front of the delivery rider before you pay.',
+          'If an item is broken, damaged or wrong, show it to the rider and contact us by phone or WhatsApp right then, while the rider is still with you. We will replace it at no extra cost, or refund it if a replacement is not available.',
+          { note: 'Once the rider has left, we cannot accept a claim for a damaged or wrong item, and we cannot replace or exchange it.' },
         ],
       },
       {

@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react'
+import {
+  LuClock as Clock,
+  LuMapPin as MapPin,
+  LuMessageCircle as MessageCircle,
+  LuPhone as Phone,
+} from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import Button from '../components/ui/Button'
 import { isValidBdPhone, SHOP } from '../lib/format'
@@ -33,7 +38,7 @@ export default function Contact() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
           {cards.map(([Icon, title, text, href]) => (
             <li key={title} className="flex gap-5 rounded-2xl border border-line bg-surface p-6">
-              <Icon className="shrink-0 text-gold-400" />
+              <Icon size={24} className="shrink-0 text-gold-400" />
               <div>
                 <p className="font-medium">{title}</p>
                 {href ? (

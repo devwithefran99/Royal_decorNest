@@ -1,14 +1,22 @@
+import { useRef } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
-import { Plus, Star, Truck } from 'lucide-react'
+import { LuPlus as Plus, LuStar as Star, LuTruck as Truck } from 'react-icons/lu'
 import ProductArt from '../../components/ui/ProductArt'
 import TiltCard from '../../components/ui/TiltCard'
 import { useCart } from '../../store/cartStore'
+import { flyToCart } from '../../store/flyStore'
 import { finalPrice, getCategory } from '../../api/catalog'
 import { formatPrice } from '../../lib/format'
 
 export default function ProductCard({ product, index = 0 }) {
   const add = useCart((s) => s.add)
+  const media = useRef(null)
+
+  function addToCart() {
+    add(product, { color: product.colors[0], size: product.sizes[0], silent: true })
+    flyToCart(media.current, product)
+  }
   const onSale = product.salePrice && product.salePrice < product.price
   const off = onSale ? Math.round((1 - product.salePrice / product.price) * 100) : 0
   const cat = getCategory(product.category)
@@ -23,7 +31,7 @@ export default function ProductCard({ product, index = 0 }) {
       className="group"
     >
       <TiltCard className="overflow-hidden rounded-2xl border border-line bg-surface" max={6}>
-        <Link to={`/products/${product.slug}`} className="block aspect-[4/5] overflow-hidden">
+        <Link ref={media} to={`/products/${product.slug}`} className="block aspect-[4/5] overflow-hidden">
           <ProductArt
             art={product.art}
             label={product.name}
@@ -37,7 +45,7 @@ export default function ProductCard({ product, index = 0 }) {
           )}
         </div>
         <button
-          onClick={() => add(product, { color: product.colors[0], size: product.sizes[0] })}
+          onClick={addToCart}
           className="absolute right-3 bottom-3 grid h-11 w-11 translate-y-3 place-items-center rounded-full bg-gold-400 text-ink opacity-0 shadow-lg transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 focus:translate-y-0 focus:opacity-100 max-md:translate-y-0 max-md:opacity-100"
           aria-label={`Add ${product.name} to cart`}
         >

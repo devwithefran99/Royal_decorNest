@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ShoppingBag, X } from 'lucide-react'
+import { LuShoppingBag as ShoppingBag, LuX as X } from 'react-icons/lu'
 import ProductArt from '../../components/ui/ProductArt'
 import Button from '../../components/ui/Button'
 import QtyStepper from './QtyStepper'

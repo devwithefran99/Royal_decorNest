@@ -17,7 +17,7 @@ const PAGES = {
     title: 'Shipping & returns',
     sections: [
       ['Delivery', 'We deliver to all 64 districts. You will receive a call to confirm your order before it ships.'],
-      ['Damaged items', 'Please check your parcel in front of the rider. If anything arrives broken, tell us within 24 hours with a photo and we will replace it.'],
+      ['Damaged items', 'Check your parcel in front of the rider before you pay. If anything is broken or wrong, show the rider and call or WhatsApp us right then, and we will replace it. Once the rider has left, we cannot replace or exchange a damaged or wrong item.'],
       ['Returns', 'Unused items in original packaging can be returned within 3 days. Delivery charges are not refundable.'],
     ],
   },

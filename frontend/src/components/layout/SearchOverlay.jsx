@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Search, X } from 'lucide-react'
+import { LuSearch as Search, LuX as X } from 'react-icons/lu'
 
 export default function SearchOverlay({ open, onClose }) {
   const navigate = useNavigate()
@@ -34,7 +34,7 @@ export default function SearchOverlay({ open, onClose }) {
           <motion.form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="container-x mt-32" initial={{ y: -20 }} animate={{ y: 0 }}>
             <p className="eyebrow mb-4">Search the collection</p>
             <div className="flex items-center gap-4 border-b-2 border-gold-400 pb-3">
-              <Search className="text-gold-400" />
+              <Search size={24} className="text-gold-400" />
               <input
                 autoFocus
                 value={q}
@@ -43,7 +43,7 @@ export default function SearchOverlay({ open, onClose }) {
                 className="w-full bg-transparent font-display text-2xl text-fg outline-none placeholder:text-muted sm:text-4xl"
               />
               <button type="button" onClick={onClose} aria-label="Close search">
-                <X />
+                <X size={24} />
               </button>
             </div>
           </motion.form>

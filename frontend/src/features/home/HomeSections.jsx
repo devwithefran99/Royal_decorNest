@@ -1,7 +1,12 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { Gift, RotateCcw, ShieldCheck, Truck } from 'lucide-react'
+import {
+  LuGift as Gift,
+  LuRotateCcw as RotateCcw,
+  LuShieldCheck as ShieldCheck,
+  LuTruck as Truck,
+} from 'react-icons/lu'
 import Reveal from '../../components/ui/Reveal'
 import Button from '../../components/ui/Button'
 import ProductArt from '../../components/ui/ProductArt'
@@ -132,7 +137,7 @@ export function Promises() {
   const items = [
     [Truck, 'Fast delivery', '৳80 inside Dhaka, ৳150 outside. Free on selected items.'],
     [ShieldCheck, 'Cash on Delivery', 'Pay when your order reaches your door.'],
-    [RotateCcw, 'Easy returns', 'Damaged on arrival? We replace it, no stress.'],
+    [RotateCcw, 'Easy returns', 'Damaged on arrival? Show the rider and we replace it.'],
     [Gift, 'Gift-ready', 'Elegant packaging for every occasion.'],
   ]
   return (

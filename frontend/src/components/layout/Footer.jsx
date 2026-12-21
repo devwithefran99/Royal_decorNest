@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Mail, MapPin, Phone } from 'lucide-react'
+import { LuMail as Mail, LuMapPin as MapPin, LuPhone as Phone } from 'react-icons/lu'
 import Logo from '../ui/Logo'
 import { SHOP } from '../../lib/format'
 

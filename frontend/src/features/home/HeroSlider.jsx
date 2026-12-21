@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router'
-import { ArrowRight } from 'lucide-react'
+import { LuArrowRight as ArrowRight } from 'react-icons/lu'
 
 const SLIDE_MS = 2500
 
@@ -74,7 +74,7 @@ export default function HeroSlider({ active = true, index, onChange }) {
       }
 
   return (
-    <div className="relative mx-auto w-full max-w-[32rem]">
+    <div className="relative mx-auto w-full max-w-[13.5rem] sm:max-w-[32rem]">
       <div className="relative aspect-square w-full">
         {/* Morphing gold blob */}
         <div
@@ -89,7 +89,7 @@ export default function HeroSlider({ active = true, index, onChange }) {
           <AnimatePresence mode="wait">
             <motion.p
               key={slide.tag}
-              className="font-display text-6xl leading-none text-fg/10 uppercase sm:text-7xl"
+              className="font-display text-4xl leading-none text-fg/10 uppercase sm:text-7xl"
               initial={reduce ? { opacity: 0 } : { y: '100%', opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={reduce ? { opacity: 0 } : { y: '-100%', opacity: 0 }}
@@ -143,8 +143,8 @@ export default function HeroSlider({ active = true, index, onChange }) {
       </div>
 
       {/* Name, link and indicators */}
-      <div className="mt-4 flex items-center justify-between gap-4">
-        <div className="min-w-0">
+      <div className="mt-2 flex items-center justify-center gap-4 sm:mt-4 sm:justify-between">
+        <div className="hidden min-w-0 sm:block">
           <AnimatePresence mode="wait">
             <motion.p
               key={slide.name}

@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronDown, MessageCircle, Moon, Phone, ShoppingBag, Sun, User, X } from 'lucide-react'
+import {
+  LuChevronDown as ChevronDown,
+  LuMessageCircle as MessageCircle,
+  LuMoon as Moon,
+  LuPhone as Phone,
+  LuShoppingBag as ShoppingBag,
+  LuSun as Sun,
+  LuUser as User,
+  LuX as X,
+} from 'react-icons/lu'
 import Logo from '../ui/Logo'
 import { NAV, isActive } from './navConfig'
 import { SHOP } from '../../lib/format'

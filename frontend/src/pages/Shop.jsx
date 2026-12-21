@@ -1,7 +1,16 @@
 import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { motion } from 'framer-motion'
-import { BadgePercent, Gem, MessageCircle, Phone, ShieldCheck, SlidersHorizontal, Truck, X } from 'lucide-react'
+import {
+  LuBadgePercent as BadgePercent,
+  LuGem as Gem,
+  LuMessageCircle as MessageCircle,
+  LuPhone as Phone,
+  LuShieldCheck as ShieldCheck,
+  LuSlidersHorizontal as SlidersHorizontal,
+  LuTruck as Truck,
+  LuX as X,
+} from 'react-icons/lu'
 import ProductCard from '../features/catalog/ProductCard'
 import PageHeader from '../components/ui/PageHeader'
 import Reveal from '../components/ui/Reveal'

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Eye, EyeOff } from 'lucide-react'
+import { LuEye as Eye, LuEyeOff as EyeOff } from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import Button from '../components/ui/Button'
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Banknote, Lock } from 'lucide-react'
+import { LuBanknote as Banknote, LuLock as Lock } from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import ProductArt from '../components/ui/ProductArt'
 import Button from '../components/ui/Button'
@@ -143,7 +143,7 @@ export default function Checkout() {
           <fieldset>
             <legend className="font-display text-2xl">পেমেন্ট</legend>
             <div className="mt-5 flex items-center gap-4 rounded-2xl border border-gold-400 bg-gold-400/10 p-5">
-              <Banknote className="text-gold-400" />
+              <Banknote size={24} className="text-gold-400" />
               <div>
                 <p className="font-medium">ক্যাশ অন ডেলিভারি</p>
                 <p className="text-xs text-muted">পণ্য হাতে পাওয়ার পর ডেলিভারি ম্যানকে নগদ টাকা দিন।</p>

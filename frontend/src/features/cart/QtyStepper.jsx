@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react'
+import { LuMinus as Minus, LuPlus as Plus } from 'react-icons/lu'
 
 export default function QtyStepper({ value, onChange, small = false }) {
   const size = small ? 'h-8 w-8' : 'h-12 w-12'

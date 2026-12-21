@@ -1,6 +1,6 @@
 import { useLocation, useParams } from 'react-router'
 import { motion } from 'framer-motion'
-import { Check } from 'lucide-react'
+import { LuCheck as Check } from 'react-icons/lu'
 import Button from '../components/ui/Button'
 import { formatPriceBn, SHOP } from '../lib/format'
 
