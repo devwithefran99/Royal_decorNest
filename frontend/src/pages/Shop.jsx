@@ -1,10 +1,13 @@
 import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { SlidersHorizontal } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { BadgePercent, Gem, MessageCircle, Phone, ShieldCheck, SlidersHorizontal, Truck, X } from 'lucide-react'
 import ProductCard from '../features/catalog/ProductCard'
 import PageHeader from '../components/ui/PageHeader'
-import { getCategories, getCategory, listProducts } from '../api/catalog'
-import { formatPrice } from '../lib/format'
+import Reveal from '../components/ui/Reveal'
+import { countProducts, finalPrice, getCategories, getCategory, listProducts } from '../api/catalog'
+import { DEFAULT_FEES, ZONES } from '../lib/delivery'
+import { formatPrice, SHOP } from '../lib/format'
 
 const SORTS = [
   ['featured', 'Featured'],
@@ -14,6 +17,13 @@ const SORTS = [
 ]
 const PRICE_CAPS = [1000, 2000, 5000]
 
+const PERKS = [
+  { icon: ShieldCheck, title: 'Cash on Delivery', text: 'Pay when your order arrives' },
+  { icon: Truck, title: `${ZONES[0].label} · ${ZONES[0].eta}`, text: `Delivery from ${formatPrice(DEFAULT_FEES.inside)}` },
+  { icon: Truck, title: `${ZONES[1].label} · ${ZONES[1].eta}`, text: `Delivery from ${formatPrice(DEFAULT_FEES.outside)}` },
+  { icon: Gem, title: 'Hand-picked pieces', text: 'Chosen for Bangladeshi homes' },
+]
+
 // Used for /shop, /shop?q=... and /category/:slug
 export default function Shop() {
   const { slug } = useParams()
@@ -21,13 +31,19 @@ export default function Shop() {
   const q = params.get('q') ?? ''
   const sort = params.get('sort') ?? 'featured'
   const maxPrice = Number(params.get('max')) || undefined
+  const onSale = params.get('sale') === '1'
+  const freeDelivery = params.get('free') === '1'
   const category = slug ? getCategory(slug) : null
   const sub = category?.subcategories?.find((s) => s.slug === params.get('sub')) ?? null
 
   const products = useMemo(
-    () => listProducts({ category: slug, sub: sub?.slug, q, sort, maxPrice }),
-    [slug, sub, q, sort, maxPrice],
+    () => listProducts({ category: slug, sub: sub?.slug, q, sort, maxPrice, onSale, freeDelivery }),
+    [slug, sub, q, sort, maxPrice, onSale, freeDelivery],
   )
+  // Everything in the current category/search, before the price and offer filters.
+  const scope = useMemo(() => listProducts({ category: slug, sub: sub?.slug, q }), [slug, sub, q])
+  const lowest = scope.length ? Math.min(...scope.map(finalPrice)) : 0
+  const saleCount = scope.filter((p) => p.salePrice && p.salePrice < p.price).length
 
   function setParam(key, value) {
     const next = new URLSearchParams(params)
@@ -35,82 +51,213 @@ export default function Shop() {
     else next.delete(key)
     setParams(next, { replace: true })
   }
+  function clearFilters() {
+    const next = new URLSearchParams()
+    if (q) next.set('q', q)
+    if (sub) next.set('sub', sub.slug)
+    setParams(next, { replace: true })
+  }
+
+  const active = [
+    maxPrice && { key: 'max', label: `Under ${formatPrice(maxPrice)}` },
+    onSale && { key: 'sale', label: 'On sale' },
+    freeDelivery && { key: 'free', label: 'Free delivery' },
+  ].filter(Boolean)
 
   const title = q ? `Results for “${q}”` : (sub?.name ?? category?.name ?? 'The Collection')
-  const pill = (active) =>
-    `rounded-full border px-4 py-2 text-sm transition ${
-      active ? 'border-gold-400 bg-gold-400 text-ink' : 'border-line text-fg/80 hover:border-gold-400'
+  const pill = (on) =>
+    `inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition ${
+      on ? 'border-gold-400 bg-gold-400 text-ink' : 'border-line text-fg/80 hover:border-gold-400'
     }`
+  const count = (on, n) => <span className={`text-[11px] tabular-nums ${on ? 'text-ink/60' : 'text-muted'}`}>{n}</span>
 
   return (
     <>
-      <PageHeader eyebrow={category ? 'Category' : 'Shop'} title={title} subtitle={category?.tagline ?? 'Decor, kitchen and gifts, hand-picked for Bangladeshi homes.'} />
+      <PageHeader
+        eyebrow={category ? 'Category' : 'Shop'}
+        title={title}
+        subtitle={category?.tagline ?? 'Decor, kitchen and gifts, hand-picked for Bangladeshi homes.'}
+      />
+
       <div className="container-x">
-        <div className="sticky top-16 z-20 -mx-5 mb-10 flex flex-wrap items-center gap-3 border-b border-line bg-bg/80 px-5 py-4 backdrop-blur-xl sm:-mx-8 sm:px-8">
-          <Link to="/shop" className={pill(!slug)}>
-            All
-          </Link>
-          {getCategories().map((c) => (
-            <Link key={c.slug} to={`/category/${c.slug}`} className={pill(slug === c.slug)}>
-              {c.name}
+        {/* At-a-glance numbers */}
+        <Reveal className="-mt-6 mb-8 flex flex-wrap gap-x-8 gap-y-3 border-y border-line py-4 sm:mb-10 sm:gap-x-10 sm:py-5">
+          <Stat value={scope.length} label={scope.length === 1 ? 'piece' : 'pieces'} />
+          {!slug && !q && <Stat value={getCategories().length} label="collections" />}
+          {category?.subcategories && <Stat value={category.subcategories.length} label="styles" />}
+          {scope.length > 0 && <Stat value={formatPrice(lowest)} label="starting price" />}
+          {saleCount > 0 && <Stat value={saleCount} label={saleCount === 1 ? 'on sale' : 'on sale now'} accent />}
+        </Reveal>
+
+        {/* Category + filters bar */}
+        <div className="sticky top-16 z-20 -mx-5 mb-6 border-b border-line bg-bg/80 py-3 backdrop-blur-xl sm:-mx-8 lg:px-8 lg:py-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
+            <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 sm:px-8 lg:flex-wrap lg:gap-3 lg:overflow-visible lg:px-0">
+            <Link to="/shop" className={pill(!slug)}>
+              All {count(!slug, countProducts())}
             </Link>
-          ))}
-          <div className="ml-auto flex items-center gap-3">
-            <SlidersHorizontal size={16} className="text-muted" />
-            <label className="sr-only" htmlFor="max">
-              Max price
-            </label>
-            <select id="max" value={maxPrice ?? ''} onChange={(e) => setParam('max', e.target.value)} className="input !w-auto !rounded-full !py-2">
-              <option value="">Any price</option>
-              {PRICE_CAPS.map((c) => (
-                <option key={c} value={c}>
-                  Under {formatPrice(c)}
-                </option>
-              ))}
-            </select>
-            <label className="sr-only" htmlFor="sort">
-              Sort
-            </label>
-            <select id="sort" value={sort} onChange={(e) => setParam('sort', e.target.value)} className="input !w-auto !rounded-full !py-2">
-              {SORTS.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+            {getCategories().map((c) => (
+              <Link key={c.slug} to={`/category/${c.slug}`} className={pill(slug === c.slug)}>
+                {c.name} {count(slug === c.slug, countProducts({ category: c.slug }))}
+              </Link>
+            ))}
+            </div>
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto px-5 sm:px-8 lg:ml-auto lg:gap-3 lg:overflow-visible lg:px-0">
+              <SlidersHorizontal size={16} className="shrink-0 text-muted" />
+              <button type="button" aria-pressed={onSale} onClick={() => setParam('sale', onSale ? '' : '1')} className={pill(onSale)}>
+                <BadgePercent size={15} /> On sale
+              </button>
+              <button type="button" aria-pressed={freeDelivery} onClick={() => setParam('free', freeDelivery ? '' : '1')} className={pill(freeDelivery)}>
+                <Truck size={15} /> Free delivery
+              </button>
+              <label className="sr-only" htmlFor="max">
+                Max price
+              </label>
+              <select id="max" value={maxPrice ?? ''} onChange={(e) => setParam('max', e.target.value)} className="input !w-auto shrink-0 !rounded-full !py-2">
+                <option value="">Any price</option>
+                {PRICE_CAPS.map((c) => (
+                  <option key={c} value={c}>
+                    Under {formatPrice(c)}
+                  </option>
+                ))}
+              </select>
+              <label className="sr-only" htmlFor="sort">
+                Sort
+              </label>
+              <select id="sort" value={sort} onChange={(e) => setParam('sort', e.target.value)} className="input !w-auto shrink-0 !rounded-full !py-2">
+                {SORTS.map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
         {category?.subcategories && (
-          <div className="-mt-4 mb-8 flex flex-wrap gap-2">
+          <div className="no-scrollbar -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:px-0">
             <button type="button" onClick={() => setParam('sub', '')} className={pill(!sub)}>
-              All {category.name}
+              All {category.name} {count(!sub, countProducts({ category: slug }))}
             </button>
-            {category.subcategories.map((s) => (
-              <button key={s.slug} type="button" onClick={() => setParam('sub', s.slug)} className={pill(sub?.slug === s.slug)}>
-                {s.name}
-              </button>
-            ))}
+            {category.subcategories.map((s) => {
+              const n = countProducts({ category: slug, sub: s.slug })
+              return (
+                <button
+                  key={s.slug}
+                  type="button"
+                  onClick={() => setParam('sub', s.slug)}
+                  className={`${pill(sub?.slug === s.slug)} ${n === 0 ? 'opacity-50' : ''}`}
+                >
+                  {s.name} {count(sub?.slug === s.slug, n)}
+                </button>
+              )
+            })}
           </div>
         )}
 
-        <p className="mb-8 text-sm text-muted">{products.length} products</p>
+        {/* Results line + active filters */}
+        <div className="mb-8 flex flex-wrap items-center gap-3 text-sm">
+          <p className="text-muted">
+            Showing <span className="font-semibold text-fg">{products.length}</span> of {scope.length}{' '}
+            {scope.length === 1 ? 'product' : 'products'}
+          </p>
+          {active.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => setParam(f.key, '')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-gold-400/15 px-3 py-1 text-xs text-gold-600 transition hover:bg-gold-400/25 dark:text-gold-300"
+              aria-label={`Remove filter: ${f.label}`}
+            >
+              {f.label} <X size={12} />
+            </button>
+          ))}
+          {active.length > 1 && (
+            <button type="button" onClick={clearFilters} className="text-xs text-muted underline hover:text-gold-400">
+              Clear all
+            </button>
+          )}
+        </div>
+
         {products.length === 0 ? (
-          <div className="py-24 text-center">
-            <p className="font-display text-2xl">Nothing found</p>
-            <p className="mt-2 text-muted">Try another search or clear the filters.</p>
-            <Link to="/shop" className="mt-6 inline-block text-gold-400 underline">
-              Clear filters
-            </Link>
+          <div className="rounded-3xl border border-dashed border-line py-24 text-center">
+            <p className="font-display text-2xl">Nothing matches these filters</p>
+            <p className="mt-2 text-muted">Try a different price range or remove a filter.</p>
+            {active.length > 0 ? (
+              <button type="button" onClick={clearFilters} className="mt-6 inline-block text-gold-400 underline">
+                Clear filters
+              </button>
+            ) : (
+              <Link to="/shop" className="mt-6 inline-block text-gold-400 underline">
+                Browse the full collection
+              </Link>
+            )}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4">
             {products.map((p, i) => (
               <ProductCard key={p.slug} product={p} index={i} />
             ))}
           </div>
         )}
+
+        {/* Shopping promises */}
+        <Reveal className="mt-16 grid sm:mt-24 grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {PERKS.map(({ icon: Icon, title: t, text }) => (
+            <div key={t} className="flex items-start gap-4 bg-surface p-5 sm:p-6">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-500 dark:text-gold-300">
+                <Icon size={20} />
+              </span>
+              <div>
+                <p className="font-medium">{t}</p>
+                <p className="mt-1 text-sm text-muted">{text}</p>
+              </div>
+            </div>
+          ))}
+        </Reveal>
+
+        {/* Help banner */}
+        <Reveal className="grain relative mt-8 mb-4 overflow-hidden rounded-3xl bg-ink px-6 py-10 text-[#f5efe4] sm:px-12 sm:py-12">
+          <div aria-hidden className="absolute -right-20 -bottom-24 h-72 w-72 rounded-full bg-gold-400/25 blur-[90px]" />
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="eyebrow">Need a hand?</p>
+              <h2 className="mt-3 font-display text-2xl sm:text-3xl">Not sure what fits your space?</h2>
+              <p className="mt-2 max-w-md text-sm text-[#a39b8c]">
+                Message us with a photo of your room or the occasion, and we'll suggest pieces that suit it.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <motion.a
+                whileHover={{ y: -2 }}
+                href={`https://wa.me/${SHOP.phoneIntl}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-6 py-3 text-sm font-semibold text-ink"
+              >
+                <MessageCircle size={16} /> WhatsApp us
+              </motion.a>
+              <motion.a
+                whileHover={{ y: -2 }}
+                href={`tel:${SHOP.phone.replace(/-/g, '')}`}
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3 text-sm"
+              >
+                <Phone size={16} /> {SHOP.phone}
+              </motion.a>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </>
+  )
+}
+
+function Stat({ value, label, accent = false }) {
+  return (
+    <div className="flex items-baseline gap-2">
+      <span className={`font-display text-2xl tabular-nums ${accent ? 'text-gold-500 dark:text-gold-300' : ''}`}>{value}</span>
+      <span className="text-xs tracking-wide text-muted uppercase">{label}</span>
+    </div>
   )
 }

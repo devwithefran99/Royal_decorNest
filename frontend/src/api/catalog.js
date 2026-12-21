@@ -34,9 +34,9 @@ export function getTestimonials() {
 
 /**
  * Filter + sort for the Shop page.
- * @param {{category?: string, sub?: string, q?: string, sort?: string, maxPrice?: number}} opts
+ * @param {{category?: string, sub?: string, q?: string, sort?: string, maxPrice?: number, onSale?: boolean, freeDelivery?: boolean}} opts
  */
-export function listProducts({ category, sub, q, sort = 'featured', maxPrice } = {}) {
+export function listProducts({ category, sub, q, sort = 'featured', maxPrice, onSale, freeDelivery } = {}) {
   let list = [...products]
   if (category) list = list.filter((p) => p.category === category)
   if (sub) list = list.filter((p) => p.subcategory === sub)
@@ -45,6 +45,8 @@ export function listProducts({ category, sub, q, sort = 'featured', maxPrice } =
     list = list.filter((p) => `${p.name} ${p.short} ${p.material}`.toLowerCase().includes(term))
   }
   if (maxPrice) list = list.filter((p) => finalPrice(p) <= maxPrice)
+  if (onSale) list = list.filter((p) => p.salePrice && p.salePrice < p.price)
+  if (freeDelivery) list = list.filter((p) => p.isFreeDelivery)
 
   const sorters = {
     featured: (a, b) => Number(b.isFeatured) - Number(a.isFeatured),
@@ -53,6 +55,11 @@ export function listProducts({ category, sub, q, sort = 'featured', maxPrice } =
     'price-desc': (a, b) => finalPrice(b) - finalPrice(a),
   }
   return list.sort(sorters[sort] ?? sorters.featured)
+}
+
+/** How many products are in a category (or one of its subcategories). */
+export function countProducts({ category, sub } = {}) {
+  return products.filter((p) => (!category || p.category === category) && (!sub || p.subcategory === sub)).length
 }
 
 export function finalPrice(product) {

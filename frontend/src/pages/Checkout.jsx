@@ -7,10 +7,26 @@ import Button from '../components/ui/Button'
 import { cartSubtotal, useCart } from '../store/cartStore'
 import { finalPrice } from '../api/catalog'
 import { deliveryCharge, ZONES } from '../lib/delivery'
-import { formatPrice, isValidBdPhone } from '../lib/format'
+import { formatPriceBn, isValidBdPhone, toBnDigits, toEnDigits } from '../lib/format'
 
 // [guess] A short list; the full 64-district list comes with the backend.
-const DISTRICTS = ['Dhaka', 'Gazipur', 'Narayanganj', 'Chattogram', 'Sylhet', 'Rajshahi', 'Khulna', 'Barishal', 'Rangpur', 'Mymensingh', 'Cumilla', 'Other']
+// The value stays in English for the backend and courier; customers see the Bangla name.
+const DISTRICTS = [
+  ['Dhaka', 'ঢাকা'],
+  ['Gazipur', 'গাজীপুর'],
+  ['Narayanganj', 'নারায়ণগঞ্জ'],
+  ['Chattogram', 'চট্টগ্রাম'],
+  ['Sylhet', 'সিলেট'],
+  ['Rajshahi', 'রাজশাহী'],
+  ['Khulna', 'খুলনা'],
+  ['Barishal', 'বরিশাল'],
+  ['Rangpur', 'রংপুর'],
+  ['Mymensingh', 'ময়মনসিংহ'],
+  ['Cumilla', 'কুমিল্লা'],
+  ['Other', 'অন্যান্য'],
+]
+// Bangla text for the delivery zones in src/lib/delivery.js
+const ZONE_BN = { inside: 'ঢাকার ভেতরে', outside: 'ঢাকার বাইরে' }
 
 export default function Checkout() {
   const navigate = useNavigate()
@@ -27,9 +43,11 @@ export default function Checkout() {
   if (items.length === 0) {
     return (
       <>
-        <PageHeader eyebrow="Checkout" title="Your cart is empty" />
-        <div className="container-x">
-          <Button to="/shop">Browse the collection</Button>
+        <div lang="bn">
+          <PageHeader eyebrow="চেকআউট" title="আপনার কার্ট খালি" />
+          <div className="container-x">
+            <Button to="/shop">পণ্য দেখুন</Button>
+          </div>
         </div>
       </>
     )
@@ -39,11 +57,11 @@ export default function Checkout() {
 
   function validate() {
     const e = {}
-    if (form.name.trim().length < 2) e.name = 'Please enter your full name'
-    if (!isValidBdPhone(form.phone)) e.phone = 'Enter a valid mobile number, e.g. 01712345678'
-    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'Email looks wrong'
-    if (form.area.trim().length < 2) e.area = 'Please enter your area or thana'
-    if (form.address.trim().length < 6) e.address = 'Please enter house, road and landmark'
+    if (form.name.trim().length < 2) e.name = 'আপনার পুরো নাম লিখুন'
+    if (!isValidBdPhone(form.phone)) e.phone = 'সঠিক মোবাইল নম্বর দিন, যেমন ০১৭১২৩৪৫৬৭৮'
+    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'ইমেইলটি সঠিক মনে হচ্ছে না'
+    if (form.area.trim().length < 2) e.area = 'আপনার এলাকা বা থানার নাম লিখুন'
+    if (form.address.trim().length < 6) e.address = 'বাসা, রোড ও কাছের কোনো চিহ্ন লিখুন'
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -55,33 +73,35 @@ export default function Checkout() {
     // Phase 1C: POST /api/v1/checkout. For now we simulate the order.
     setTimeout(() => {
       const number = `RD${Date.now().toString().slice(-6)}`
-      navigate(`/order/${number}`, { state: { total, name: form.name, phone: form.phone } })
+      // Phone is saved with English digits, even if typed with a Bangla keyboard.
+      const phone = toEnDigits(form.phone).replace(/[\s-]/g, '')
+      navigate(`/order/${number}`, { state: { total, name: form.name, phone } })
       clear()
     }, 900)
   }
 
   return (
-    <>
-      <PageHeader eyebrow="Checkout" title="Almost yours" subtitle="No account needed. Pay with cash when your order arrives." />
+    <div lang="bn">
+      <PageHeader eyebrow="চেকআউট" title="আর এক ধাপ বাকি" subtitle="অ্যাকাউন্ট লাগবে না। পণ্য হাতে পেয়ে নগদ টাকা দিন।" />
       <form onSubmit={placeOrder} noValidate className="container-x grid gap-12 lg:grid-cols-[1fr_26rem]">
         <div className="space-y-10">
           <fieldset>
-            <legend className="font-display text-2xl">Contact</legend>
+            <legend className="font-display text-2xl">যোগাযোগ</legend>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Field label="Full name" error={errors.name}>
-                <input className="input" value={form.name} onChange={set('name')} autoComplete="name" />
+              <Field label="পুরো নাম" error={errors.name}>
+                <input className="input" value={form.name} onChange={set('name')} autoComplete="name" placeholder="যেমন: রহিম আহমেদ" />
               </Field>
-              <Field label="Mobile number" error={errors.phone}>
-                <input className="input" value={form.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
+              <Field label="মোবাইল নম্বর" error={errors.phone}>
+                <input className="input" value={form.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" placeholder="০১XXXXXXXXX" />
               </Field>
-              <Field label="Email (optional, for order updates)" error={errors.email} className="sm:col-span-2">
+              <Field label="ইমেইল (ঐচ্ছিক, অর্ডারের আপডেট পেতে)" error={errors.email} className="sm:col-span-2">
                 <input className="input" type="email" value={form.email} onChange={set('email')} autoComplete="email" />
               </Field>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend className="font-display text-2xl">Delivery area</legend>
+            <legend className="font-display text-2xl">ডেলিভারি এলাকা</legend>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {ZONES.map((z) => {
                 const fee = deliveryCharge(items, z.id)
@@ -94,79 +114,84 @@ export default function Checkout() {
                   >
                     <span>
                       <input type="radio" name="zone" value={z.id} checked={zone === z.id} onChange={() => setZone(z.id)} className="sr-only" />
-                      <span className="block font-medium">{z.label}</span>
-                      <span className="text-xs text-muted">{z.eta}</span>
+                      <span className="block font-medium">{ZONE_BN[z.id] ?? z.label}</span>
+                      <span className="text-xs text-muted">{toBnDigits(z.eta.replace('days', 'দিন'))}</span>
                     </span>
-                    <span className="font-semibold">{fee === 0 ? 'Free' : formatPrice(fee)}</span>
+                    <span className="font-semibold">{fee === 0 ? 'ফ্রি' : formatPriceBn(fee)}</span>
                   </label>
                 )
               })}
             </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Field label="District">
+              <Field label="জেলা">
                 <select className="input" value={form.district} onChange={set('district')}>
-                  {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
+                  {DISTRICTS.map(([value, bn]) => <option key={value} value={value}>{bn}</option>)}
                 </select>
               </Field>
-              <Field label="Area / Thana" error={errors.area}>
-                <input className="input" value={form.area} onChange={set('area')} placeholder="e.g. Mugda" />
+              <Field label="এলাকা / থানা" error={errors.area}>
+                <input className="input" value={form.area} onChange={set('area')} placeholder="যেমন: মুগদা" />
               </Field>
-              <Field label="Full address" error={errors.address} className="sm:col-span-2">
-                <textarea className="input min-h-24" value={form.address} onChange={set('address')} placeholder="House, road, landmark" />
+              <Field label="পুরো ঠিকানা" error={errors.address} className="sm:col-span-2">
+                <textarea className="input min-h-24" value={form.address} onChange={set('address')} placeholder="বাসা নং, রোড, কাছের পরিচিত জায়গা" />
               </Field>
-              <Field label="Order note (optional)" className="sm:col-span-2">
-                <input className="input" value={form.note} onChange={set('note')} placeholder="Gift message, delivery time…" />
+              <Field label="অর্ডার নোট (ঐচ্ছিক)" className="sm:col-span-2">
+                <input className="input" value={form.note} onChange={set('note')} placeholder="গিফট মেসেজ, ডেলিভারির সুবিধাজনক সময়…" />
               </Field>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend className="font-display text-2xl">Payment</legend>
+            <legend className="font-display text-2xl">পেমেন্ট</legend>
             <div className="mt-5 flex items-center gap-4 rounded-2xl border border-gold-400 bg-gold-400/10 p-5">
               <Banknote className="text-gold-400" />
               <div>
-                <p className="font-medium">Cash on Delivery</p>
-                <p className="text-xs text-muted">Pay the rider in cash when you receive your order.</p>
+                <p className="font-medium">ক্যাশ অন ডেলিভারি</p>
+                <p className="text-xs text-muted">পণ্য হাতে পাওয়ার পর ডেলিভারি ম্যানকে নগদ টাকা দিন।</p>
               </div>
             </div>
           </fieldset>
         </div>
 
         <aside className="h-fit rounded-3xl border border-line bg-surface p-7 lg:sticky lg:top-24">
-          <h2 className="font-display text-2xl">Your order</h2>
+          <h2 className="font-display text-2xl">আপনার অর্ডার</h2>
           <ul className="mt-6 space-y-4">
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-4">
                 <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl">
                   <ProductArt art={i.product.art} className="h-full w-full" />
-                  <span className="absolute top-0.5 right-0.5 grid h-5 w-5 place-items-center rounded-full bg-gold-400 text-[10px] font-bold text-ink">{i.qty}</span>
+                  <span className="absolute top-0.5 right-0.5 grid h-5 w-5 place-items-center rounded-full bg-gold-400 text-[10px] font-bold text-ink">{toBnDigits(i.qty)}</span>
                 </div>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{i.product.name}</p>
                   <p className="text-xs text-muted">{i.color} · {i.size}</p>
                 </div>
-                <p className="text-sm font-semibold">{formatPrice(finalPrice(i.product) * i.qty)}</p>
+                <p className="text-sm font-semibold">{formatPriceBn(finalPrice(i.product) * i.qty)}</p>
               </li>
             ))}
           </ul>
           <dl className="mt-6 space-y-3 border-t border-line pt-6 text-sm">
-            <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">Delivery</dt><dd>{delivery === 0 ? 'Free' : formatPrice(delivery)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">সাবটোটাল</dt><dd>{formatPriceBn(subtotal)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">ডেলিভারি চার্জ</dt><dd>{delivery === 0 ? 'ফ্রি' : formatPriceBn(delivery)}</dd></div>
             <div className="flex justify-between border-t border-line pt-4 text-base">
-              <dt className="font-semibold">Total (pay on delivery)</dt>
-              <dd className="font-display text-2xl text-gold-400">{formatPrice(total)}</dd>
+              <dt className="font-semibold">মোট (ডেলিভারির সময় পরিশোধ)</dt>
+              <dd className="font-display text-2xl text-gold-400">{formatPriceBn(total)}</dd>
             </div>
           </dl>
           <Button type="submit" disabled={placing} className="mt-6 w-full">
-            {placing ? 'Placing order…' : `Place order · ${formatPrice(total)}`}
+            {placing ? 'অর্ডার হচ্ছে…' : `অর্ডার করুন · ${formatPriceBn(total)}`}
           </Button>
           <p className="mt-4 flex items-center justify-center gap-2 text-xs text-muted">
-            <Lock size={12} /> Your details are only used to deliver your order.
+            <Lock size={12} /> আপনার তথ্য শুধু অর্ডার ডেলিভারির জন্য ব্যবহার করা হবে।
           </p>
-          <Link to="/cart" className="mt-3 block text-center text-xs text-muted hover:text-gold-400">Back to cart</Link>
+          <p className="mt-2 text-center text-xs text-muted">
+            অর্ডার করার মাধ্যমে আপনি আমাদের{' '}
+            <Link to="/terms-and-conditions" className="underline hover:text-gold-400">শর্তাবলী</Link> ও{' '}
+            <Link to="/privacy-policy" className="underline hover:text-gold-400">প্রাইভেসি পলিসি</Link> মেনে নিচ্ছেন।
+          </p>
+          <Link to="/cart" className="mt-3 block text-center text-xs text-muted hover:text-gold-400">কার্টে ফিরে যান</Link>
         </aside>
       </form>
-    </>
+    </div>
   )
 }
 

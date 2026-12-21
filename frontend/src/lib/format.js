@@ -5,9 +5,26 @@ export function formatPrice(amount) {
   return `৳${taka.format(amount)}`
 }
 
+const BN = '০১২৩৪৫৬৭৮৯'
+
+/** 1990 -> "১৯৯০" (works on any string or number) */
+export function toBnDigits(value) {
+  return String(value).replace(/[0-9]/g, (d) => BN[d])
+}
+
+/** "০১৭১২" -> "01712", so numbers typed with a Bangla keyboard still work */
+export function toEnDigits(value) {
+  return String(value).replace(/[০-৯]/g, (d) => BN.indexOf(d))
+}
+
+/** 1990 -> "৳১,৯৯০" */
+export function formatPriceBn(amount) {
+  return toBnDigits(formatPrice(amount))
+}
+
 /** Bangladeshi mobile number: 01XXXXXXXXX (11 digits), optional +88 prefix. */
 export function isValidBdPhone(value) {
-  return /^(?:\+?88)?01[3-9]\d{8}$/.test(value.replace(/[\s-]/g, ''))
+  return /^(?:\+?88)?01[3-9]\d{8}$/.test(toEnDigits(value).replace(/[\s-]/g, ''))
 }
 
 export const SHOP = {

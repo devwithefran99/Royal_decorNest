@@ -1,16 +1,18 @@
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
-import { Plus, Truck } from 'lucide-react'
+import { Plus, Star, Truck } from 'lucide-react'
 import ProductArt from '../../components/ui/ProductArt'
 import TiltCard from '../../components/ui/TiltCard'
 import { useCart } from '../../store/cartStore'
-import { finalPrice } from '../../api/catalog'
+import { finalPrice, getCategory } from '../../api/catalog'
 import { formatPrice } from '../../lib/format'
 
 export default function ProductCard({ product, index = 0 }) {
   const add = useCart((s) => s.add)
   const onSale = product.salePrice && product.salePrice < product.price
   const off = onSale ? Math.round((1 - product.salePrice / product.price) * 100) : 0
+  const cat = getCategory(product.category)
+  const kind = cat?.subcategories?.find((s) => s.slug === product.subcategory)?.name ?? cat?.name
 
   return (
     <motion.article
@@ -43,16 +45,30 @@ export default function ProductCard({ product, index = 0 }) {
         </button>
       </TiltCard>
       <Link to={`/products/${product.slug}`} className="mt-4 block">
-        <h3 className="font-display text-lg leading-snug transition group-hover:text-gold-400">{product.name}</h3>
-        <div className="mt-1.5 flex items-center gap-2.5">
-          <span className="font-semibold">{formatPrice(finalPrice(product))}</span>
-          {onSale && <span className="text-sm text-muted line-through">{formatPrice(product.price)}</span>}
-          {product.isFreeDelivery && (
-            <span className="ml-auto flex items-center gap-1 text-[11px] text-gold-500 dark:text-gold-300">
-              <Truck size={13} /> Free delivery
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          {kind && <span className="min-w-0 truncate font-semibold tracking-[0.14em] text-gold-500 uppercase dark:text-gold-300">{kind}</span>}
+          {product.rating && (
+            <span className="ml-auto flex shrink-0 items-center gap-1 text-muted" aria-label={`Rated ${product.rating} out of 5 from ${product.reviews} reviews`}>
+              <Star size={12} className="fill-gold-400 text-gold-400" />
+              <span className="font-medium text-fg">{product.rating.toFixed(1)}</span>
+              <span>({product.reviews})</span>
             </span>
           )}
         </div>
+        <h3 className="mt-1.5 font-display text-base leading-snug sm:text-lg transition group-hover:text-gold-400">{product.name}</h3>
+        {product.material && <p className="mt-1 line-clamp-1 text-xs text-muted">{product.material}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span className="font-semibold">{formatPrice(finalPrice(product))}</span>
+          {onSale && <span className="text-sm text-muted line-through">{formatPrice(product.price)}</span>}
+          {onSale && (
+            <span className="text-[11px] font-medium text-gold-600 dark:text-gold-300">Save {formatPrice(product.price - product.salePrice)}</span>
+          )}
+        </div>
+        {product.isFreeDelivery && (
+          <span className="mt-1.5 flex items-center gap-1 text-[11px] text-gold-500 dark:text-gold-300">
+            <Truck size={13} /> Free delivery
+          </span>
+        )}
       </Link>
     </motion.article>
   )

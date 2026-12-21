@@ -54,7 +54,7 @@ export default function Header() {
 
       <div className={`transition-all duration-500 ${scrolled ? 'px-3 pt-3 sm:px-5' : 'px-0 pt-0'}`}>
         <div
-          className={`mx-auto flex items-center justify-between gap-4 transition-all duration-500 ${
+          className={`mx-auto flex items-center justify-between gap-2 transition-all duration-500 sm:gap-4 ${
             scrolled
               ? 'max-w-7xl rounded-full border border-fg/10 bg-bg/60 py-2 pr-2 pl-5 shadow-[0_10px_40px_-12px_rgb(0_0_0/0.45)] backdrop-blur-2xl backdrop-saturate-150 sm:pl-6'
               : 'container-x border-b border-transparent py-4'
@@ -78,7 +78,7 @@ export default function Header() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-0.5">
             <button className={iconBtn} onClick={() => setSearch(true)} aria-label="Search">
               <Search size={19} />
             </button>

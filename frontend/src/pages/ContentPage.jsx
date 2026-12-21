@@ -21,20 +21,6 @@ const PAGES = {
       ['Returns', 'Unused items in original packaging can be returned within 3 days. Delivery charges are not refundable.'],
     ],
   },
-  privacy: {
-    title: 'Privacy policy',
-    sections: [
-      ['What we collect', 'Your name, phone number, address and optional email, only to process and deliver your orders.'],
-      ['What we never do', 'We never sell your information. We share your address only with our delivery partner.'],
-    ],
-  },
-  terms: {
-    title: 'Terms & conditions',
-    sections: [
-      ['Orders', 'An order is confirmed after our team calls you. Prices are in Bangladeshi Taka (BDT).'],
-      ['Product colours', 'Colours may look slightly different on screen than in real life.'],
-    ],
-  },
 }
 
 export default function ContentPage() {

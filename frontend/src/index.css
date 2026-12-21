@@ -40,8 +40,8 @@
   --color-gold-600: #94680f;
   --color-ink: #0b0b0c;
 
-  --font-display: 'Inter Variable', system-ui, sans-serif;
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Inter Variable', 'Hind Siliguri', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Hind Siliguri', system-ui, sans-serif;
 
   --animate-marquee: marquee 40s linear infinite;
   --animate-shimmer: shimmer 4s linear infinite;
@@ -111,6 +111,9 @@
     color: var(--color-gold-500);
   }
   .dark .eyebrow { color: var(--color-gold-400); }
+  /* Bangla text: no extra letter-spacing, it breaks joined letters */
+  [lang='bn'] .eyebrow { letter-spacing: 0.05em; font-size: 13px; }
+  [lang='bn'] .font-display { letter-spacing: 0; }
   .input {
     width: 100%;
     border-radius: 0.75rem;
@@ -127,6 +130,9 @@
     border-color: var(--color-gold-400);
     box-shadow: 0 0 0 3px rgb(229 181 46 / 0.2);
   }
+  /* Sideways-scrolling rows on phones, without a visible scrollbar */
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
   .grain { position: relative; }
   .grain::after {
     content: '';

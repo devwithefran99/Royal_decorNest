@@ -18,8 +18,8 @@ const cols = [
     links: [
       ['/page/faq', 'FAQ'],
       ['/page/shipping-returns', 'Shipping & Returns'],
-      ['/page/privacy', 'Privacy Policy'],
-      ['/page/terms', 'Terms'],
+      ['/privacy-policy', 'Privacy Policy'],
+      ['/terms-and-conditions', 'Terms & Conditions'],
     ],
   },
   {

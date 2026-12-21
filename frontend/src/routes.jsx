@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import Layout from './components/layout/Layout'
 import Home from './pages/Home'
 
@@ -13,6 +13,7 @@ const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Account = lazy(() => import('./pages/Account'))
 const ContentPage = lazy(() => import('./pages/ContentPage'))
+const LegalPage = lazy(() => import('./pages/LegalPage'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 const page = (Component) => (
@@ -35,6 +36,11 @@ export const router = createBrowserRouter([
       { path: '/about', element: page(About) },
       { path: '/contact', element: page(Contact) },
       { path: '/account', element: page(Account) },
+      { path: '/privacy-policy', element: page(() => <LegalPage key="privacy" doc="privacy" />) },
+      { path: '/terms-and-conditions', element: page(() => <LegalPage key="terms" doc="terms" />) },
+      // Old addresses of the two pages
+      { path: '/page/privacy', element: <Navigate to="/privacy-policy" replace /> },
+      { path: '/page/terms', element: <Navigate to="/terms-and-conditions" replace /> },
       { path: '/page/:page', element: page(ContentPage) },
       { path: '*', element: page(NotFound) },
     ],
