@@ -6,6 +6,7 @@ import Footer from './Footer'
 import BottomNav from './BottomNav'
 import CartDrawer from '../../features/cart/CartDrawer'
 import FlyToCart from '../../features/cart/FlyToCart'
+import QuickView from '../../features/catalog/QuickView'
 
 export default function Layout() {
   useSmoothScroll()
@@ -23,6 +24,7 @@ export default function Layout() {
       <div aria-hidden className="h-24 bg-surface lg:hidden" />
       <BottomNav />
       <CartDrawer />
+      <QuickView />
       <FlyToCart />
       <ScrollRestoration />
     </>

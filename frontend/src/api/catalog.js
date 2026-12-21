@@ -22,10 +22,12 @@ export function getNewArrivals(limit = 4) {
   return products.filter((p) => p.isNew).slice(0, limit)
 }
 
+/** Same-category pieces first, topped up from other categories so the row is always full. */
 export function getRelated(product, limit = 4) {
-  return products
-    .filter((p) => p.category === product.category && p.slug !== product.slug)
-    .slice(0, limit)
+  const others = products.filter((p) => p.slug !== product.slug)
+  const same = others.filter((p) => p.category === product.category)
+  const rest = others.filter((p) => p.category !== product.category && p.isFeatured)
+  return [...same, ...rest].slice(0, limit)
 }
 
 /**

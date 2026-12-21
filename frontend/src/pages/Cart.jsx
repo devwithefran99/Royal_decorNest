@@ -16,10 +16,9 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <>
-        <PageHeader eyebrow="Cart" title="Your cart is empty" subtitle="Discover pieces that make your home feel royal." />
-        <div className="container-x">
+        <PageHeader eyebrow="Cart" title="Your cart is empty" subtitle="Discover pieces that make your home feel royal.">
           <Button to="/shop">Browse the collection</Button>
-        </div>
+        </PageHeader>
       </>
     )
   }

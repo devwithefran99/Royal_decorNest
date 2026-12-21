@@ -190,7 +190,7 @@ export default function Shop() {
         </div>
 
         {products.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-line py-24 text-center">
+          <div className="rounded-3xl border border-dashed border-line py-14 text-center sm:py-24">
             <p className="font-display text-2xl">Nothing matches these filters</p>
             <p className="mt-2 text-muted">Try a different price range or remove a filter.</p>
             {active.length > 0 ? (
@@ -204,7 +204,7 @@ export default function Shop() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
             {products.map((p, i) => (
               <ProductCard key={p.slug} product={p} index={i} />
             ))}
@@ -212,7 +212,7 @@ export default function Shop() {
         )}
 
         {/* Shopping promises */}
-        <Reveal className="mt-16 grid sm:mt-24 grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal className="mt-12 grid sm:mt-20 gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {PERKS.map(({ icon: Icon, title: t, text }) => (
             <div key={t} className="flex items-start gap-4 bg-surface p-5 sm:p-6">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-500 dark:text-gold-300">

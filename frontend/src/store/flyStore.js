@@ -4,6 +4,9 @@ import { create } from 'zustand'
 // added into the floating cart button (see features/cart/FlyToCart.jsx).
 let nextId = 1
 
+// id of the cart button in the mobile bottom nav, the landing spot on phones.
+export const MOBILE_CART_ID = 'mobile-cart'
+
 export const useFly = create((set) => ({
   flights: [], // { id, from: {x, y, w, h}, art }
   landed: 0, // goes up each time a flight reaches the cart, so the button can bounce

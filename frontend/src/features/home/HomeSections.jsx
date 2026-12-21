@@ -15,7 +15,7 @@ import { getFeatured, getNewArrivals } from '../../api/catalog'
 
 export function SectionHeading({ eyebrow, title, action }) {
   return (
-    <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-6 sm:mb-12">
       <Reveal>
         <p className="eyebrow">{eyebrow}</p>
         <h2 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">{title}</h2>
@@ -45,7 +45,7 @@ export function FeaturedProducts() {
   const [tab, setTab] = useState('featured')
   const list = tab === 'featured' ? getFeatured(8) : getNewArrivals(8)
   return (
-    <section className="container-x py-16">
+    <section className="container-x py-12 sm:py-16">
       <SectionHeading
         eyebrow="Curated for you"
         title="Best sellers & new arrivals"
@@ -67,7 +67,7 @@ export function FeaturedProducts() {
           </div>
         }
       />
-      <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
         {list.map((p, i) => (
           <ProductCard key={p.slug} product={p} />
         ))}
@@ -89,7 +89,7 @@ export function StorySplit() {
   const rotate = useTransform(scrollYProgress, [0, 1], [-6, 6])
 
   return (
-    <section ref={ref} className="container-x grid items-center gap-16 py-32 lg:grid-cols-2">
+    <section ref={ref} className="container-x grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:gap-16 lg:py-20">
       <div className="relative h-[34rem]">
         <motion.div style={{ y: y1, rotate }} className="absolute top-0 left-0 w-[62%] overflow-hidden rounded-3xl shadow-2xl shadow-black/40">
           <ProductArt art={{ shape: 'plate', palette: 'ivory' }} className="aspect-[4/5] w-full" label="Gilded plates" />
@@ -141,7 +141,7 @@ export function Promises() {
     [Gift, 'Gift-ready', 'Elegant packaging for every occasion.'],
   ]
   return (
-    <section className="container-x py-16">
+    <section className="container-x py-12 sm:py-16">
       <div className="grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
         {items.map(([Icon, title, text], i) => (
           <Reveal key={title} delay={i * 0.08} className="bg-bg p-8">
@@ -160,7 +160,7 @@ export function Newsletter() {
   return (
     <section className="container-x">
       <Reveal>
-        <div className="grain relative overflow-hidden rounded-[2rem] bg-ink px-8 py-20 text-center text-[#f5efe4] sm:px-16">
+        <div className="grain relative overflow-hidden rounded-[2rem] bg-ink px-5 py-12 text-center text-[#f5efe4] sm:px-16 sm:py-20">
           <div aria-hidden className="absolute -top-24 left-1/2 h-64 w-[40rem] -translate-x-1/2 rounded-full bg-gold-400/25 blur-3xl" />
           <p className="eyebrow relative">Join the Royal circle</p>
           <h2 className="relative mx-auto mt-4 max-w-2xl font-display text-4xl leading-tight sm:text-5xl">

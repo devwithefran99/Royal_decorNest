@@ -345,3 +345,22 @@
 .fi-topbar-start {
     @apply me-0;
 }
+
+/* ---------- Login page on phones: card off the screen edges, thumb-sized controls ---------- */
+@media (width < 40rem) {
+    .fi-simple-main-ctn {
+        @apply px-4;
+    }
+
+    .fi-simple-main {
+        @apply my-6 rounded-2xl! px-5 py-8;
+    }
+}
+
+.fi-simple-main .fi-btn {
+    @apply min-h-11 text-sm;
+}
+
+.fi-simple-main .fi-input-wrp {
+    @apply min-h-11;
+}

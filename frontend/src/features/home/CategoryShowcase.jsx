@@ -25,7 +25,7 @@ export default function CategoryShowcase() {
   const reduce = useReducedMotion()
 
   return (
-    <section className="pt-8 pb-12 sm:py-24">
+    <section className="pt-8 pb-4 sm:py-16 lg:py-24">
       <div className="container-x hidden justify-center text-center [&>div]:justify-center [&>div]:mb-6 sm:flex sm:[&>div]:mb-12">
         <SectionHeading eyebrow="Collections" title={<>Shop by <span className="text-gold-shine">category</span></>} />
       </div>

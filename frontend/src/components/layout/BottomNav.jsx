@@ -10,6 +10,7 @@ import {
 } from 'react-icons/lu'
 import SearchOverlay from './SearchOverlay'
 import { cartCount, useCart } from '../../store/cartStore'
+import { MOBILE_CART_ID, useFly } from '../../store/flyStore'
 
 const spring = { type: 'spring', stiffness: 420, damping: 32 }
 
@@ -23,6 +24,7 @@ export default function BottomNav() {
   const [search, setSearch] = useState(false)
   const count = cartCount(useCart((s) => s.items))
   const openCart = useCart((s) => s.open)
+  const landed = useFly((s) => s.landed) // bounce the cart icon when a product lands in it
 
   const onShop = pathname.startsWith('/shop') || pathname.startsWith('/category') || pathname.startsWith('/products')
 
@@ -57,8 +59,8 @@ export default function BottomNav() {
             </li>
 
             <li>
-              <button type="button" onClick={openCart} aria-label={`Cart, ${count} items`} className={tabClass(false)}>
-                <span className="relative">
+              <button id={MOBILE_CART_ID} type="button" onClick={openCart} aria-label={`Cart, ${count} items`} className={tabClass(false)}>
+                <motion.span key={landed} initial={landed ? { scale: 1.35, rotate: -12 } : false} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 14 }} className="relative">
                   <ShoppingBag size={22} />
                   <AnimatePresence>
                     {count > 0 && (
@@ -73,7 +75,7 @@ export default function BottomNav() {
                       </motion.span>
                     )}
                   </AnimatePresence>
-                </span>
+                </motion.span>
                 <span>Cart</span>
               </button>
             </li>

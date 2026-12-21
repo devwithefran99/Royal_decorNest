@@ -30,7 +30,7 @@ export default function About() {
           <Button to="/shop" className="mt-8">Explore the collection</Button>
         </Reveal>
       </section>
-      <section className="container-x mt-24 grid gap-6 md:grid-cols-3">
+      <section className="container-x mt-12 grid gap-4 sm:mt-20 sm:gap-6 md:grid-cols-3">
         {values.map(([t, d], i) => (
           <Reveal key={t} delay={i * 0.1} className="rounded-3xl border border-line bg-surface p-8">
             <p className="font-display text-5xl text-gold-400">0{i + 1}</p>

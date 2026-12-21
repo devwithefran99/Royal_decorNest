@@ -34,13 +34,13 @@ const cols = [
 
 export default function Footer() {
   return (
-    <footer className="relative mt-32 overflow-hidden border-t border-line bg-surface">
+    <footer className="relative mt-12 overflow-hidden border-t border-line bg-surface sm:mt-16 lg:mt-24">
       <div
         aria-hidden
         className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-gold-400/10 blur-3xl"
       />
-      <div className="container-x relative grid gap-12 py-20 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
+      <div className="container-x relative grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:gap-12 sm:py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="col-span-2 md:col-span-1">
           <Logo />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">
             Bringing elegance to every corner of your home. Decor, gifts and kitchen delights under one roof.
@@ -63,7 +63,7 @@ export default function Footer() {
         {cols.map((c) => (
           <div key={c.title}>
             <h3 className="eyebrow">{c.title}</h3>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-4 space-y-2.5 sm:mt-5 sm:space-y-3">
               {c.links.map(([to, label]) => (
                 <li key={to}>
                   <Link to={to} className="text-sm text-fg/80 transition hover:text-gold-400">

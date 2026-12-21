@@ -44,10 +44,9 @@ export default function Checkout() {
     return (
       <>
         <div lang="bn">
-          <PageHeader eyebrow="চেকআউট" title="আপনার কার্ট খালি" />
-          <div className="container-x">
+          <PageHeader eyebrow="চেকআউট" title="আপনার কার্ট খালি">
             <Button to="/shop">পণ্য দেখুন</Button>
-          </div>
+          </PageHeader>
         </div>
       </>
     )

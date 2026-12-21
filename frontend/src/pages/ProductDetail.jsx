@@ -14,6 +14,8 @@ import TiltCard from '../components/ui/TiltCard'
 import Button from '../components/ui/Button'
 import QtyStepper from '../features/cart/QtyStepper'
 import ProductCard from '../features/catalog/ProductCard'
+import OptionPicker from '../features/catalog/OptionPicker'
+import { GALLERY_VIEWS as views } from '../features/catalog/gallery'
 import { SectionHeading } from '../features/home/HomeSections'
 import { finalPrice, getCategory, getProduct, getRelated } from '../api/catalog'
 import { DEFAULT_FEES } from '../lib/delivery'
@@ -39,8 +41,6 @@ function ProductView({ product }) {
   const category = getCategory(product.category)
   const onSale = product.salePrice && product.salePrice < product.price
 
-  // Three gallery views of the same piece (real photos later).
-  const views = ['', 'scale-125 -rotate-6', 'scale-90 rotate-3']
   const [view, setView] = useState(0)
 
   function addToCart() {
@@ -55,7 +55,7 @@ function ProductView({ product }) {
 
   return (
     <>
-      <div className="container-x pt-28">
+      <div className="container-x pt-24 sm:pt-28">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted">
           <Link to="/" className="hover:text-gold-400">Home</Link>
           <ChevronRight size={12} />
@@ -64,11 +64,11 @@ function ProductView({ product }) {
           <span className="text-fg">{product.name}</span>
         </nav>
 
-        <div className="mt-8 grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-2 lg:gap-16">
           {/* Gallery */}
           <div className="lg:sticky lg:top-24 lg:self-start">
             <div ref={gallery}>
-              <TiltCard className="overflow-hidden rounded-3xl border border-line" max={5}>
+              <TiltCard className="overflow-hidden rounded-3xl border border-line bg-ink" max={5}>
                 <motion.div key={view} initial={{ opacity: 0.4, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
                   <ProductArt art={product.art} label={product.name} className={`aspect-square w-full transition-transform duration-700 ${views[view]}`} />
                 </motion.div>
@@ -79,7 +79,7 @@ function ProductView({ product }) {
                 <button
                   key={i}
                   onClick={() => setView(i)}
-                  className={`overflow-hidden rounded-xl border-2 transition ${view === i ? 'border-gold-400' : 'border-transparent opacity-60 hover:opacity-100'}`}
+                  className={`overflow-hidden rounded-xl border-2 bg-ink transition ${view === i ? 'border-gold-400' : 'border-transparent opacity-60 hover:opacity-100'}`}
                   aria-label={`View ${i + 1}`}
                 >
                   <ProductArt art={product.art} className={`aspect-square w-full ${v}`} />
@@ -104,8 +104,8 @@ function ProductView({ product }) {
             </div>
             <p className="mt-6 leading-relaxed text-muted">{product.short}</p>
 
-            <Options label="Colour" value={color} options={product.colors} onChange={setColor} />
-            <Options label="Size" value={size} options={product.sizes} onChange={setSize} />
+            <OptionPicker label="Colour" value={color} options={product.colors} onChange={setColor} />
+            <OptionPicker label="Size" value={size} options={product.sizes} onChange={setSize} />
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <QtyStepper value={qty} onChange={(q) => setQty(Math.max(1, q))} />
@@ -144,38 +144,12 @@ function ProductView({ product }) {
         </div>
       </div>
 
-      <section className="container-x mt-32">
+      <section className="container-x mt-12 sm:mt-16 lg:mt-24">
         <SectionHeading eyebrow="You may also like" title="Complete the look" />
-        <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
           {getRelated(product).map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
         </div>
       </section>
     </>
-  )
-}
-
-function Options({ label, value, options, onChange }) {
-  if (options.length < 2) return null
-  return (
-    <fieldset className="mt-8">
-      <legend className="text-sm">
-        {label}: <span className="text-muted">{value}</span>
-      </legend>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {options.map((o) => (
-          <button
-            key={o}
-            type="button"
-            onClick={() => onChange(o)}
-            aria-pressed={o === value}
-            className={`rounded-full border px-5 py-2.5 text-sm transition ${
-              o === value ? 'border-gold-400 bg-gold-400/10 text-gold-500 dark:text-gold-300' : 'border-line hover:border-gold-400'
-            }`}
-          >
-            {o}
-          </button>
-        ))}
-      </div>
-    </fieldset>
   )
 }

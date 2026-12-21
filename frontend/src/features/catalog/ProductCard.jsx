@@ -1,26 +1,58 @@
-import { useRef } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
-import { LuPlus as Plus, LuStar as Star, LuTruck as Truck } from 'react-icons/lu'
+import { LuEye as Eye, LuShoppingCart as CartIcon, LuShoppingBag as Bag, LuStar as Star, LuTruck as Truck } from 'react-icons/lu'
 import ProductArt from '../../components/ui/ProductArt'
 import TiltCard from '../../components/ui/TiltCard'
 import { useCart } from '../../store/cartStore'
 import { flyToCart } from '../../store/flyStore'
-import { finalPrice, getCategory } from '../../api/catalog'
+import { useQuickView } from '../../store/quickViewStore'
+import { finalPrice } from '../../api/catalog'
 import { formatPrice } from '../../lib/format'
+
+// Shared show/hide styles for the two picture buttons.
+// Both are the same gold circle and slide in from the right edge.
+const reveal =
+  'grid h-11 w-11 place-items-center rounded-full bg-gold-400 text-ink shadow-lg hover:bg-gold-300 ' +
+  'pointer-events-none translate-x-[calc(100%+1rem)] opacity-0 transition-[translate,opacity,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ' +
+  'group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 ' +
+  'group-data-[revealed=true]:pointer-events-auto group-data-[revealed=true]:translate-x-0 group-data-[revealed=true]:opacity-100 ' +
+  'focus-visible:pointer-events-auto focus-visible:translate-x-0 focus-visible:opacity-100'
 
 export default function ProductCard({ product, index = 0 }) {
   const add = useCart((s) => s.add)
+  const openQuickView = useQuickView((s) => s.open)
+  const navigate = useNavigate()
   const media = useRef(null)
+  const card = useRef(null)
+  // Touch screens have no hover: the first tap on the picture shows the buttons,
+  // a second tap opens the product. Tapping anywhere else hides them again.
+  const [revealed, setRevealed] = useState(false)
+
+  useEffect(() => {
+    if (!revealed) return
+    const hide = (e) => !card.current?.contains(e.target) && setRevealed(false)
+    document.addEventListener('pointerdown', hide)
+    return () => document.removeEventListener('pointerdown', hide)
+  }, [revealed])
+
+  function onPictureClick(e) {
+    if (revealed || !window.matchMedia('(hover: none)').matches) return
+    e.preventDefault()
+    setRevealed(true)
+  }
 
   function addToCart() {
     add(product, { color: product.colors[0], size: product.sizes[0], silent: true })
     flyToCart(media.current, product)
   }
+
+  function buyNow() {
+    add(product, { color: product.colors[0], size: product.sizes[0], silent: true })
+    navigate('/checkout')
+  }
   const onSale = product.salePrice && product.salePrice < product.price
   const off = onSale ? Math.round((1 - product.salePrice / product.price) * 100) : 0
-  const cat = getCategory(product.category)
-  const kind = cat?.subcategories?.find((s) => s.slug === product.subcategory)?.name ?? cat?.name
 
   return (
     <motion.article
@@ -28,14 +60,16 @@ export default function ProductCard({ product, index = 0 }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.7, delay: (index % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      className="group"
+      ref={card}
+      data-revealed={revealed}
+      className="group flex h-full flex-col"
     >
       <TiltCard className="overflow-hidden rounded-2xl border border-line bg-surface" max={6}>
-        <Link ref={media} to={`/products/${product.slug}`} className="block aspect-[4/5] overflow-hidden">
+        <Link ref={media} to={`/products/${product.slug}`} onClick={onPictureClick} className="block aspect-[4/5] overflow-hidden">
           <ProductArt
             art={product.art}
             label={product.name}
-            className="h-full w-full transition-transform duration-[1.2s] ease-out group-hover:scale-110"
+            className="h-full w-full transition-transform duration-[1.2s] ease-out group-hover:scale-110 group-data-[revealed=true]:scale-110"
           />
         </Link>
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
@@ -44,40 +78,55 @@ export default function ProductCard({ product, index = 0 }) {
             <span className="rounded-full bg-ink/70 px-2.5 py-1 text-[10px] font-semibold text-gold-200 backdrop-blur">NEW</span>
           )}
         </div>
-        <button
-          onClick={addToCart}
-          className="absolute right-3 bottom-3 grid h-11 w-11 translate-y-3 place-items-center rounded-full bg-gold-400 text-ink opacity-0 shadow-lg transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 focus:translate-y-0 focus:opacity-100 max-md:translate-y-0 max-md:opacity-100"
-          aria-label={`Add ${product.name} to cart`}
-        >
-          <Plus size={18} />
-        </button>
+        {/* Quick view above add to cart, bottom-right. Cart slides in first, the eye right after. Hidden until hover (mouse),
+            the first tap on the picture (touch) or keyboard focus. */}
+        <div className="absolute right-3 bottom-3 flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openQuickView(product)}
+            className={`${reveal} delay-0 group-hover:delay-150 group-data-[revealed=true]:delay-150`}
+            aria-label={`Quick view: ${product.name}`}
+          >
+            <Eye size={19} />
+          </button>
+          <button
+            type="button"
+            onClick={addToCart}
+            className={`${reveal} delay-100 group-hover:delay-0 group-data-[revealed=true]:delay-0`}
+            aria-label={`Add ${product.name} to cart`}
+          >
+            <CartIcon size={18} />
+          </button>
+        </div>
       </TiltCard>
-      <Link to={`/products/${product.slug}`} className="mt-4 block">
-        <div className="flex items-center justify-between gap-2 text-[11px]">
-          {kind && <span className="min-w-0 truncate font-semibold tracking-[0.14em] text-gold-500 uppercase dark:text-gold-300">{kind}</span>}
+      <Link to={`/products/${product.slug}`} className="mt-3 mb-3 block sm:mt-4">
+        <h3 className="line-clamp-2 font-display text-[15px] leading-snug transition group-hover:text-gold-400 sm:text-lg">{product.name}</h3>
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <span className="font-semibold">{formatPrice(finalPrice(product))}</span>
+            {onSale && <span className="text-xs text-muted line-through sm:text-sm">{formatPrice(product.price)}</span>}
+          </div>
           {product.rating && (
-            <span className="ml-auto flex shrink-0 items-center gap-1 text-muted" aria-label={`Rated ${product.rating} out of 5 from ${product.reviews} reviews`}>
+            <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted" aria-label={`Rated ${product.rating} out of 5 from ${product.reviews} reviews`}>
               <Star size={12} className="fill-gold-400 text-gold-400" />
               <span className="font-medium text-fg">{product.rating.toFixed(1)}</span>
-              <span>({product.reviews})</span>
             </span>
           )}
         </div>
-        <h3 className="mt-1.5 font-display text-base leading-snug sm:text-lg transition group-hover:text-gold-400">{product.name}</h3>
-        {product.material && <p className="mt-1 line-clamp-1 text-xs text-muted">{product.material}</p>}
-        <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="font-semibold">{formatPrice(finalPrice(product))}</span>
-          {onSale && <span className="text-sm text-muted line-through">{formatPrice(product.price)}</span>}
-          {onSale && (
-            <span className="text-[11px] font-medium text-gold-600 dark:text-gold-300">Save {formatPrice(product.price - product.salePrice)}</span>
-          )}
-        </div>
         {product.isFreeDelivery && (
-          <span className="mt-1.5 flex items-center gap-1 text-[11px] text-gold-500 dark:text-gold-300">
+          <span className="mt-1 flex items-center gap-1 text-[11px] text-gold-600 dark:text-gold-300">
             <Truck size={13} /> Free delivery
           </span>
         )}
       </Link>
+      <button
+        type="button"
+        onClick={buyNow}
+        className="mt-auto flex w-full items-center justify-center gap-2 rounded-full border border-gold-400/70 py-2.5 text-sm font-semibold transition-all duration-300 hover:bg-gold-400 hover:text-ink active:scale-[0.97]"
+        aria-label={`Buy ${product.name} now`}
+      >
+        <Bag size={16} /> Buy now
+      </button>
     </motion.article>
   )
 }

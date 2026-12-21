@@ -50,8 +50,8 @@ export default function ReviewWall() {
   if (!shots.length) return null
 
   return (
-    <section className="overflow-hidden py-28" aria-labelledby="reviews-title">
-      <div className="container-x mb-12 flex flex-wrap items-end justify-between gap-6">
+    <section className="overflow-hidden py-12 sm:py-16 lg:py-20" aria-labelledby="reviews-title">
+      <div className="container-x mb-8 flex flex-wrap items-end justify-between gap-6 sm:mb-12">
         <Reveal>
           <p className="eyebrow">Real customers, real messages</p>
           <h2 id="reviews-title" className="mt-3 font-display text-4xl leading-tight sm:text-5xl">

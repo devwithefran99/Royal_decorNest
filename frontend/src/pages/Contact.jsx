@@ -37,7 +37,7 @@ export default function Contact() {
       <section className="container-x grid gap-12 lg:grid-cols-[1fr_1.2fr]">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
           {cards.map(([Icon, title, text, href]) => (
-            <li key={title} className="flex gap-5 rounded-2xl border border-line bg-surface p-6">
+            <li key={title} className="flex gap-4 rounded-2xl border border-line bg-surface p-4 sm:gap-5 sm:p-6">
               <Icon size={24} className="shrink-0 text-gold-400" />
               <div>
                 <p className="font-medium">{title}</p>
@@ -53,7 +53,7 @@ export default function Contact() {
           ))}
         </ul>
 
-        <div className="rounded-3xl border border-line bg-surface p-8">
+        <div className="rounded-3xl border border-line bg-surface p-5 sm:p-8">
           {sent ? (
             <div className="py-16 text-center">
               <p className="font-display text-3xl">Message sent</p>

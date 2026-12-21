@@ -4,17 +4,18 @@ import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
 import { LuMessageCircle as MessageCircle, LuShoppingBasket as ShoppingBasket } from 'react-icons/lu'
 import ProductArt from '../../components/ui/ProductArt'
 import { cartCount, cartSubtotal, useCart } from '../../store/cartStore'
-import { useFly } from '../../store/flyStore'
+import { MOBILE_CART_ID, useFly } from '../../store/flyStore'
 import { formatPrice, SHOP } from '../../lib/format'
 
 const CART_ID = 'floating-cart'
 const ease = [0.22, 1, 0.36, 1]
 
 /**
- * Tabs fixed to the middle of the right edge on every page: the cart (basket,
- * item count and total) and WhatsApp under it. Also the layer the "fly to cart"
- * pictures travel on. The cart tab is hidden on the cart and checkout pages,
- * where the cart is already on screen.
+ * Desktop: tabs fixed to the middle of the right edge: the cart (basket, item
+ * count and total) and WhatsApp under it. Phones: only a small round WhatsApp
+ * button above the bottom nav (the nav has its own cart), so nothing covers the
+ * page text. Also the layer the "fly to cart" pictures travel on. The cart tab is
+ * hidden on the cart and checkout pages, where the cart is already on screen.
  */
 export default function FlyToCart() {
   const { pathname } = useLocation()
@@ -22,7 +23,7 @@ export default function FlyToCart() {
   return (
     <>
       <motion.div
-        className="fixed top-1/2 right-0 z-30 flex -translate-y-1/2 flex-col items-end gap-2"
+        className="fixed top-1/2 right-0 z-30 hidden -translate-y-1/2 flex-col items-end gap-2 lg:flex"
         initial={{ x: 90 }}
         animate={{ x: 0 }}
         transition={{ duration: 0.6, ease, delay: 0.3 }}
@@ -33,11 +34,25 @@ export default function FlyToCart() {
           target="_blank"
           rel="noreferrer"
           aria-label="Chat with us on WhatsApp"
-          className="grid h-16 w-16 place-items-center rounded-l-2xl bg-[#25d366] text-white shadow-[0_10px_30px_-8px_rgb(0_0_0/0.5)] transition-all duration-300 hover:w-[4.5rem] sm:h-[4.5rem] sm:w-[4.5rem] sm:hover:w-20"
+          className="grid h-[4.5rem] w-[4.5rem] place-items-center rounded-l-2xl bg-[#25d366] text-white shadow-[0_10px_30px_-8px_rgb(0_0_0/0.5)] transition-all duration-300 hover:w-20"
         >
           <MessageCircle size={30} />
         </a>
       </motion.div>
+
+      {/* Phones: small WhatsApp bubble above the bottom nav */}
+      <motion.a
+        href={`https://wa.me/${SHOP.phoneIntl}`}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Chat with us on WhatsApp"
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 22, delay: 0.5 }}
+        className="fixed right-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-30 grid h-12 w-12 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_10px_25px_-6px_rgb(0_0_0/0.45)] ring-4 ring-bg/70 active:scale-95 lg:hidden"
+      >
+        <MessageCircle size={24} />
+      </motion.a>
       <Flights />
     </>
   )
@@ -110,7 +125,10 @@ function Flight({ flight }) {
   const { from, art } = flight
   // Read where the cart is once, when the flight starts.
   const [to] = useState(() => {
-    const el = document.getElementById(CART_ID)
+    // Whichever cart button is on screen: the desktop tab or the mobile bottom nav.
+    const el = [CART_ID, MOBILE_CART_ID]
+      .map((id) => document.getElementById(id))
+      .find((e) => e && e.getBoundingClientRect().width > 0)
     if (!el) return { x: window.innerWidth - 48, y: window.innerHeight - 110 }
     const r = el.getBoundingClientRect()
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
