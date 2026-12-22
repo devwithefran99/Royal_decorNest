@@ -18,7 +18,7 @@ class RecentCustomers extends Widget
     protected function getViewData(): array
     {
         return [
-            'customers' => Customer::latest()->limit(6)->get(['id', 'name', 'email', 'created_at']),
+            'customers' => Customer::latest()->limit(6)->get(['id', 'name', 'email', 'phone', 'created_at']),
         ];
     }
 }

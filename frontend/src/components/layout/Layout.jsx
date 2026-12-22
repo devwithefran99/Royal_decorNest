@@ -7,9 +7,14 @@ import BottomNav from './BottomNav'
 import CartDrawer from '../../features/cart/CartDrawer'
 import FlyToCart from '../../features/cart/FlyToCart'
 import QuickView from '../../features/catalog/QuickView'
+import { useAuth } from '../../store/authStore'
 
 export default function Layout() {
   useSmoothScroll()
+  // Confirm a saved sign-in is still valid (signs out if the account was blocked)
+  useEffect(() => {
+    useAuth.getState().check()
+  }, [])
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-gold-400 focus:px-3 focus:py-2 focus:text-ink">

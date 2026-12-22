@@ -44,33 +44,102 @@
 }
 
 .fi-sidebar-nav {
-    @apply px-4 py-4;
+    @apply gap-y-1! px-4 py-4;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--rd-text) 25%, transparent) transparent;
 }
 
-.fi-sidebar-group-label {
-    @apply text-[0.7rem] font-semibold tracking-[0.12em] uppercase;
-    color: color-mix(in oklab, var(--rd-text) 75%, transparent);
+.fi-sidebar-nav-groups {
+    @apply gap-y-1!;
 }
 
-.fi-sidebar-item-btn {
-    @apply rounded-md px-3 py-2.5;
+/*
+ * One look for top-level rows: Overview and every group header share
+ * the same icon, size and hover, so the menu reads as one clean list.
+ */
+.fi-sidebar-item-btn,
+.fi-sidebar-group-btn {
+    @apply rounded-lg px-3 py-2.5 transition-colors duration-200;
 
-    & > .fi-sidebar-item-label {
-        color: var(--rd-heading);
-        @apply font-medium;
+    &:hover {
+        background: color-mix(in oklab, var(--primary-500) 8%, transparent);
     }
 
     & > .fi-icon {
+        @apply h-5! w-5!;
         color: var(--rd-text);
     }
 }
 
+.fi-sidebar-item-label,
+.fi-sidebar-group-label {
+    @apply text-[0.9rem] leading-6 font-medium tracking-normal normal-case;
+    color: color-mix(in oklab, var(--rd-heading) 88%, transparent);
+}
+
+.fi-sidebar-group-collapse-btn {
+    @apply -me-1 h-6! w-6!;
+    color: color-mix(in oklab, var(--rd-text) 70%, transparent);
+
+    & .fi-icon {
+        @apply h-4! w-4!;
+    }
+}
+
+/* Group of the page you are on: gold icon and title */
+.fi-sidebar-group.fi-active > .fi-sidebar-group-btn {
+    & > .fi-icon,
+    & > .fi-sidebar-group-label {
+        @apply text-primary-700! dark:text-primary-300!;
+    }
+}
+
+/* Open group: soft tint behind the header */
+.fi-sidebar-group:not(.fi-collapsed) > .fi-sidebar-group-btn {
+    background: color-mix(in oklab, var(--primary-500) 6%, transparent);
+}
+
+/* Sub-items: no icons, a thin guide line with dots under the group icon */
+.fi-sidebar-group-items {
+    @apply gap-y-0! pt-1 pb-2;
+}
+
+/* Only items inside a titled group (they have the dot guide); Overview keeps the top-level look */
+.fi-sidebar-item-btn:has(> .fi-sidebar-item-grouped-border) {
+    @apply py-2;
+
+    & > .fi-sidebar-item-label {
+        @apply text-[0.85rem] font-normal;
+        color: var(--rd-text);
+    }
+
+    &:hover > .fi-sidebar-item-label {
+        color: var(--rd-heading);
+    }
+}
+
+.fi-sidebar-item-grouped-border-part-not-first,
+.fi-sidebar-item-grouped-border-part-not-last {
+    background: color-mix(in oklab, var(--rd-text) 18%, transparent) !important;
+}
+
+.fi-sidebar-item-grouped-border-part {
+    @apply h-1.5! w-1.5! transition-transform duration-200;
+    background: color-mix(in oklab, var(--rd-text) 45%, transparent) !important;
+}
+
+/* Active page */
 .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    @apply bg-primary-500/15! dark:bg-primary-400/15!;
+    @apply bg-primary-500/12! dark:bg-primary-400/12!;
 
     & > .fi-sidebar-item-label,
     & > .fi-icon {
-        @apply text-primary-700! dark:text-primary-300!;
+        @apply font-medium text-primary-700! dark:text-primary-300!;
+    }
+
+    & .fi-sidebar-item-grouped-border-part {
+        @apply scale-150 bg-primary-500!;
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary-500) 25%, transparent);
     }
 
     /* Sneat's bar on the edge of the active item */
@@ -78,6 +147,65 @@
         content: '';
         @apply absolute inset-y-1 -end-4 w-1 rounded-s-md bg-primary-500;
     }
+}
+
+/* ---------- Customers list: initials avatar ---------- */
+.rd-avatar {
+    @apply grid h-10 w-10 shrink-0 place-items-center rounded-full p-0!;
+    background: color-mix(in oklab, var(--primary-500) 15%, transparent);
+
+    & * {
+        @apply text-sm! font-semibold! text-primary-700! dark:text-primary-300!;
+    }
+}
+
+/* Phones: the list reads as tappable cards, header buttons fill the width */
+@media (width < 48rem) {
+    /* Tap a row to open the profile, where Call / WhatsApp / Block are big buttons */
+    .fi-ta-record .fi-ta-actions {
+        display: none;
+    }
+
+    /* Each list has its own search box; the topbar one would crowd the icons */
+    .fi-topbar .fi-global-search {
+        display: none;
+    }
+}
+
+@media (width < 40rem) {
+    .fi-ta-record {
+        @apply py-1;
+    }
+
+    .fi-page-header-main-ctn .fi-ac {
+        @apply w-full;
+
+        & > .fi-btn,
+        & > .fi-ac-btn-action {
+            @apply min-h-11 flex-1;
+        }
+    }
+}
+
+/* ---------- Placeholder pages (module not built yet) ---------- */
+.rd-placeholder {
+    @apply flex flex-col items-center justify-center gap-2 px-6 py-16 text-center;
+}
+
+.rd-placeholder-icon {
+    @apply mb-2 h-14 w-14 rounded-xl;
+
+    & svg {
+        @apply h-7 w-7;
+    }
+}
+
+.rd-placeholder-title {
+    @apply text-lg font-semibold;
+}
+
+.rd-placeholder-text {
+    @apply text-sm;
 }
 
 /* ---------- Floating topbar ---------- */

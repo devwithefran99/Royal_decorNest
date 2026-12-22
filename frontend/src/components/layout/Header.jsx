@@ -17,6 +17,7 @@ import SearchOverlay from './SearchOverlay'
 import { NAV, isActive } from './navConfig'
 import { useTheme } from '../../store/themeStore'
 import { cartCount, useCart } from '../../store/cartStore'
+import { initials, useAuth } from '../../store/authStore'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -29,6 +30,7 @@ export default function Header() {
   const { dark, toggle } = useTheme()
   const count = cartCount(useCart((s) => s.items))
   const openCart = useCart((s) => s.open)
+  const customer = useAuth((s) => s.customer)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -91,8 +93,12 @@ export default function Header() {
                 </motion.span>
               </AnimatePresence>
             </button>
-            <NavLink to="/account" className={`${iconBtn} hidden sm:grid`} aria-label="My account">
-              <User size={19} />
+            <NavLink to="/account" className={`${iconBtn} hidden sm:grid`} aria-label={customer ? `My account, ${customer.name}` : 'My account'}>
+              {customer ? (
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-gold-400 text-[11px] font-semibold text-ink">{initials(customer.name)}</span>
+              ) : (
+                <User size={19} />
+              )}
             </NavLink>
             <button className={iconBtn} onClick={openCart} aria-label={`Cart, ${count} items`}>
               <ShoppingBag size={19} />

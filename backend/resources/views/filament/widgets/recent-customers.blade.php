@@ -20,15 +20,17 @@
         @else
             <ul class="mt-5 space-y-4">
                 @foreach ($customers as $customer)
-                    <li class="flex items-center gap-3">
-                        <span class="rd-icon {{ $tones[$customer->id % count($tones)] }} rounded-full! text-sm font-semibold">
-                            {{ str($customer->name)->explode(' ')->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode('') }}
-                        </span>
-                        <span class="min-w-0 flex-1">
-                            <span class="rd-heading block truncate text-sm font-medium">{{ $customer->name }}</span>
-                            <span class="rd-text block truncate text-xs">{{ $customer->email }}</span>
-                        </span>
-                        <span class="rd-text shrink-0 text-xs">{{ $customer->created_at->diffForHumans(short: true) }}</span>
+                    <li>
+                        <a href="{{ \App\Filament\Resources\Customers\CustomerResource::getUrl('view', ['record' => $customer]) }}" class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition hover:bg-primary-500/8">
+                            <span class="rd-icon {{ $tones[$customer->id % count($tones)] }} rounded-full! text-sm font-semibold">
+                                {{ $customer->initials() }}
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="rd-heading block truncate text-sm font-medium">{{ $customer->name }}</span>
+                                <span class="rd-text block truncate text-xs">{{ \App\Support\Phone::format($customer->phone) ?? $customer->email }}</span>
+                            </span>
+                            <span class="rd-text shrink-0 text-xs">{{ $customer->created_at->diffForHumans(short: true) }}</span>
+                        </a>
                     </li>
                 @endforeach
             </ul>

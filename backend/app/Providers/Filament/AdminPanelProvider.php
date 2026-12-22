@@ -7,9 +7,11 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -41,6 +43,27 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::hex('#c9961c'),
             ])
+            // Sidebar groups, in order, with their icons. Pages pick their group via $navigationGroup.
+            ->navigationGroups(
+                collect([
+                    'Sales' => Heroicon::OutlinedShoppingCart,
+                    'Delivery' => Heroicon::OutlinedTruck,
+                    'Catalog' => Heroicon::OutlinedTag,
+                    'Inventory' => Heroicon::OutlinedArchiveBox,
+                    'Customers' => Heroicon::OutlinedUsers,
+                    'Marketing' => Heroicon::OutlinedMegaphone,
+                    'Finance' => Heroicon::OutlinedBanknotes,
+                    'Reports' => Heroicon::OutlinedChartBar,
+                    'Content' => Heroicon::OutlinedPencilSquare,
+                    'Organization' => Heroicon::OutlinedBuildingOffice2,
+                    'Settings' => Heroicon::OutlinedCog6Tooth,
+                ])
+                    ->map(fn (Heroicon $icon, string $label) => NavigationGroup::make($label)->icon($icon)->collapsible())
+                    ->values()
+                    ->all()
+            )
+            // Accordion: only the open page's group starts expanded.
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.sidebar.accordion'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')

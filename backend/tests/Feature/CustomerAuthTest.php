@@ -11,33 +11,91 @@ class CustomerAuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_customer_can_register_login_and_logout(): void
+    public function test_customer_can_register_with_mobile_number_then_login_and_logout(): void
     {
         $this->postJson('/api/customer/register', [
-            'name' => 'Rahim',
-            'email' => 'rahim@example.com',
+            'name' => 'Rahim Uddin',
+            'login' => '+88 01712-345678',
             'password' => 'secret123',
-            'password_confirmation' => 'secret123',
-        ])->assertCreated()->assertJsonStructure(['customer' => ['id', 'email'], 'token']);
+        ])->assertCreated()
+            ->assertJsonPath('customer.phone', '01712345678')
+            ->assertJsonPath('customer.email', null)
+            ->assertJsonStructure(['customer' => ['id', 'name', 'phone', 'email', 'created_at'], 'token']);
 
         $token = $this->postJson('/api/customer/login', [
-            'email' => 'rahim@example.com',
+            'login' => '01712345678',
             'password' => 'secret123',
         ])->assertOk()->json('token');
 
         $this->withToken($token)->getJson('/api/customer/me')
-            ->assertOk()->assertJsonPath('customer.email', 'rahim@example.com');
+            ->assertOk()->assertJsonPath('customer.name', 'Rahim Uddin')
+            ->assertJsonMissingPath('customer.password');
 
         $this->withToken($token)->postJson('/api/customer/logout')->assertOk();
-        $this->assertDatabaseCount('personal_access_tokens', 1); // register er token ta baki
+        $this->assertDatabaseCount('personal_access_tokens', 1); // the register token remains
+    }
+
+    public function test_customer_can_register_with_email(): void
+    {
+        $this->postJson('/api/customer/register', [
+            'name' => 'Karim',
+            'login' => 'Karim@Example.com',
+            'password' => 'secret123',
+        ])->assertCreated()->assertJsonPath('customer.email', 'karim@example.com');
+
+        $this->postJson('/api/customer/login', ['login' => 'karim@example.com', 'password' => 'secret123'])->assertOk();
+    }
+
+    public function test_bangla_digit_mobile_number_is_normalized(): void
+    {
+        $this->postJson('/api/customer/register', [
+            'name' => 'Rahim',
+            'login' => '০১৭১২৩৪৫৬৭৮',
+            'password' => 'secret123',
+        ])->assertCreated()->assertJsonPath('customer.phone', '01712345678');
+    }
+
+    public function test_duplicate_mobile_number_is_rejected(): void
+    {
+        Customer::factory()->create(['phone' => '01712345678']);
+
+        $this->postJson('/api/customer/register', [
+            'name' => 'Rahim',
+            'login' => '01712345678',
+            'password' => 'secret123',
+        ])->assertUnprocessable()->assertJsonValidationErrors('login');
+    }
+
+    public function test_invalid_mobile_number_is_rejected(): void
+    {
+        $this->postJson('/api/customer/register', [
+            'name' => 'Rahim',
+            'login' => '12345',
+            'password' => 'secret123',
+        ])->assertUnprocessable()->assertJsonValidationErrors('login');
     }
 
     public function test_wrong_password_is_rejected(): void
     {
         Customer::factory()->create(['email' => 'a@example.com']);
 
-        $this->postJson('/api/customer/login', ['email' => 'a@example.com', 'password' => 'wrong-pass'])
-            ->assertUnprocessable();
+        $this->postJson('/api/customer/login', ['login' => 'a@example.com', 'password' => 'wrong-pass'])
+            ->assertUnprocessable()->assertJsonValidationErrors('login');
+    }
+
+    public function test_blocked_customer_cannot_login_and_is_signed_out(): void
+    {
+        $customer = Customer::factory()->create(['phone' => '01812345678']);
+        $token = $customer->createToken('storefront')->plainTextToken;
+
+        $customer->block('Fake orders');
+
+        $this->withToken($token)->getJson('/api/customer/me')->assertUnauthorized();
+        $this->postJson('/api/customer/login', ['login' => '01812345678', 'password' => 'password'])
+            ->assertUnprocessable()->assertJsonValidationErrors('login');
+
+        $customer->unblock();
+        $this->postJson('/api/customer/login', ['login' => '01812345678', 'password' => 'password'])->assertOk();
     }
 
     public function test_me_requires_token(): void

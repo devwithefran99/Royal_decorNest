@@ -2,11 +2,17 @@
 
 namespace App\Filament\Pages;
 
+use BackedEnum;
 use Filament\Pages\Dashboard;
+use Filament\Support\Icons\Heroicon;
 
 class Overview extends Dashboard
 {
     protected static ?string $title = 'Overview';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
+
+    protected static ?int $navigationSort = -1;
 
     protected static ?string $navigationLabel = 'Overview';
 
