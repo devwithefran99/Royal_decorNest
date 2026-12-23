@@ -3,6 +3,10 @@
 use App\Http\Controllers\Api\ContactMessageController;
 use App\Http\Controllers\Api\CustomerAuthController;
 use App\Http\Controllers\Api\CustomerProfileController;
+use App\Http\Controllers\Api\CustomerSocialAuthController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 
 // Contact page form: a few messages a minute per visitor is plenty
@@ -12,6 +16,18 @@ Route::prefix('customer')->group(function () {
     Route::middleware('throttle:10,1')->group(function () {
         Route::post('register', [CustomerAuthController::class, 'register']);
         Route::post('login', [CustomerAuthController::class, 'login']);
+    });
+
+    // Continue with Google / Facebook. The rest of the API has no session; this needs one
+    // to be sure the person coming back is the one who left.
+    Route::prefix('social')->group(function () {
+        Route::get('providers', [CustomerSocialAuthController::class, 'providers']);
+
+        Route::middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, 'throttle:30,1'])->group(function () {
+            Route::post('finish', [CustomerSocialAuthController::class, 'finish']);
+            Route::get('{provider}', [CustomerSocialAuthController::class, 'redirect'])->whereIn('provider', ['google', 'facebook']);
+            Route::get('{provider}/callback', [CustomerSocialAuthController::class, 'callback'])->whereIn('provider', ['google', 'facebook']);
+        });
     });
 
     Route::middleware('auth:customer')->group(function () {

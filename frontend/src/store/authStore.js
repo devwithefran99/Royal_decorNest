@@ -20,6 +20,11 @@ export const useAuth = create(
         get().signIn(data)
       },
 
+      /** Back from Google/Facebook: the server knows who it is from the session cookie. */
+      async finishSocial() {
+        get().signIn(await api('/customer/social/finish', { method: 'POST' }))
+      },
+
       async logout() {
         try {
           await api('/customer/logout', { method: 'POST' })

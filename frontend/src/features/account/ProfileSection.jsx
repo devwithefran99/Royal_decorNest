@@ -33,7 +33,8 @@ function ProfileForm({ customer, onClose }) {
   const updateProfile = useAuth((s) => s.updateProfile)
   const { busy, errors, formError, save, clearError } = useSave()
   const [form, setForm] = useState({ name: customer.name, phone: customer.phone ?? '', email: customer.email ?? '', current_password: '' })
-  const contactChanged = form.phone.trim() !== (customer.phone ?? '') || form.email.trim() !== (customer.email ?? '')
+  // Customers who signed up with Google/Facebook may have no password to ask for
+  const askPassword = customer.has_password !== false && (form.phone.trim() !== (customer.phone ?? '') || form.email.trim() !== (customer.email ?? ''))
 
   const input = (key) => ({
     value: form[key],
@@ -60,7 +61,7 @@ function ProfileForm({ customer, onClose }) {
       <Field label="Email" error={errors.email}>
         <input className="input" type="email" autoComplete="email" placeholder="you@email.com" {...input('email')} />
       </Field>
-      {contactChanged && (
+      {askPassword && (
         <PasswordField
           label="Current password"
           error={errors.current_password}

@@ -12,7 +12,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 /**
  * A shopper. With a website account they sign in with a mobile number or an
- * email (at least one is set). `is_manual` customers were added by staff with an
+ * email, or with Google / Facebook (then a password is optional). `is_manual` customers were added by staff with an
  * order: they have no password, so no sign-in, until they register themselves.
  * Admins can block an account; it is never deleted.
  */
@@ -59,6 +59,7 @@ class Customer extends Authenticatable
             'district' => $this->district,
             'area' => $this->area,
             'address' => $this->address,
+            'has_password' => $this->password !== null,
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
@@ -66,6 +67,11 @@ class Customer extends Authenticatable
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function hasSocialLogin(): bool
+    {
+        return $this->google_id !== null || $this->facebook_id !== null;
     }
 
     public function isBlocked(): bool

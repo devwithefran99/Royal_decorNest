@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 /** The signed-in customer updates their own details, address and password. */
 class CustomerProfileController extends Controller
 {
-    /** Mobile and email are used to sign in, so changing either needs the current password. */
+    /** Mobile and email are used to sign in, so changing either needs the current password (if they have one). */
     public function update(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -32,7 +32,7 @@ class CustomerProfileController extends Controller
         if (isset($data['phone']) && ! $phone) {
             $this->fail('phone', 'Enter a valid mobile number, like 01712345678.');
         }
-        if (! $phone && ! $email) {
+        if (! $phone && ! $email && ! $customer->hasSocialLogin()) {
             $this->fail('phone', 'Keep a mobile number or an email, you need one to sign in.');
         }
 
@@ -81,16 +81,16 @@ class CustomerProfileController extends Controller
         return $this->updated($customer);
     }
 
-    /** Signs out every other device; this one stays signed in. */
+    /** Also sets the first password after a Google/Facebook sign-up. Signs out every other device. */
     public function updatePassword(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'current_password' => ['required', 'string'],
+            'current_password' => ['nullable', 'string'],
             'password' => ['required', 'string', Password::min(8)],
         ]);
 
         $customer = $request->user('customer');
-        $this->confirmPassword($customer, $data['current_password']);
+        $this->confirmPassword($customer, $data['current_password'] ?? null);
 
         $customer->update(['password' => $data['password']]);
         $customer->tokens()->whereKeyNot($customer->currentAccessToken()->getKey())->delete();
@@ -100,6 +100,10 @@ class CustomerProfileController extends Controller
 
     private function confirmPassword(Customer $customer, ?string $password): void
     {
+        // Signed up with Google/Facebook and never set a password: nothing to check
+        if (! $customer->password) {
+            return;
+        }
         if (! $password) {
             $this->fail('current_password', 'Enter your current password to save this change.');
         }

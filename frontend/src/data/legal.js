@@ -45,6 +45,7 @@ export const LEGAL = {
               'Any note you add to your order, such as a preferred delivery time.',
               'Messages, calls and photos you send us by phone, WhatsApp, Facebook or email, for example when you report a damaged item.',
               'Your login details, if you create an account. Passwords are stored in encrypted (hashed) form and our team cannot read them.',
+              'If you sign in with Google or Facebook: your name, email address and account ID from them. We never see your Google or Facebook password, and we never post anything for you.',
             ],
           },
           'Information about your orders: the products, colours, sizes and quantities you buy, the amounts you pay, and your delivery status.',

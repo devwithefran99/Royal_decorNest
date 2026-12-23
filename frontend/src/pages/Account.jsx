@@ -7,6 +7,7 @@ import {
 import PageHeader from '../components/ui/PageHeader'
 import Button from '../components/ui/Button'
 import AccountDashboard from '../features/account/AccountDashboard'
+import SocialSignIn from '../features/account/SocialSignIn'
 import { useAuth } from '../store/authStore'
 import { SHOP } from '../lib/format'
 
@@ -60,6 +61,7 @@ function SignIn() {
     <>
       <PageHeader eyebrow="My account" title={mode === 'login' ? 'Welcome back' : 'Create your account'} subtitle="Track orders and save addresses for faster checkout." />
       <section className="container-x max-w-lg">
+        <SocialSignIn />
         <div className="mb-8 flex rounded-full border border-line p-1 text-sm">
           {[['login', 'Sign in'], ['register', 'Register']].map(([id, label]) => (
             <button key={id} type="button" onClick={() => switchMode(id)} className={`relative flex-1 rounded-full py-3 ${mode === id ? 'text-ink' : 'text-muted'}`}>
