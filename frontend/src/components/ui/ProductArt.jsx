@@ -1,7 +1,6 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 
-// Placeholder product illustrations (SVG, no downloads, crisp at any size).
-// Replace with real product photos once the product manager is live.
+// A product's picture: its photo when it has one, otherwise a drawn placeholder (SVG).
 
 const PALETTES = {
   gold: { a: '#f3dc9b', b: '#c09640', c: '#7a5a20', bg1: '#2a2418', bg2: '#0f0d0a' },
@@ -85,7 +84,26 @@ const SHAPES = {
   ),
 }
 
-export default function ProductArt({ art, className = '', label }) {
+export default function ProductArt({ image, art, className = '', label }) {
+  const [failedImage, setFailedImage] = useState(null)
+
+  if (image && image !== failedImage) {
+    return (
+      <img
+        src={image}
+        alt={label ?? ''}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        onError={() => setFailedImage(image)}
+        className={`object-cover ${className}`}
+      />
+    )
+  }
+  return <Illustration art={art} className={className} label={label} />
+}
+
+function Illustration({ art, className, label }) {
   const id = useId().replace(/:/g, '')
   const pal = PALETTES[art?.palette] ?? PALETTES.gold
   const draw = SHAPES[art?.shape] ?? SHAPES.vase

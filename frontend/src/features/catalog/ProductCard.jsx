@@ -19,7 +19,7 @@ const reveal =
   'group-data-[revealed=true]:pointer-events-auto group-data-[revealed=true]:translate-x-0 group-data-[revealed=true]:opacity-100 ' +
   'focus-visible:pointer-events-auto focus-visible:translate-x-0 focus-visible:opacity-100'
 
-export default function ProductCard({ product, index = 0 }) {
+export default function ProductCard({ product, index = 0, animateIn = true }) {
   const add = useCart((s) => s.add)
   const ensure = useCart((s) => s.ensure)
   const openQuickView = useQuickView((s) => s.open)
@@ -57,8 +57,8 @@ export default function ProductCard({ product, index = 0 }) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={animateIn ? { opacity: 0, y: 30 } : false}
+      whileInView={animateIn ? { opacity: 1, y: 0 } : undefined}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.7, delay: (index % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}
       ref={card}
@@ -68,6 +68,7 @@ export default function ProductCard({ product, index = 0 }) {
       <TiltCard className="overflow-hidden rounded-2xl border border-line bg-surface" max={6}>
         <Link ref={media} to={`/products/${product.slug}`} onClick={onPictureClick} className="block aspect-[4/5] overflow-hidden">
           <ProductArt
+            image={product.image}
             art={product.art}
             label={product.name}
             className="h-full w-full transition-transform duration-[1.2s] ease-out group-hover:scale-110 group-data-[revealed=true]:scale-110"

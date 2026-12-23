@@ -113,7 +113,7 @@ export default function SearchOverlay({ open, onClose }) {
                         <li key={p.slug}>
                           <Link to={`/products/${p.slug}`} onClick={close} className="group flex items-center gap-4 py-3">
                             <span className="h-16 w-14 shrink-0 overflow-hidden rounded-xl border border-line">
-                              <ProductArt art={p.art} label={p.name} className="h-full w-full" />
+                              <ProductArt image={p.image} art={p.art} label={p.name} className="h-full w-full" />
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-medium text-fg group-hover:text-gold-600 dark:group-hover:text-gold-300">{p.name}</span>

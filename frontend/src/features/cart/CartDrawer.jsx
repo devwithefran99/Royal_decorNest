@@ -61,7 +61,7 @@ export default function CartDrawer() {
                   {items.map((i) => (
                     <motion.li layout key={i.id} className="flex gap-4 py-5">
                       <Link to={`/products/${i.product.slug}`} onClick={close} className="h-24 w-20 shrink-0 overflow-hidden rounded-xl">
-                        <ProductArt art={i.product.art} className="h-full w-full" label={i.product.name} />
+                        <ProductArt image={i.product.image} art={i.product.art} className="h-full w-full" label={i.product.name} />
                       </Link>
                       <div className="flex flex-1 flex-col">
                         <p className="text-sm font-medium">{i.product.name}</p>

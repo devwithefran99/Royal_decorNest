@@ -23,9 +23,9 @@ export default function Hero() {
   const textY = useTransform(scrollYProgress, [0, 1], ['0%', '20%'])
 
   return (
-    <section ref={ref} className="grain relative flex items-center overflow-hidden pt-20 pb-6 sm:pt-24 sm:pb-16 md:min-h-[100svh] md:pb-24">
-      {/* Background glow */}
-      <div aria-hidden className="absolute inset-0">
+    <section ref={ref} className="grain relative flex items-center overflow-hidden pt-20 pb-6 sm:pt-24 sm:pb-16 md:min-h-[min(100svh,60rem)] md:pb-24">
+      {/* Background glow; stays near the content on very wide (zoomed-out) screens */}
+      <div aria-hidden className="absolute inset-0 mx-auto max-w-[100rem]">
         <div className="absolute top-1/4 right-[-10%] h-[38rem] w-[38rem] rounded-full bg-gold-400/15 blur-[120px]" />
         <div className="absolute bottom-[-20%] left-[-10%] h-[30rem] w-[30rem] rounded-full bg-gold-600/10 blur-[120px]" />
       </div>

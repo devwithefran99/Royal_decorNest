@@ -9,7 +9,7 @@ export default function OrderSuccess() {
   const { state } = useLocation()
 
   return (
-    <section lang="bn" className="container-x flex min-h-[80vh] flex-col items-center justify-center pt-28 text-center">
+    <section lang="bn" className="container-x flex min-h-[min(80vh,48rem)] flex-col items-center justify-center pt-28 text-center">
       <motion.div
         initial={{ scale: 0, rotate: -90 }}
         animate={{ scale: 1, rotate: 0 }}

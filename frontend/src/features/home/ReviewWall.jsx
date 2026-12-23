@@ -80,7 +80,7 @@ export default function ReviewWall() {
         </Reveal>
       </div>
 
-      <div className="[mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+      <div className="mx-auto max-w-7xl [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
         <MarqueeRow items={row} onOpen={setOpen} />
       </div>
 

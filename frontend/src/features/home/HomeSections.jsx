@@ -1,6 +1,5 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { motion, useScroll, useTransform } from 'framer-motion'
 import {
   LuGift as Gift,
   LuRotateCcw as RotateCcw,
@@ -9,8 +8,7 @@ import {
 } from 'react-icons/lu'
 import Reveal from '../../components/ui/Reveal'
 import Button from '../../components/ui/Button'
-import ProductArt from '../../components/ui/ProductArt'
-import ProductCard from '../catalog/ProductCard'
+import ProductSlider from '../catalog/ProductSlider'
 import { getFeatured, getNewArrivals } from '../../api/catalog'
 
 export function SectionHeading({ eyebrow, title, action }) {
@@ -29,103 +27,98 @@ export function Marquee() {
   const items = ['Cash on Delivery', 'Delivery all over Bangladesh', 'Premium quality', 'Gift-ready packaging', 'Easy returns']
   const row = [...items, ...items]
   return (
-    <div className="overflow-hidden border-y border-line bg-surface py-5">
-      <div className="flex w-max animate-marquee gap-12 whitespace-nowrap">
-        {[...row, ...row].map((t, i) => (
-          <span key={i} className="flex items-center gap-12 font-display text-xl text-fg/80">
-            {t} <span className="text-gold-400">✦</span>
-          </span>
-        ))}
+    <div className="border-y border-line bg-surface py-5">
+      <div className="mx-auto max-w-7xl overflow-hidden sm:[mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+        <div className="flex w-max animate-marquee gap-12 whitespace-nowrap">
+          {[...row, ...row].map((t, i) => (
+            <span key={i} className="flex items-center gap-12 font-display text-xl text-fg/80">
+              {t} <span className="text-gold-400">✦</span>
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   )
 }
 
-export function FeaturedProducts() {
-  const [tab, setTab] = useState('featured')
-  const list = tab === 'featured' ? getFeatured(8) : getNewArrivals(8)
+const bestSellers = getFeatured(8)
+const newArrivals = getNewArrivals(8)
+
+function ProductRow({ eyebrow, title, products, to, reverse }) {
   return (
-    <section className="container-x py-12 sm:py-16">
+    <section className="container-x py-8 sm:py-12">
       <SectionHeading
-        eyebrow="Curated for you"
-        title="Best sellers & new arrivals"
+        eyebrow={eyebrow}
+        title={title}
         action={
-          <div className="flex rounded-full border border-line p-1 text-sm">
-            {[
-              ['featured', 'Best sellers'],
-              ['new', 'New arrivals'],
-            ].map(([id, label]) => (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                className={`relative rounded-full px-5 py-2 transition ${tab === id ? 'text-ink' : 'text-muted hover:text-fg'}`}
-              >
-                {tab === id && <motion.span layoutId="tab" className="absolute inset-0 rounded-full bg-gold-400" />}
-                <span className="relative">{label}</span>
-              </button>
-            ))}
-          </div>
+          <Link to={to} className="text-sm font-semibold text-gold-600 transition hover:text-gold-400 dark:text-gold-300">
+            View all →
+          </Link>
         }
       />
-      <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
-        {list.map((p, i) => (
-          <ProductCard key={p.slug} product={p} />
-        ))}
-      </div>
-      <div className="mt-14 text-center">
-        <Button to="/shop" variant="outline">
-          View all products
-        </Button>
-      </div>
+      <ProductSlider products={products} label={title} reverse={reverse} />
     </section>
   )
 }
 
-export function StorySplit() {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const y1 = useTransform(scrollYProgress, [0, 1], [80, -80])
-  const y2 = useTransform(scrollYProgress, [0, 1], [-40, 60])
-  const rotate = useTransform(scrollYProgress, [0, 1], [-6, 6])
+export function BestSellers() {
+  return <ProductRow eyebrow="Curated for you" title="Best sellers" products={bestSellers} to="/shop" />
+}
 
+export function NewArrivals() {
+  return <ProductRow eyebrow="Just in" title="New arrivals" products={newArrivals} to="/shop?sort=newest" reverse />
+}
+
+// Stock photos (Unsplash) for now; replace them with the shop's own kitchen photos later.
+const kitchenPhotos = [
+  { src: '/Image/kitchen/cooking-pot.webp', alt: 'Orange cooking pot on a white kitchen counter' },
+  { src: '/Image/kitchen/ceramic-cups.webp', alt: 'Cream ceramic cups and a jar on a shelf' },
+]
+
+export function StorySplit() {
   return (
-    <section ref={ref} className="container-x grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:gap-16 lg:py-20">
-      <div className="relative h-[34rem]">
-        <motion.div style={{ y: y1, rotate }} className="absolute top-0 left-0 w-[62%] overflow-hidden rounded-3xl shadow-2xl shadow-black/40">
-          <ProductArt art={{ shape: 'plate', palette: 'ivory' }} className="aspect-[4/5] w-full" label="Gilded plates" />
-        </motion.div>
-        <motion.div style={{ y: y2 }} className="absolute right-0 bottom-0 w-[55%] overflow-hidden rounded-3xl border-4 border-bg shadow-2xl shadow-black/40">
-          <ProductArt art={{ shape: 'jar', palette: 'gold' }} className="aspect-square w-full" label="Bucket jar set" />
-        </motion.div>
-        <div className="absolute top-1/2 left-1/2 grid h-28 w-28 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gold-400 text-center font-display text-sm leading-tight text-ink shadow-xl">
-          Since
-          <br />
-          day one
-        </div>
+    <section className="container-x grid items-center gap-8 py-12 sm:gap-10 sm:py-16 lg:grid-cols-2 lg:gap-16 lg:py-20">
+      {/* The second photo sits a little lower than the first */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-5">
+        {kitchenPhotos.map((photo, i) => (
+          <Reveal key={photo.src} delay={i * 0.1} className={i === 0 ? 'pb-8 sm:pb-12' : 'pt-8 sm:pt-12'}>
+            <div className="group overflow-hidden rounded-2xl bg-surface-2 sm:rounded-3xl">
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                width="900"
+                height="1125"
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105"
+              />
+            </div>
+          </Reveal>
+        ))}
       </div>
       <Reveal>
         <p className="eyebrow">Kitchen delights</p>
-        <h2 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">
+        <h2 className="mt-3 font-display text-3xl leading-tight text-balance sm:mt-4 sm:text-5xl">
           Where everyday cooking meets <em className="text-gold-shine">quiet luxury</em>
         </h2>
-        <p className="mt-6 max-w-lg leading-relaxed text-muted">
+        <p className="mt-4 max-w-lg leading-relaxed text-muted sm:mt-6">
           From unique bucket-style jar sets to gold-rimmed serveware, every piece is chosen to make your kitchen feel as
           beautiful as your living room, and sturdy enough for daily use.
         </p>
-        <ul className="mt-8 grid max-w-md grid-cols-2 gap-6">
+        <ul className="mt-6 grid max-w-lg grid-cols-4 gap-3 border-y border-line py-5 sm:mt-8 sm:gap-6">
           {[
-            ['500+', 'Products in stock'],
-            ['64', 'Districts we deliver to'],
-            ['226K', 'Facebook family'],
-            ['4.8★', 'Average rating'],
+            ['500+', 'Products'],
+            ['64', 'Districts'],
+            ['226K', 'Followers'],
+            ['4.8★', 'Rating'],
           ].map(([n, l]) => (
             <li key={l}>
-              <p className="font-display text-3xl text-gold-400">{n}</p>
-              <p className="mt-1 text-sm text-muted">{l}</p>
+              <p className="font-display text-xl text-gold-500 sm:text-2xl dark:text-gold-400">{n}</p>
+              <p className="mt-1 text-xs text-muted sm:text-sm">{l}</p>
             </li>
           ))}
         </ul>
-        <Button to="/category/kitchen" className="mt-10">
+        <Button to="/category/kitchen" className="mt-7 sm:mt-8">
           Shop kitchen
         </Button>
       </Reveal>
@@ -141,13 +134,14 @@ export function Promises() {
     [Gift, 'Gift-ready', 'Elegant packaging for every occasion.'],
   ]
   return (
-    <section className="container-x py-12 sm:py-16">
-      <div className="grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+    <section className="container-x py-8 sm:py-16">
+      {/* Phones: one simple row of icon + title. From sm up: bordered cards with the details. */}
+      <div className="grid grid-cols-4 gap-2 sm:gap-px sm:grid-cols-2 sm:overflow-hidden sm:rounded-3xl sm:border sm:border-line sm:bg-line lg:grid-cols-4">
         {items.map(([Icon, title, text], i) => (
-          <Reveal key={title} delay={i * 0.08} className="bg-bg p-8">
-            <Icon className="text-gold-400" size={28} strokeWidth={1.4} />
-            <h3 className="mt-5 font-display text-xl">{title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
+          <Reveal key={title} delay={i * 0.08} className="flex flex-col items-center text-center sm:block sm:bg-bg sm:p-8 sm:text-left">
+            <Icon className="h-6 w-6 text-gold-400 sm:h-7 sm:w-7" strokeWidth={1.4} />
+            <h3 className="mt-2 text-xs leading-tight text-balance sm:mt-5 sm:font-display sm:text-xl">{title}</h3>
+            <p className="mt-2 hidden text-sm leading-relaxed text-muted sm:block">{text}</p>
           </Reveal>
         ))}
       </div>

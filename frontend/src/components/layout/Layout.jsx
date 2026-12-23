@@ -23,10 +23,13 @@ export default function Layout() {
         Skip to content
       </a>
       <Header />
-      <main id="main">
-        <Outlet />
-      </main>
-      <Footer />
+      {/* Short pages stretch, so the footer always sits at the bottom of the screen */}
+      <div className="flex min-h-svh flex-col">
+        <main id="main" className="flex-1">
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
       {/* Room under the footer so the mobile bottom nav (or the product page's buttons) never covers it */}
       <div aria-hidden className="h-24 bg-surface lg:hidden" />
       {!onProductPage && <BottomNav />}

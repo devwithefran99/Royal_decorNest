@@ -8,10 +8,10 @@ let nextId = 1
 export const MOBILE_CART_ID = 'mobile-cart'
 
 export const useFly = create((set) => ({
-  flights: [], // { id, from: {x, y, w, h}, art }
+  flights: [], // { id, from: {x, y, w, h}, image, art }
   landed: 0, // goes up each time a flight reaches the cart, so the button can bounce
 
-  launch: (from, art) => set((s) => ({ flights: [...s.flights, { id: nextId++, from, art }] })),
+  launch: (from, product) => set((s) => ({ flights: [...s.flights, { id: nextId++, from, image: product.image, art: product.art }] })),
   land: (id) => set((s) => ({ flights: s.flights.filter((f) => f.id !== id), landed: s.landed + 1 })),
 }))
 
@@ -26,5 +26,5 @@ export function flyToCart(element, product) {
   }
   const r = element.getBoundingClientRect()
   // The flight removes itself when its animation ends (FlyToCart calls land).
-  launch({ x: r.left, y: r.top, w: r.width, h: r.height }, product.art)
+  launch({ x: r.left, y: r.top, w: r.width, h: r.height }, product)
 }

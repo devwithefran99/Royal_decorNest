@@ -86,7 +86,7 @@ function SlidingRow({ cats }) {
   return (
     <div
       ref={viewRef}
-      className="overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+      className="mx-auto max-w-7xl overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
     >
       <motion.div
         className="flex w-max cursor-grab active:cursor-grabbing"

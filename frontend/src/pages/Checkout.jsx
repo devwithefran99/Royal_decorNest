@@ -162,7 +162,7 @@ export default function Checkout() {
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-4">
                 <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl">
-                  <ProductArt art={i.product.art} className="h-full w-full" />
+                  <ProductArt image={i.product.image} art={i.product.art} className="h-full w-full" />
                   <span className="absolute top-0.5 right-0.5 grid h-5 w-5 place-items-center rounded-full bg-gold-400 text-[10px] font-bold text-ink">{toBnDigits(i.qty)}</span>
                 </div>
                 <div className="flex-1 text-sm">

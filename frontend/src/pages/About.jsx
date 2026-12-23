@@ -56,7 +56,7 @@ function Intro() {
   const reduce = useReducedMotion()
   return (
     <section className="grain relative overflow-hidden pt-24 pb-10 sm:pt-32 sm:pb-16">
-      <div aria-hidden className="absolute -top-20 right-[-10%] h-[34rem] w-[34rem] rounded-full bg-gold-400/15 blur-[120px]" />
+      <div aria-hidden className="absolute -top-20 right-[max(-10%,calc(50%-60rem))] h-[34rem] w-[34rem] rounded-full bg-gold-400/15 blur-[120px]" />
       <div className="container-x relative z-10 grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <motion.div initial={reduce ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }}>
           <p className="eyebrow">Our story</p>

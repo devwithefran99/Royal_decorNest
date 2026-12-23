@@ -122,7 +122,7 @@ function Flights() {
 /** One picture travelling from where it was added into the floating cart. */
 function Flight({ flight }) {
   const land = useFly((s) => s.land)
-  const { from, art } = flight
+  const { from, image, art } = flight
   // Read where the cart is once, when the flight starts.
   const [to] = useState(() => {
     // Whichever cart button is on screen: the desktop tab or the mobile bottom nav.
@@ -160,7 +160,7 @@ function Flight({ flight }) {
       transition={{ duration: 0.9, times: [0, 0.45, 1], ease: [0.45, 0, 0.2, 1] }}
       onAnimationComplete={() => land(flight.id)}
     >
-      <ProductArt art={art} className="h-full w-full" />
+      <ProductArt image={image} art={art} className="h-full w-full" />
     </motion.div>
   )
 }

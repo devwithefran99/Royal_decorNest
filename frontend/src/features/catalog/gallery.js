@@ -1,3 +1,3 @@
-// Three gallery views of the same piece, as zoom/tilt of the illustration.
-// Used by the product page and the quick view. Real photos replace these later.
-export const GALLERY_VIEWS = ['', 'scale-125 -rotate-6', 'scale-90 rotate-3']
+// Three gallery views of the same picture: full, close-up, and a closer look at the lower part.
+// Used by the product page and the quick view, until products have several photos.
+export const GALLERY_VIEWS = ['', 'scale-150', 'scale-[1.3] origin-bottom']

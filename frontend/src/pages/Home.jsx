@@ -1,8 +1,9 @@
 import Hero from '../features/home/Hero'
 import CategoryShowcase from '../features/home/CategoryShowcase'
 import {
-  FeaturedProducts,
+  BestSellers,
   Marquee,
+  NewArrivals,
   Newsletter,
   Promises,
   StorySplit,
@@ -15,7 +16,8 @@ export default function Home() {
       <Hero />
       <Marquee />
       <CategoryShowcase />
-      <FeaturedProducts />
+      <BestSellers />
+      <NewArrivals />
       <StorySplit />
       <Promises />
       <ReviewWall />

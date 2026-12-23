@@ -149,7 +149,7 @@ function Gallery({ product }) {
           <motion.div className="flex h-full w-full shrink-0" animate={{ x: `-${index * 100}%` }} transition={spring}>
             {GALLERY_VIEWS.map((v, i) => (
               <div key={i} className="h-full w-full shrink-0 overflow-hidden" aria-hidden={i !== index}>
-                <ProductArt art={product.art} label={i === 0 ? product.name : undefined} className={`pointer-events-none h-full w-full select-none ${v}`} />
+                <ProductArt image={product.image} art={product.art} label={i === 0 ? product.name : undefined} className={`pointer-events-none h-full w-full select-none ${v}`} />
               </div>
             ))}
           </motion.div>
@@ -186,7 +186,7 @@ function Gallery({ product }) {
             aria-label={`Show picture ${i + 1}`}
             className={`overflow-hidden rounded-xl border-2 bg-ink transition ${i === index ? 'border-gold-400' : 'border-transparent opacity-60 hover:opacity-100'}`}
           >
-            <ProductArt art={product.art} className={`aspect-square w-full ${v}`} />
+            <ProductArt image={product.image} art={product.art} className={`aspect-square w-full ${v}`} />
           </button>
         ))}
       </div>

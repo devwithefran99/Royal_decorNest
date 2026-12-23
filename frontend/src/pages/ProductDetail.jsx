@@ -74,7 +74,7 @@ function ProductView({ product }) {
             <div ref={gallery}>
               <TiltCard className="overflow-hidden rounded-3xl border border-line bg-ink" max={5}>
                 <motion.div key={view} initial={{ opacity: 0.4, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
-                  <ProductArt art={product.art} label={product.name} className={`aspect-square w-full transition-transform duration-700 ${views[view]}`} />
+                  <ProductArt image={product.image} art={product.art} label={product.name} className={`aspect-square w-full transition-transform duration-700 ${views[view]}`} />
                 </motion.div>
               </TiltCard>
             </div>
@@ -86,7 +86,7 @@ function ProductView({ product }) {
                   className={`overflow-hidden rounded-xl border-2 bg-ink transition ${view === i ? 'border-gold-400' : 'border-transparent opacity-60 hover:opacity-100'}`}
                   aria-label={`View ${i + 1}`}
                 >
-                  <ProductArt art={product.art} className={`aspect-square w-full ${v}`} />
+                  <ProductArt image={product.image} art={product.art} className={`aspect-square w-full ${v}`} />
                 </button>
               ))}
             </div>

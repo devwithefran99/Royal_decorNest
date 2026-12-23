@@ -31,7 +31,7 @@ export default function Cart() {
           {items.map((i) => (
             <li key={i.id} className="flex gap-5 py-6">
               <Link to={`/products/${i.product.slug}`} className="h-32 w-28 shrink-0 overflow-hidden rounded-2xl">
-                <ProductArt art={i.product.art} label={i.product.name} className="h-full w-full" />
+                <ProductArt image={i.product.image} art={i.product.art} label={i.product.name} className="h-full w-full" />
               </Link>
               <div className="flex flex-1 flex-col">
                 <div className="flex justify-between gap-4">

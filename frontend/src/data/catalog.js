@@ -1,6 +1,7 @@
 // Sample catalog used until the Laravel API is ready (Phase 1B).
 // The shape matches the planned API so pages won't change when we switch.
-// `art` describes the placeholder illustration; real photos replace it later.
+// `image` is a link to a photo. These are stock photos (Unsplash) until the real ones come from the database.
+// `art` is the drawing shown when a product has no image or the image fails to load.
 
 export const categories = [
   {
@@ -67,6 +68,7 @@ export const products = [
     isFreeDelivery: true,
     material: 'Glazed ceramic, 24k gold finish',
     dimensions: 'Small 22 cm, Large 32 cm',
+    image: 'https://images.unsplash.com/photo-1597696929736-6d13bed8e6a8?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'vase', palette: 'gold' },
     colors: ['Gold', 'Black Gold', 'Ivory Gold'],
     sizes: ['Small', 'Large'],
@@ -81,6 +83,7 @@ export const products = [
     isFeatured: true,
     material: 'Marble base, brushed brass, linen shade',
     dimensions: '45 cm tall',
+    image: 'https://images.unsplash.com/photo-1517991104123-1d56a6e81ed9?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'lamp', palette: 'noir' },
     colors: ['Black Marble', 'White Marble'],
     sizes: ['Standard'],
@@ -99,6 +102,7 @@ export const products = [
     isNew: true,
     material: 'Food-safe glass, gold-tone lid',
     dimensions: '500 ml, 800 ml, 1.2 L',
+    image: 'https://images.unsplash.com/photo-1611255942860-3cb71f28e61d?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'jar', palette: 'gold' },
     colors: ['Gold Lid', 'Silver Lid'],
     sizes: ['Set of 3'],
@@ -113,6 +117,7 @@ export const products = [
     isFeatured: true,
     material: 'Stoneware, gold rim',
     dimensions: '24 cm diameter',
+    image: 'https://images.unsplash.com/photo-1603199506016-b9a594b593c0?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'bowl', palette: 'emerald' },
     colors: ['Emerald', 'Midnight'],
     sizes: ['Medium', 'Large'],
@@ -128,6 +133,7 @@ export const products = [
     isFreeDelivery: true,
     material: 'Soy wax in amber glass',
     dimensions: '3 × 180 g',
+    image: 'https://images.unsplash.com/photo-1572726729207-a78d6feb18d7?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'candle', palette: 'amber' },
     colors: ['Oud & Rose', 'Vanilla Amber'],
     sizes: ['Trio'],
@@ -143,6 +149,7 @@ export const products = [
     isFeatured: true,
     material: 'Fine porcelain, gold rim',
     dimensions: '27 cm',
+    image: 'https://images.unsplash.com/photo-1610701596061-2ecf227e85b2?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'plate', palette: 'ivory' },
     colors: ['Ivory Gold', 'Black Gold'],
     sizes: ['Set of 6'],
@@ -159,6 +166,7 @@ export const products = [
     isNew: true,
     material: 'Matte ceramic',
     dimensions: '28 cm',
+    image: 'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'vase', palette: 'ivory' },
     colors: ['Ivory', 'Sand', 'Charcoal'],
     sizes: ['Standard'],
@@ -173,6 +181,7 @@ export const products = [
     isNew: true,
     material: 'Borosilicate glass',
     dimensions: '350 ml each',
+    image: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'mug', palette: 'amber' },
     colors: ['Amber', 'Smoke'],
     sizes: ['Pair'],
@@ -189,6 +198,7 @@ export const products = [
     isFreeDelivery: true,
     material: 'Curated decor + kitchen pieces in a keepsake box',
     dimensions: 'Box 35 × 25 cm',
+    image: 'https://images.unsplash.com/photo-1607344645866-009c320b63e0?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'gift', palette: 'rose' },
     colors: ['Rose Gold', 'Royal Black'],
     sizes: ['Standard', 'Grand'],
@@ -202,6 +212,7 @@ export const products = [
     price: 1150,
     material: 'Metal, black and gold finish',
     dimensions: '18 cm',
+    image: 'https://images.unsplash.com/photo-1567111065380-257ee03985bb?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'candle', palette: 'noir' },
     colors: ['Black Gold'],
     sizes: ['Single', 'Pair'],
@@ -216,6 +227,7 @@ export const products = [
     isNew: true,
     material: 'Ceramic, gold handle',
     dimensions: '16 cm',
+    image: 'https://images.unsplash.com/photo-1631125915902-d8abe9225ff2?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'jar', palette: 'rose' },
     colors: ['Blush', 'Ivory'],
     sizes: ['Standard'],
@@ -229,6 +241,7 @@ export const products = [
     price: 1750,
     material: 'Stoneware',
     dimensions: '32 cm',
+    image: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=800&h=1000&fit=crop&q=75&fm=webp',
     art: { shape: 'plate', palette: 'noir' },
     colors: ['Midnight', 'Emerald'],
     sizes: ['Standard'],
