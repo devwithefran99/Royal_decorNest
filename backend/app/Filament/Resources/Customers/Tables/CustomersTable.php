@@ -67,6 +67,12 @@ class CustomersTable
                             ->size('xs')
                             ->placeholder('Never signed in'),
                     ])->visibleFrom('md'),
+                    TextColumn::make('manual')
+                        ->state(fn (Customer $record): ?string => $record->is_manual ? 'Manual' : null)
+                        ->extraAttributes(['class' => 'me-1.5'])
+                        ->badge()
+                        ->color('gray')
+                        ->grow(false),
                     TextColumn::make('status')
                         ->state(fn (Customer $record): string => $record->isBlocked() ? 'Blocked' : 'Active')
                         ->badge()

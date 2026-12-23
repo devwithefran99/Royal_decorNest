@@ -14,7 +14,7 @@ class ListCustomers extends ListRecords
 
     public function getSubheading(): ?string
     {
-        return 'People who created an account on the website.';
+        return 'Website accounts, and customers staff added with an order.';
     }
 
     /** Quick filters above the list; thumb-friendly on phones. */
@@ -26,6 +26,9 @@ class ListCustomers extends ListRecords
             'new' => Tab::make('New this week')
                 ->badge(Customer::query()->where('created_at', '>=', now()->subDays(7))->count())
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('created_at', '>=', now()->subDays(7))),
+            'manual' => Tab::make('Manual')
+                ->badge(Customer::query()->where('is_manual', true)->count() ?: null)
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('is_manual', true)),
             'active' => Tab::make('Active')
                 ->modifyQueryUsing(fn (Builder $query) => $query->active()),
             'blocked' => Tab::make('Blocked')

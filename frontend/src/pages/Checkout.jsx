@@ -4,35 +4,31 @@ import { LuBanknote as Banknote, LuLock as Lock } from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import ProductArt from '../components/ui/ProductArt'
 import Button from '../components/ui/Button'
+import { useAuth } from '../store/authStore'
 import { cartSubtotal, useCart } from '../store/cartStore'
 import { finalPrice } from '../api/catalog'
 import { deliveryCharge, ZONES } from '../lib/delivery'
+import { DISTRICTS } from '../lib/districts'
 import { formatPriceBn, isValidBdPhone, toBnDigits, toEnDigits } from '../lib/format'
 
-// [guess] A short list; the full 64-district list comes with the backend.
-// The value stays in English for the backend and courier; customers see the Bangla name.
-const DISTRICTS = [
-  ['Dhaka', 'ঢাকা'],
-  ['Gazipur', 'গাজীপুর'],
-  ['Narayanganj', 'নারায়ণগঞ্জ'],
-  ['Chattogram', 'চট্টগ্রাম'],
-  ['Sylhet', 'সিলেট'],
-  ['Rajshahi', 'রাজশাহী'],
-  ['Khulna', 'খুলনা'],
-  ['Barishal', 'বরিশাল'],
-  ['Rangpur', 'রংপুর'],
-  ['Mymensingh', 'ময়মনসিংহ'],
-  ['Cumilla', 'কুমিল্লা'],
-  ['Other', 'অন্যান্য'],
-]
 // Bangla text for the delivery zones in src/lib/delivery.js
 const ZONE_BN = { inside: 'ঢাকার ভেতরে', outside: 'ঢাকার বাইরে' }
 
 export default function Checkout() {
   const navigate = useNavigate()
   const { items, clear } = useCart()
-  const [zone, setZone] = useState('inside')
-  const [form, setForm] = useState({ name: '', phone: '', email: '', district: 'Dhaka', area: '', address: '', note: '' })
+  // Signed-in customers start with their saved details; they can still change them for this order.
+  const customer = useAuth((s) => s.customer)
+  const [form, setForm] = useState({
+    name: customer?.name ?? '',
+    phone: customer?.phone ?? '',
+    email: customer?.email ?? '',
+    district: customer?.district || 'Dhaka',
+    area: customer?.area ?? '',
+    address: customer?.address ?? '',
+    note: '',
+  })
+  const [zone, setZone] = useState(form.district === 'Dhaka' ? 'inside' : 'outside')
   const [errors, setErrors] = useState({})
   const [placing, setPlacing] = useState(false)
 

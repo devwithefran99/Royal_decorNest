@@ -29,7 +29,13 @@ class CustomerAuthController extends Controller
 
         [$field, $value] = $this->identify($data['login']);
 
-        if (Customer::where($field, $value)->exists()) {
+        $existing = Customer::where($field, $value)->first();
+
+        if ($existing?->is_manual && ! $existing->isBlocked()) {
+            return $this->claim($existing, $data);
+        }
+
+        if ($existing) {
             throw ValidationException::withMessages([
                 'login' => [$field === 'phone'
                     ? 'An account with this mobile number already exists. Try signing in.'
@@ -47,6 +53,26 @@ class CustomerAuthController extends Controller
         return $this->signedIn($customer, 201);
     }
 
+    /**
+     * Staff added this customer with an order; now they make their own account.
+     * We have not checked that the number is really theirs, so what staff typed
+     * (address) is cleared instead of shown to them.
+     */
+    private function claim(Customer $customer, array $data): JsonResponse
+    {
+        $customer->forceFill([
+            'name' => trim($data['name']),
+            'password' => $data['password'],
+            'is_manual' => false,
+            'district' => null,
+            'area' => null,
+            'address' => null,
+            'last_login_at' => now(),
+        ])->save();
+
+        return $this->signedIn($customer, 201);
+    }
+
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -59,7 +85,7 @@ class CustomerAuthController extends Controller
         [$field, $value] = $this->identify($data['login']);
         $customer = Customer::where($field, $value)->first();
 
-        if (! $customer || ! Hash::check($data['password'], $customer->password)) {
+        if (! $customer?->password || ! Hash::check($data['password'], $customer->password)) {
             throw ValidationException::withMessages([
                 'login' => ['The mobile number/email or password is incorrect.'],
             ]);

@@ -5,13 +5,16 @@ namespace App\Models;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
- * A shopper with a website account. Signs in with a mobile number or an
- * email (at least one is set). Admins can block an account; it is never deleted.
+ * A shopper. With a website account they sign in with a mobile number or an
+ * email (at least one is set). `is_manual` customers were added by staff with an
+ * order: they have no password, so no sign-in, until they register themselves.
+ * Admins can block an account; it is never deleted.
  */
 class Customer extends Authenticatable
 {
@@ -22,6 +25,9 @@ class Customer extends Authenticatable
         'name',
         'email',
         'phone',
+        'district',
+        'area',
+        'address',
         'password',
     ];
 
@@ -38,6 +44,7 @@ class Customer extends Authenticatable
             'last_login_at' => 'datetime',
             'blocked_at' => 'datetime',
             'password' => 'hashed',
+            'is_manual' => 'boolean',
         ];
     }
 
@@ -49,8 +56,16 @@ class Customer extends Authenticatable
             'name' => $this->name,
             'phone' => $this->phone,
             'email' => $this->email,
+            'district' => $this->district,
+            'area' => $this->area,
+            'address' => $this->address,
             'created_at' => $this->created_at?->toIso8601String(),
         ];
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 
     public function isBlocked(): bool

@@ -40,6 +40,21 @@ export const useAuth = create(
         }
       },
 
+      updateProfile: (body) => get().update('/customer/profile', 'PATCH', body),
+      updateAddress: (body) => get().update('/customer/address', 'PUT', body),
+      updatePassword: (body) => get().update('/customer/password', 'PUT', body),
+
+      /** Save a change and keep the fresh customer; signs out if the token was revoked. */
+      async update(path, method, body) {
+        try {
+          const { customer } = await api(path, { method, body })
+          set({ customer })
+        } catch (err) {
+          if (err.status === 401) get().signOut()
+          throw err
+        }
+      },
+
       signIn({ token, customer }) {
         setAuthToken(token)
         set({ token, customer })

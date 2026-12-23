@@ -7,21 +7,49 @@ import {
 } from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import Button from '../components/ui/Button'
+import { api } from '../api/client'
+import { useAuth } from '../store/authStore'
 import { isValidBdPhone, SHOP } from '../lib/format'
 
 export default function Contact() {
+  const customer = useAuth((s) => s.customer)
   const [sent, setSent] = useState(false)
-  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [errors, setErrors] = useState({})
+  const [formError, setFormError] = useState('')
+  // Signed-in customers don't need to type their details again
+  const [form, setForm] = useState({
+    name: customer?.name ?? '',
+    phone: customer?.phone ?? '',
+    email: customer?.email ?? '',
+    message: '',
+    website: '', // hidden from people; bots fill it in
+  })
 
-  function submit(e) {
+  const set = (key) => (e) => {
+    setForm((f) => ({ ...f, [key]: e.target.value }))
+    setErrors((er) => ({ ...er, [key]: '' }))
+  }
+
+  async function submit(e) {
     e.preventDefault()
-    const data = new FormData(e.currentTarget)
-    if (!isValidBdPhone(String(data.get('phone')))) {
-      setError('Please enter a valid mobile number, e.g. 01712345678')
+    if (!isValidBdPhone(form.phone)) {
+      setErrors({ phone: 'Please enter a valid mobile number, e.g. 01712345678' })
       return
     }
-    setError('')
-    setSent(true) // Phase 1C: POST /api/v1/contact
+    setBusy(true)
+    setErrors({})
+    setFormError('')
+    try {
+      await api('/contact', { method: 'POST', body: form })
+      setSent(true)
+    } catch (err) {
+      const fieldErrors = Object.fromEntries(['name', 'phone', 'email', 'message'].map((k) => [k, err.field?.(k) ?? '']))
+      setErrors(fieldErrors)
+      if (!Object.values(fieldErrors).some(Boolean)) setFormError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const cards = [
@@ -57,20 +85,40 @@ export default function Contact() {
           {sent ? (
             <div className="py-16 text-center">
               <p className="font-display text-3xl">Message sent</p>
-              <p className="mt-3 text-muted">Thank you. We’ll get back to you soon.</p>
+              <p className="mt-3 text-muted">Thank you. We’ll get back to you soon, usually by phone or WhatsApp.</p>
             </div>
           ) : (
-            <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-              <input name="name" required placeholder="Your name" className="input" />
-              <input name="phone" required placeholder="Mobile number" inputMode="tel" className="input" />
-              <input name="email" type="email" placeholder="Email (optional)" className="input sm:col-span-2" />
-              <textarea name="message" required placeholder="How can we help?" className="input min-h-40 sm:col-span-2" />
-              {error && <p className="text-sm text-red-500 sm:col-span-2">{error}</p>}
-              <Button type="submit" className="sm:col-span-2">Send message</Button>
+            <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
+              <Field error={errors.name}>
+                <input name="name" required value={form.name} onChange={set('name')} placeholder="Your name" autoComplete="name" className="input" aria-invalid={!!errors.name} />
+              </Field>
+              <Field error={errors.phone}>
+                <input name="phone" required value={form.phone} onChange={set('phone')} placeholder="Mobile number" inputMode="tel" autoComplete="tel" className="input" aria-invalid={!!errors.phone} />
+              </Field>
+              <Field error={errors.email} className="sm:col-span-2">
+                <input name="email" type="email" value={form.email} onChange={set('email')} placeholder="Email (optional)" autoComplete="email" className="input" aria-invalid={!!errors.email} />
+              </Field>
+              <Field error={errors.message} className="sm:col-span-2">
+                <textarea name="message" required value={form.message} onChange={set('message')} placeholder="How can we help?" maxLength={2000} className="input min-h-40" aria-invalid={!!errors.message} />
+              </Field>
+              {/* Spam trap: hidden from people and screen readers */}
+              <input name="website" value={form.website} onChange={set('website')} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+              {formError && <p role="alert" className="rounded-xl bg-red-500/10 p-4 text-sm text-red-500 sm:col-span-2">{formError}</p>}
+              <Button type="submit" disabled={busy} className="sm:col-span-2">{busy ? 'Sending…' : 'Send message'}</Button>
             </form>
           )}
         </div>
       </section>
     </>
+  )
+}
+
+/** Input with its error message underneath. */
+function Field({ error, className = '', children }) {
+  return (
+    <div className={className}>
+      {children}
+      {error && <p role="alert" className="mt-1.5 px-1 text-xs text-red-500">{error}</p>}
+    </div>
   )
 }

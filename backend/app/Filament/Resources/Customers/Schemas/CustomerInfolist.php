@@ -40,6 +40,14 @@ class CustomerInfolist
                             ->state(fn (Customer $record): string => $record->isBlocked() ? 'Blocked' : 'Active')
                             ->badge()
                             ->color(fn (string $state): string => $state === 'Blocked' ? 'danger' : 'success'),
+                        TextEntry::make('manual')
+                            ->label('Added by')
+                            ->state('Manual')
+                            ->badge()
+                            ->color('gray')
+                            ->helperText('Staff added this customer with an order. No website account.')
+                            ->visible(fn (Customer $record): bool => $record->is_manual)
+                            ->columnSpanFull(),
                         TextEntry::make('phone')
                             ->label('Mobile number')
                             ->formatStateUsing(fn (?string $state): ?string => Phone::format($state))
@@ -54,6 +62,12 @@ class CustomerInfolist
                             ->copyable()
                             ->copyMessage('Email copied')
                             ->placeholder('Not given'),
+                        TextEntry::make('address')
+                            ->label('Delivery address')
+                            ->icon(Heroicon::OutlinedMapPin)
+                            ->state(fn (Customer $record): ?string => implode(', ', array_filter([$record->address, $record->area, $record->district])) ?: null)
+                            ->placeholder('Not given')
+                            ->columnSpanFull(),
                     ])
                     ->columnSpan(['default' => 1, 'lg' => 2]),
 
@@ -75,12 +89,6 @@ class CustomerInfolist
                             ->color('gray'),
                     ])
                     ->columnSpan(1),
-
-                Section::make('Orders')
-                    ->icon(Heroicon::OutlinedShoppingBag)
-                    ->description('Order history, total spent and returns will show here once the Orders module is built.')
-                    ->collapsible()
-                    ->columnSpanFull(),
             ]);
     }
 }

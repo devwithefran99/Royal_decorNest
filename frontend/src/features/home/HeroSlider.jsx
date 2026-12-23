@@ -74,7 +74,7 @@ export default function HeroSlider({ active = true, index, onChange }) {
       }
 
   return (
-    <div className="relative mx-auto w-full max-w-[13.5rem] sm:max-w-[32rem]">
+    <div className="relative mx-auto w-full max-w-[16.5rem] sm:max-w-[32rem]">
       <div className="relative aspect-square w-full">
         {/* Morphing gold blob */}
         <div
@@ -89,7 +89,7 @@ export default function HeroSlider({ active = true, index, onChange }) {
           <AnimatePresence mode="wait">
             <motion.p
               key={slide.tag}
-              className="font-display text-4xl leading-none text-fg/10 uppercase sm:text-7xl"
+              className="font-display text-3xl leading-none text-fg/10 uppercase sm:text-7xl"
               initial={reduce ? { opacity: 0 } : { y: '100%', opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={reduce ? { opacity: 0 } : { y: '-100%', opacity: 0 }}
@@ -125,7 +125,7 @@ export default function HeroSlider({ active = true, index, onChange }) {
         )}
 
         {/* Product image */}
-        <div className="absolute inset-[6%]">
+        <div className="absolute inset-[3%] sm:inset-[6%]">
           <AnimatePresence initial={false}>
             <motion.div key={slide.src} className="absolute inset-0" {...imageMotion}>
               <motion.img

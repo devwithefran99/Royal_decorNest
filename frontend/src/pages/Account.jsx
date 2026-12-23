@@ -3,21 +3,17 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   LuEye as Eye,
   LuEyeOff as EyeOff,
-  LuLogOut as LogOut,
-  LuMail as Mail,
-  LuPackage as Package,
-  LuPhone as Phone,
-  LuShoppingBag as ShoppingBag,
 } from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import Button from '../components/ui/Button'
-import { initials, useAuth } from '../store/authStore'
+import AccountDashboard from '../features/account/AccountDashboard'
+import { useAuth } from '../store/authStore'
 import { SHOP } from '../lib/format'
 
-// Sign in / register with one "Mobile number or email" field, then the account overview.
+// Sign in / register with one "Mobile number or email" field, then the account dashboard.
 export default function Account() {
   const customer = useAuth((s) => s.customer)
-  return customer ? <Overview customer={customer} /> : <SignIn />
+  return customer ? <AccountDashboard customer={customer} /> : <SignIn />
 }
 
 function SignIn() {
@@ -153,69 +149,6 @@ function Field({ error, hint, children }) {
       ) : hint ? (
         <p className="mt-1.5 px-1 text-xs text-muted">{hint}</p>
       ) : null}
-    </div>
-  )
-}
-
-function Overview({ customer }) {
-  const logout = useAuth((s) => s.logout)
-  const [busy, setBusy] = useState(false)
-  const since = customer.created_at ? new Date(customer.created_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : null
-
-  async function signOut() {
-    setBusy(true)
-    await logout()
-  }
-
-  return (
-    <>
-      <PageHeader eyebrow="My account" title={`Hi, ${customer.name.split(' ')[0]}`} subtitle="Your details and orders in one place." />
-      <section className="container-x grid max-w-lg gap-4">
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-line p-5 sm:p-6">
-          <div className="flex items-center gap-4">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gold-400 text-lg font-semibold text-ink">
-              {initials(customer.name)}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-lg font-semibold">{customer.name}</p>
-              {since && <p className="text-xs text-muted">Member since {since}</p>}
-            </div>
-          </div>
-          <dl className="mt-5 grid gap-3 text-sm">
-            <Detail icon={<Phone size={16} />} label="Mobile" value={customer.phone} />
-            <Detail icon={<Mail size={16} />} label="Email" value={customer.email} />
-          </dl>
-        </motion.div>
-
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="flex items-center gap-4 rounded-2xl border border-line p-5 sm:p-6">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-400/15 text-gold-400">
-            <Package size={20} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-medium">My orders</p>
-            <p className="text-xs text-muted">Your order history will show here soon.</p>
-          </div>
-        </motion.div>
-
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
-          <Button to="/shop">
-            <ShoppingBag size={16} /> Continue shopping
-          </Button>
-          <Button variant="outline" onClick={signOut} disabled={busy}>
-            <LogOut size={16} /> {busy ? 'Signing out…' : 'Sign out'}
-          </Button>
-        </div>
-      </section>
-    </>
-  )
-}
-
-function Detail({ icon, label, value }) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl bg-gold-400/5 px-4 py-3">
-      <span className="text-gold-400">{icon}</span>
-      <dt className="w-14 shrink-0 text-muted">{label}</dt>
-      <dd className={`min-w-0 truncate ${value ? '' : 'text-muted'}`}>{value || 'Not added'}</dd>
     </div>
   )
 }

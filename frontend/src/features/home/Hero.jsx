@@ -23,7 +23,7 @@ export default function Hero() {
   const textY = useTransform(scrollYProgress, [0, 1], ['0%', '20%'])
 
   return (
-    <section ref={ref} className="grain relative flex items-center overflow-hidden pt-28 pb-6 sm:pt-24 sm:pb-16 md:min-h-[100svh] md:pb-24">
+    <section ref={ref} className="grain relative flex items-center overflow-hidden pt-20 pb-6 sm:pt-24 sm:pb-16 md:min-h-[100svh] md:pb-24">
       {/* Background glow */}
       <div aria-hidden className="absolute inset-0">
         <div className="absolute top-1/4 right-[-10%] h-[38rem] w-[38rem] rounded-full bg-gold-400/15 blur-[120px]" />
@@ -60,7 +60,7 @@ export default function Hero() {
                   }}
                 >
                   <FadeUp reduce={reduce} className="eyebrow block">{sl.eyebrow}</FadeUp>
-                  <Heading className="mt-3 font-display text-[8.5vw] leading-[1.05] font-semibold tracking-tight sm:mt-6 sm:text-6xl sm:leading-[0.95] lg:text-7xl">
+                  <Heading className="mt-2 font-display text-[6.8vw] leading-[1.1] max-sm:text-balance font-semibold tracking-tight sm:mt-6 sm:text-6xl sm:leading-[0.95] lg:text-7xl">
                     {sl.headline.map((w, j) => (
                       <FadeUp key={w} reduce={reduce} className={`mr-[0.25em] inline-block pb-1 sm:mr-0 sm:block ${j === 0 ? 'text-gold-shine' : ''}`}>
                         {w}
@@ -75,7 +75,7 @@ export default function Hero() {
             })}
           </div>
           <motion.div
-            className="mt-5 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4"
+            className="mt-4 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.8 }}

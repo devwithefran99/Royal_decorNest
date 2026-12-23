@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Customers;
 
 use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Customers\Pages\ViewCustomer;
+use App\Filament\Resources\Customers\RelationManagers\OrdersRelationManager;
 use App\Filament\Resources\Customers\Schemas\CustomerInfolist;
 use App\Filament\Resources\Customers\Tables\CustomersTable;
 use App\Models\Customer;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 /**
- * Customers who signed up on the website. Admins can search, look at a
+ * Customers who signed up on the website, or were added by staff with an order ("Manual"). Admins can search, look at a
  * profile and block or unblock it; they cannot create, edit or delete.
  */
 class CustomerResource extends Resource
@@ -79,6 +80,11 @@ class CustomerResource extends Resource
     public static function canDeleteAny(): bool
     {
         return false;
+    }
+
+    public static function getRelations(): array
+    {
+        return [OrdersRelationManager::class];
     }
 
     public static function getPages(): array

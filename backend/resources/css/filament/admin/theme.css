@@ -159,6 +159,20 @@
     }
 }
 
+/* ---------- Contact messages ---------- */
+/* Unread rows: gold edge on the left */
+.fi-ta-record.rd-unread {
+    box-shadow: inset 3px 0 0 var(--primary-500);
+    background: color-mix(in oklab, var(--primary-500) 4%, transparent);
+}
+
+/* The message itself: easy-to-read size */
+.rd-message-body,
+.rd-message-body * {
+    @apply text-base! leading-7!;
+    color: var(--rd-heading);
+}
+
 /* Phones: the list reads as tappable cards, header buttons fill the width */
 @media (width < 48rem) {
     /* Tap a row to open the profile, where Call / WhatsApp / Block are big buttons */
@@ -177,12 +191,20 @@
         @apply py-1;
     }
 
+    /* Header buttons as a neat 2-column grid; an odd last one spans the row */
     .fi-page-header-main-ctn .fi-ac {
-        @apply w-full;
+        @apply grid! w-full grid-cols-2 gap-2!;
 
-        & > .fi-btn,
-        & > .fi-ac-btn-action {
-            @apply min-h-11 flex-1;
+        & > * {
+            @apply min-w-0;
+        }
+
+        & > *:last-child:nth-child(odd) {
+            @apply col-span-2;
+        }
+
+        & .fi-btn {
+            @apply min-h-11 w-full;
         }
     }
 }

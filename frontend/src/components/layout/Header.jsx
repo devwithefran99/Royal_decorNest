@@ -76,8 +76,9 @@ export default function Header() {
             </ul>
           </nav>
 
+          {/* Below lg, search and cart are in the bottom bar (BottomNav) */}
           <div className="flex shrink-0 items-center gap-0.5">
-            <button className={iconBtn} onClick={() => setSearch(true)} aria-label="Search">
+            <button className={`${iconBtn} max-lg:hidden`} onClick={() => setSearch(true)} aria-label="Search">
               <Search size={19} />
             </button>
             <button className={iconBtn} onClick={toggle} aria-label={dark ? 'Switch to day mode' : 'Switch to night mode'}>
@@ -100,7 +101,7 @@ export default function Header() {
                 <User size={19} />
               )}
             </NavLink>
-            <button className={iconBtn} onClick={openCart} aria-label={`Cart, ${count} items`}>
+            <button className={`${iconBtn} max-lg:hidden`} onClick={openCart} aria-label={`Cart, ${count} items`}>
               <ShoppingBag size={19} />
               {count > 0 && (
                 <motion.span
