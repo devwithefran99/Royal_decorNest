@@ -147,4 +147,30 @@ class ProductPriceTest extends TestCase
 
         Livewire::test(ListProducts::class)->assertSee('৳850')->assertSee('৳150 off');
     }
+
+    public function test_list_tabs_and_search(): void
+    {
+        $make = function (string $name, int $stock, array $data = []): Product {
+            $product = $this->product(['name' => $name, ...$data]);
+            $product->variants()->create(['opening_stock' => $stock, 'low_stock_at' => 2]);
+
+            return $product;
+        };
+        $plain = $make('Plain Lamp', 9, ['buy_price' => 637]);
+        $offer = $make('Offer Vase', 9, ['discount_type' => 'percent', 'discount_value' => 10]);
+        $ended = $make('Ended Bowl', 9, ['discount_type' => 'percent', 'discount_value' => 10, 'discount_ends_on' => now('Asia/Dhaka')->subDay()->toDateString()]);
+        $lastDay = $make('Last Day Jar', 9, ['discount_type' => 'percent', 'discount_value' => 10, 'discount_ends_on' => now('Asia/Dhaka')->toDateString()]);
+        $low = $make('Low Candle', 1);
+        $off = $make('Old Tray', 0, ['is_active' => false, 'discount_type' => 'percent', 'discount_value' => 10]);
+
+        $list = fn () => Livewire::test(ListProducts::class);
+        $list()->assertCanSeeTableRecords([$plain, $offer, $ended, $lastDay, $low, $off])
+            ->assertSee(['1 left', 'Finished', 'Not for sale', '9 in stock'])
+            ->assertDontSee('637');
+        $list()->set('activeTab', 'offer')->assertCanSeeTableRecords([$offer, $lastDay])->assertCanNotSeeTableRecords([$plain, $ended, $low, $off]);
+        $list()->set('activeTab', 'low')->assertCanSeeTableRecords([$low])->assertCanNotSeeTableRecords([$plain, $offer, $off]);
+        $list()->set('activeTab', 'off')->assertCanSeeTableRecords([$off])->assertCanNotSeeTableRecords([$plain, $low]);
+        $list()->searchTable('vase')->assertCanSeeTableRecords([$offer])->assertCanNotSeeTableRecords([$plain]);
+        $list()->searchTable($plain->code)->assertCanSeeTableRecords([$plain])->assertCanNotSeeTableRecords([$offer]);
+    }
 }

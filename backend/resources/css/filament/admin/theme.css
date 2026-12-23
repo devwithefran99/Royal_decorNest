@@ -209,6 +209,129 @@
     }
 }
 
+/* ---------- Products list ---------- */
+/* Phones: the search box takes the free width of its row */
+@media (width < 40rem) {
+    .fi-ta:has(.rd-product-record) .fi-ta-header-toolbar {
+        & > *:last-child,
+        & .fi-ta-search-field {
+            @apply flex-1;
+        }
+    }
+}
+
+.fi-ta-record.rd-product-record {
+    @apply py-0 transition-colors duration-150;
+
+    &:hover {
+        background: color-mix(in oklab, var(--primary-500) 6%, transparent);
+    }
+
+    & .fi-ta-record-content-ctn {
+        @apply py-0!;
+    }
+
+    & .fi-ta-record-content {
+        @apply px-3! py-3! sm:px-5!;
+    }
+
+    & .fi-ta-col {
+        @apply w-full p-0!;
+    }
+}
+
+/* Phones: photo | name and price | stock */
+.rd-product {
+    @apply grid w-full items-center gap-x-3 text-start;
+    grid-template: 'photo info status' auto 'photo price price' auto / 4rem minmax(0, 1fr) auto;
+}
+
+/* Wider: everything on one line, in straight columns */
+@media (width >= 48rem) {
+    .rd-product {
+        @apply gap-x-5;
+        grid-template: 'photo info price status' auto / 3.5rem minmax(0, 1fr) 15rem 8rem;
+    }
+}
+
+.rd-product-photo {
+    @apply grid aspect-square w-full place-items-center self-center overflow-hidden rounded-lg;
+    grid-area: photo;
+    color: var(--rd-text);
+    background: color-mix(in oklab, var(--rd-text) 12%, transparent);
+
+    & img {
+        @apply h-full w-full object-cover;
+    }
+
+    & svg {
+        @apply h-6 w-6 opacity-60;
+    }
+}
+
+.rd-product-off .rd-product-photo img {
+    @apply opacity-60 grayscale;
+}
+
+.rd-product-info {
+    @apply min-w-0;
+    grid-area: info;
+}
+
+.rd-product-name {
+    @apply line-clamp-2 text-sm leading-snug font-semibold;
+    color: var(--rd-heading);
+}
+
+.rd-product-meta {
+    @apply mt-0.5 truncate text-xs;
+    color: var(--rd-text);
+}
+
+.rd-product-price {
+    @apply mt-1 flex flex-wrap items-baseline gap-x-2 md:mt-0 md:block;
+    grid-area: price;
+
+    & strong {
+        @apply text-base font-bold;
+        color: var(--rd-heading);
+    }
+
+    & s {
+        @apply ms-1 text-xs;
+        color: var(--rd-text);
+    }
+}
+
+.rd-product-offer {
+    @apply text-xs font-medium text-primary-700 dark:text-primary-300;
+}
+
+.rd-product-status {
+    @apply flex flex-col items-end gap-1 self-start md:self-center;
+    grid-area: status;
+}
+
+.rd-product-pill {
+    @apply rounded-full px-2.5 py-1 text-xs leading-none font-semibold whitespace-nowrap;
+}
+
+.rd-product-pill-green {
+    @apply bg-emerald-500/15 text-emerald-700 dark:text-emerald-400;
+}
+
+.rd-product-pill-amber {
+    @apply bg-amber-500/20 text-amber-800 dark:text-amber-300;
+}
+
+.rd-product-pill-red {
+    @apply bg-rose-500/15 text-rose-700 dark:text-rose-400;
+}
+
+.rd-product-pill-gray {
+    @apply bg-gray-500/15 text-gray-700 dark:text-gray-300;
+}
+
 /* ---------- Placeholder pages (module not built yet) ---------- */
 .rd-placeholder {
     @apply flex flex-col items-center justify-center gap-2 px-6 py-16 text-center;
@@ -283,10 +406,21 @@
 }
 
 .fi-topbar {
-    @apply rounded-[var(--rd-radius)] ring-0!;
-    background: color-mix(in oklab, var(--rd-card) 92%, transparent);
+    @apply relative isolate rounded-[var(--rd-radius)] ring-0!;
+    background: transparent;
     box-shadow: var(--rd-shadow);
-    backdrop-filter: blur(8px);
+
+    /*
+     * The blur sits on its own layer. On the topbar itself it would throw off
+     * the position of the menus inside: the profile menu opened above the screen.
+     */
+    &::before {
+        content: '';
+        @apply absolute inset-0 -z-10;
+        border-radius: inherit;
+        background: color-mix(in oklab, var(--rd-card) 92%, transparent);
+        backdrop-filter: blur(8px);
+    }
 }
 
 /* ---------- Page ---------- */

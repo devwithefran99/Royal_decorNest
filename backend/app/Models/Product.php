@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -88,6 +89,25 @@ class Product extends Model
             && $this->discount_value > 0
             && (! $this->discount_starts_on || $this->discount_starts_on->toDateString() <= $today)
             && (! $this->discount_ends_on || $this->discount_ends_on->toDateString() >= $today);
+    }
+
+    /** For sale with a discount today: the same rule as hasActiveDiscount(). */
+    public function scopeOnOffer(Builder $query): void
+    {
+        $today = now('Asia/Dhaka')->toDateString();
+
+        $query->where('is_active', true)
+            ->whereNotNull('discount_type')
+            ->where('discount_value', '>', 0)
+            ->where(fn (Builder $q) => $q->whereNull('discount_starts_on')->orWhereDate('discount_starts_on', '<=', $today))
+            ->where(fn (Builder $q) => $q->whereNull('discount_ends_on')->orWhereDate('discount_ends_on', '>=', $today));
+    }
+
+    /** For sale, but a colour or size is finished or running low. */
+    public function scopeLowStock(Builder $query): void
+    {
+        $query->where('is_active', true)
+            ->whereHas('variants', fn (Builder $q) => $q->whereColumn('stock', '<=', 'low_stock_at'));
     }
 
     /** "10% off" or "৳150 off". */
