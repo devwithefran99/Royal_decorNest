@@ -7,7 +7,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OrderItem extends Model
 {
-    protected $fillable = ['product_variant_id', 'product_name', 'variant_name', 'unit_price', 'quantity'];
+    protected $fillable = ['product_variant_id', 'product_name', 'variant_name', 'unit_price', 'buy_price', 'quantity'];
+
+    /** Like on the product: for the super admin only. */
+    protected $hidden = ['buy_price'];
 
     public function variant(): BelongsTo
     {

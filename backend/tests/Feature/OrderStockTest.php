@@ -35,7 +35,7 @@ class OrderStockTest extends TestCase
 
         $this->actingAs(Admin::factory()->create(), 'admin');
         $this->orders = app(OrderService::class);
-        $product = Product::create(['name' => 'Gold Vase', 'price' => 2000, 'sale_price' => 1500]);
+        $product = Product::create(['name' => 'Gold Vase', 'price' => 2000, 'discount_type' => 'amount', 'discount_value' => 500]);
         $this->vase = $product->variants()->create(['color' => 'Gold', 'size' => 'Small', 'opening_stock' => 5]);
         $this->page = SalesChannel::create(['name' => 'Page 1', 'type' => 'page']);
         $this->shop = SalesChannel::where('type', 'shop')->sole();

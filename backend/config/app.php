@@ -54,6 +54,19 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Address
+    |--------------------------------------------------------------------------
+    |
+    | Where staff open the admin, e.g. "my-office-42" for /my-office-42. Keep
+    | the real one in .env only. Hiding it stops bots, not someone who has the
+    | password, so passwords must still be strong.
+    |
+    */
+
+    'admin_path' => trim((string) env('ADMIN_PATH'), '/ ') ?: 'admin',
+
     // Storefront (React) address, used for "View website" links in the admin.
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
 

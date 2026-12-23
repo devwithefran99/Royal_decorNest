@@ -13,6 +13,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 class ProductsTable
 {
@@ -32,7 +33,15 @@ class ProductsTable
                     Stack::make([
                         TextColumn::make('price')
                             ->state(fn (Product $record): string => '৳'.number_format($record->sellingPrice()))
+                            ->description(fn (Product $record): ?HtmlString => $record->hasActiveDiscount()
+                                ? new HtmlString('<s>৳'.number_format($record->price).'</s>')
+                                : null)
                             ->weight(FontWeight::SemiBold)
+                            ->alignEnd(),
+                        TextColumn::make('discount')
+                            ->state(fn (Product $record): ?string => $record->hasActiveDiscount() ? $record->discountLabel() : null)
+                            ->badge()
+                            ->color('warning')
                             ->alignEnd(),
                         TextColumn::make('variants_sum_stock')
                             ->formatStateUsing(fn (Product $record): string => $record->is_active ? (int) $record->variants_sum_stock.' in stock' : 'Off')

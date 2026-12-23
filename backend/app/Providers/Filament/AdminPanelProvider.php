@@ -18,6 +18,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -27,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path(config('app.admin_path'))
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->authGuard('admin')
             ->login()
@@ -38,6 +39,8 @@ class AdminPanelProvider extends PanelProvider
             ->font('Public Sans')
             ->sidebarWidth('16.25rem')
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
+            // Keeps the login page out of Google
+            ->renderHook(PanelsRenderHook::HEAD_START, fn () => new HtmlString('<meta name="robots" content="noindex, nofollow">'))
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, fn () => view('filament.topbar.bar'))
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.topbar.user'))
             ->colors([

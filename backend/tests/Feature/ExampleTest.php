@@ -6,8 +6,15 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_home_page_opens_the_admin(): void
     {
-        $this->get('/')->assertStatus(200);
+        $this->get('/')->assertRedirect('/admin');
+    }
+
+    public function test_live_home_page_never_opens_the_admin(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+
+        $this->get('/')->assertNotFound();
     }
 }

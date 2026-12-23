@@ -48,6 +48,7 @@ class OrderService
                     'product_name' => $variant->product->name,
                     'variant_name' => $variant->label(),
                     'unit_price' => max(0, (int) $item['unit_price']),
+                    'buy_price' => $variant->product->buy_price,
                     'quantity' => (int) $item['quantity'],
                 ]);
             });

@@ -5,14 +5,21 @@ namespace App\Filament\Resources\Products\Schemas;
 use App\Models\Product;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\TextSize;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class ProductForm
 {
@@ -26,22 +33,9 @@ class ProductForm
                         ->required()
                         ->maxLength(150)
                         ->columnSpanFull(),
-                    TextInput::make('price')
-                        ->numeric()->integer()->minValue(1)->maxValue(10000000)
-                        ->prefix('৳')
-                        ->required(),
-                    TextInput::make('sale_price')
-                        ->label('Sale price')
-                        ->numeric()->integer()->minValue(1)
-                        ->lt('price')
-                        ->prefix('৳')
-                        ->placeholder('Optional'),
-                    TextInput::make('code')
-                        ->placeholder('Made for you')
-                        ->maxLength(50)
-                        ->unique(ignoreRecord: true),
                     Select::make('category')
-                        ->options(Product::CATEGORIES),
+                        ->options(Product::CATEGORIES)
+                        ->columnSpanFull(),
                     FileUpload::make('image')
                         ->label('Photo')
                         ->image()
@@ -59,6 +53,80 @@ class ProductForm
                         ->helperText('Switch off when you stop selling it.')
                         ->default(true)
                         ->columnSpanFull(),
+                ]),
+
+            Section::make('Price')
+                ->columns(['default' => 2])
+                ->schema([
+                    TextInput::make('buy_price')
+                        ->label('Buy price')
+                        ->helperText('What you paid. Only you can see it.')
+                        ->numeric()->integer()->minValue(0)->maxValue(10000000)
+                        ->prefix('৳')
+                        ->placeholder('Optional')
+                        ->live(onBlur: true)
+                        ->visible(self::seesBuyPrice(...)),
+                    TextInput::make('price')
+                        ->label('Sell price')
+                        ->helperText('Normal price, before any discount.')
+                        ->numeric()->integer()->minValue(1)->maxValue(10000000)
+                        ->prefix('৳')
+                        ->required()
+                        ->live(onBlur: true),
+                    ToggleButtons::make('discount_type')
+                        ->label('Discount')
+                        ->options(['none' => 'None', Product::PERCENT => '%', Product::AMOUNT => '৳'])
+                        ->default('none')
+                        ->formatStateUsing(fn (?string $state): string => $state ?: 'none')
+                        ->dehydrateStateUsing(fn (?string $state): ?string => $state === 'none' ? null : $state)
+                        ->inline()
+                        ->live()
+                        ->required()
+                        ->columnSpanFull(),
+                    TextInput::make('discount_value')
+                        ->label(fn (Get $get): string => $get('discount_type') === Product::PERCENT ? 'How many % off' : 'How many taka off')
+                        ->validationAttribute('discount')
+                        ->numeric()->integer()->minValue(1)
+                        ->prefix(fn (Get $get): string => $get('discount_type') === Product::PERCENT ? '%' : '৳')
+                        ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                            if ($get('discount_type') === Product::PERCENT && (int) $value > 99) {
+                                $fail('The discount can be 99% at most.');
+                            }
+                            if ($get('discount_type') === Product::AMOUNT && filled($get('price')) && (int) $value >= (int) $get('price')) {
+                                $fail('The discount must be less than the sell price.');
+                            }
+                        })
+                        ->required()
+                        ->live(onBlur: true)
+                        ->visible(self::hasDiscount(...))
+                        ->columnSpanFull(),
+                    DatePicker::make('discount_starts_on')
+                        ->label('Starts')
+                        ->helperText('Empty = now')
+                        ->live(onBlur: true)
+                        ->visible(self::hasDiscount(...)),
+                    DatePicker::make('discount_ends_on')
+                        ->label('Last day')
+                        ->helperText('Empty = until you stop it')
+                        ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                            if (filled($value) && filled($get('discount_starts_on')) && Carbon::parse($value)->lt(Carbon::parse($get('discount_starts_on')))) {
+                                $fail('The last day cannot be before the start.');
+                            }
+                        })
+                        ->live(onBlur: true)
+                        ->visible(self::hasDiscount(...)),
+                    TextEntry::make('customer_pays')
+                        ->label('Customer pays')
+                        ->state(fn (Get $get): string => self::customerPays(self::preview($get)))
+                        ->size(TextSize::Large)
+                        ->weight(FontWeight::Bold),
+                    TextEntry::make('profit')
+                        ->label('Your profit on each')
+                        ->state(fn (Get $get): string => self::taka(self::profit($get)))
+                        ->color(fn (Get $get): string => self::profit($get) < 0 ? 'danger' : 'success')
+                        ->size(TextSize::Large)
+                        ->weight(FontWeight::Bold)
+                        ->visible(fn (Get $get): bool => self::seesBuyPrice() && filled($get('buy_price')) && filled($get('price'))),
                 ]),
 
             Section::make('Colours, sizes and stock')
@@ -105,5 +173,53 @@ class ProductForm
                         }),
                 ]),
         ]);
+    }
+
+    private static function seesBuyPrice(): bool
+    {
+        return (bool) auth('admin')->user()?->isSuperAdmin();
+    }
+
+    private static function hasDiscount(Get $get): bool
+    {
+        return in_array($get('discount_type'), [Product::PERCENT, Product::AMOUNT], true);
+    }
+
+    /** The product as typed so far, so the form uses the same price rules as orders. */
+    private static function preview(Get $get): Product
+    {
+        $hasDiscount = self::hasDiscount($get);
+
+        return new Product([
+            'price' => (int) $get('price'),
+            'discount_type' => $hasDiscount ? $get('discount_type') : null,
+            'discount_value' => $hasDiscount ? (int) $get('discount_value') : null,
+            'discount_starts_on' => $get('discount_starts_on') ?: null,
+            'discount_ends_on' => $get('discount_ends_on') ?: null,
+        ]);
+    }
+
+    private static function customerPays(Product $product): string
+    {
+        if (! $product->price) {
+            return '—';
+        }
+
+        $now = self::taka($product->sellingPrice());
+
+        return $product->discount_value && ! $product->hasActiveDiscount()
+            ? "{$now} today, ".self::taka($product->discountedPrice()).' during the offer'
+            : $now;
+    }
+
+    /** With a discount set, the profit during the offer: the number to check before saving. */
+    private static function profit(Get $get): int
+    {
+        return self::preview($get)->discountedPrice() - (int) $get('buy_price');
+    }
+
+    private static function taka(int $amount): string
+    {
+        return ($amount < 0 ? '−' : '').'৳'.number_format(abs($amount));
     }
 }

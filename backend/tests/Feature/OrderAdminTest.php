@@ -37,7 +37,7 @@ class OrderAdminTest extends TestCase
 
         $this->actingAs(Admin::factory()->create(), 'admin');
         Filament::setCurrentPanel('admin');
-        $this->vase = Product::create(['name' => 'Gold Vase', 'price' => 2000, 'sale_price' => 1500])
+        $this->vase = Product::create(['name' => 'Gold Vase', 'price' => 2000, 'discount_type' => 'amount', 'discount_value' => 500])
             ->variants()->create(['color' => 'Gold', 'opening_stock' => 3]);
         $this->page = SalesChannel::create(['name' => 'Page 1', 'type' => 'page']);
     }
