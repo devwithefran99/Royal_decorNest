@@ -196,6 +196,7 @@ function Gallery({ product }) {
 
 function Details({ product, onClose }) {
   const add = useCart((s) => s.add)
+  const ensure = useCart((s) => s.ensure)
   const navigate = useNavigate()
   const [color, setColor] = useState(product.colors[0])
   const [size, setSize] = useState(product.sizes[0])
@@ -218,7 +219,7 @@ function Details({ product, onClose }) {
   }
 
   function buyNow() {
-    add(product, { color, size, qty, silent: true })
+    ensure(product, { color, size, qty })
     navigate('/checkout')
   }
 

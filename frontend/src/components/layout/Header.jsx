@@ -18,6 +18,8 @@ import { NAV, isActive } from './navConfig'
 import { useTheme } from '../../store/themeStore'
 import { cartCount, useCart } from '../../store/cartStore'
 import { initials, useAuth } from '../../store/authStore'
+import { MOBILE_CART_ID } from '../../store/flyStore'
+import { useOnProductPage } from '../../lib/useOnProductPage'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -31,6 +33,7 @@ export default function Header() {
   const count = cartCount(useCart((s) => s.items))
   const openCart = useCart((s) => s.open)
   const customer = useAuth((s) => s.customer)
+  const onProductPage = useOnProductPage()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -76,7 +79,8 @@ export default function Header() {
             </ul>
           </nav>
 
-          {/* Below lg, search and cart are in the bottom bar (BottomNav) */}
+          {/* Below lg, search and cart are in the bottom bar (BottomNav). Product pages have
+              no bottom bar, so the cart shows here and added products fly to it. */}
           <div className="flex shrink-0 items-center gap-0.5">
             <button className={`${iconBtn} max-lg:hidden`} onClick={() => setSearch(true)} aria-label="Search">
               <Search size={19} />
@@ -101,7 +105,12 @@ export default function Header() {
                 <User size={19} />
               )}
             </NavLink>
-            <button className={`${iconBtn} max-lg:hidden`} onClick={openCart} aria-label={`Cart, ${count} items`}>
+            <button
+              id={onProductPage ? MOBILE_CART_ID : undefined}
+              className={`${iconBtn} ${onProductPage ? '' : 'max-lg:hidden'}`}
+              onClick={openCart}
+              aria-label={`Cart, ${count} items`}
+            >
               <ShoppingBag size={19} />
               {count > 0 && (
                 <motion.span

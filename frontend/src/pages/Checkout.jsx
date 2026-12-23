@@ -28,7 +28,11 @@ export default function Checkout() {
     address: customer?.address ?? '',
     note: '',
   })
-  const [zone, setZone] = useState(form.district === 'Dhaka' ? 'inside' : 'outside')
+  // The district decides the zone. Only within Dhaka can the customer choose,
+  // because places like Savar are in the district but outside the city.
+  const [dhakaZone, setDhakaZone] = useState('inside')
+  const inDhaka = form.district === 'Dhaka'
+  const zone = inDhaka ? dhakaZone : 'outside'
   const [errors, setErrors] = useState({})
   const [placing, setPlacing] = useState(false)
 
@@ -96,27 +100,7 @@ export default function Checkout() {
           </fieldset>
 
           <fieldset>
-            <legend className="font-display text-2xl">ডেলিভারি এলাকা</legend>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {ZONES.map((z) => {
-                const fee = deliveryCharge(items, z.id)
-                return (
-                  <label
-                    key={z.id}
-                    className={`flex cursor-pointer items-center justify-between rounded-2xl border p-5 transition ${
-                      zone === z.id ? 'border-gold-400 bg-gold-400/10' : 'border-line hover:border-gold-400/60'
-                    }`}
-                  >
-                    <span>
-                      <input type="radio" name="zone" value={z.id} checked={zone === z.id} onChange={() => setZone(z.id)} className="sr-only" />
-                      <span className="block font-medium">{ZONE_BN[z.id] ?? z.label}</span>
-                      <span className="text-xs text-muted">{toBnDigits(z.eta.replace('days', 'দিন'))}</span>
-                    </span>
-                    <span className="font-semibold">{fee === 0 ? 'ফ্রি' : formatPriceBn(fee)}</span>
-                  </label>
-                )
-              })}
-            </div>
+            <legend className="font-display text-2xl">ডেলিভারি ঠিকানা</legend>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label="জেলা">
                 <select className="input" value={form.district} onChange={set('district')}>
@@ -132,6 +116,31 @@ export default function Checkout() {
               <Field label="অর্ডার নোট (ঐচ্ছিক)" className="sm:col-span-2">
                 <input className="input" value={form.note} onChange={set('note')} placeholder="গিফট মেসেজ, ডেলিভারির সুবিধাজনক সময়…" />
               </Field>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="font-display text-2xl">ডেলিভারি এলাকা</legend>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {ZONES.map((z) => {
+                const fee = deliveryCharge(items, z.id)
+                const disabled = z.id === 'inside' && !inDhaka
+                return (
+                  <label
+                    key={z.id}
+                    className={`flex items-center justify-between rounded-2xl border p-5 transition ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'} ${
+                      zone === z.id ? 'border-gold-400 bg-gold-400/10' : `border-line ${disabled ? '' : 'hover:border-gold-400/60'}`
+                    }`}
+                  >
+                    <span>
+                      <input type="radio" name="zone" value={z.id} checked={zone === z.id} disabled={disabled} onChange={() => setDhakaZone(z.id)} className="sr-only" />
+                      <span className="block font-medium">{ZONE_BN[z.id] ?? z.label}</span>
+                      <span className="text-xs text-muted">{toBnDigits(z.eta.replace('days', 'দিন'))}</span>
+                    </span>
+                    <span className="font-semibold">{fee === 0 ? 'ফ্রি' : formatPriceBn(fee)}</span>
+                  </label>
+                )
+              })}
             </div>
           </fieldset>
 

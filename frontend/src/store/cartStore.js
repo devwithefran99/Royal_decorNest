@@ -25,6 +25,14 @@ export const useCart = create(
             : [...get().items, { id, product, color, size, qty }],
         })
       },
+      /**
+       * For "Buy now": make sure the cart has at least `qty` of it. Unlike `add`,
+       * something already in the cart is not counted twice.
+       */
+      ensure: (product, { color, size, qty = 1 }) => {
+        const inCart = get().items.find((i) => i.id === lineId(product.slug, color, size))?.qty ?? 0
+        if (qty > inCart) get().add(product, { color, size, qty: qty - inCart, silent: true })
+      },
       setQty: (id, qty) =>
         set({
           items: get().items.map((i) => (i.id === id ? { ...i, qty: Math.max(1, qty) } : i)),

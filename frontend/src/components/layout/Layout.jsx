@@ -7,10 +7,12 @@ import BottomNav from './BottomNav'
 import CartDrawer from '../../features/cart/CartDrawer'
 import FlyToCart from '../../features/cart/FlyToCart'
 import QuickView from '../../features/catalog/QuickView'
+import { useOnProductPage } from '../../lib/useOnProductPage'
 import { useAuth } from '../../store/authStore'
 
 export default function Layout() {
   useSmoothScroll()
+  const onProductPage = useOnProductPage()
   // Confirm a saved sign-in is still valid (signs out if the account was blocked)
   useEffect(() => {
     useAuth.getState().check()
@@ -25,9 +27,9 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
-      {/* Room under the footer so the mobile bottom nav never covers it */}
+      {/* Room under the footer so the mobile bottom nav (or the product page's buttons) never covers it */}
       <div aria-hidden className="h-24 bg-surface lg:hidden" />
-      <BottomNav />
+      {!onProductPage && <BottomNav />}
       <CartDrawer />
       <QuickView />
       <FlyToCart />

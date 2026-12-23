@@ -33,6 +33,7 @@ export default function ProductDetail() {
 
 function ProductView({ product }) {
   const add = useCart((s) => s.add)
+  const ensure = useCart((s) => s.ensure)
   const [color, setColor] = useState(product.colors[0])
   const [size, setSize] = useState(product.sizes[0])
   const [qty, setQty] = useState(1)
@@ -49,6 +50,9 @@ function ProductView({ product }) {
     setAdded(true)
     setTimeout(() => setAdded(false), 1800)
   }
+
+  const buyNow = () => ensure(product, { color, size, qty }) // the button's link opens the checkout
+  const addLabel = added ? (<><Check size={16} /> Added to cart</>) : 'Add to cart'
 
   const inside = product.isFreeDelivery ? 0 : (product.deliveryInsideDhaka ?? DEFAULT_FEES.inside)
   const outside = product.isFreeDelivery ? 0 : (product.deliveryOutsideDhaka ?? DEFAULT_FEES.outside)
@@ -109,11 +113,10 @@ function ProductView({ product }) {
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <QtyStepper value={qty} onChange={(q) => setQty(Math.max(1, q))} />
-              <Button onClick={addToCart} className="min-w-52 flex-1">
-                {added ? (<><Check size={16} /> Added to cart</>) : 'Add to cart'}
-              </Button>
+              {/* On phones these two buttons are in the bar at the bottom of the screen */}
+              <Button onClick={addToCart} className="min-w-52 flex-1 max-lg:hidden">{addLabel}</Button>
             </div>
-            <Button to="/checkout" variant="outline" className="mt-3 w-full" onClick={() => add(product, { color, size, qty, silent: true })}>
+            <Button to="/checkout" variant="outline" className="mt-3 w-full max-lg:hidden" onClick={buyNow}>
               Buy now · Cash on Delivery
             </Button>
 
@@ -150,6 +153,14 @@ function ProductView({ product }) {
           {getRelated(product).map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
         </div>
       </section>
+
+      {/* Phones: always on screen, in place of the bottom nav */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/90 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-2 gap-3">
+          <Button to="/checkout" variant="outline" className="px-3! whitespace-nowrap" onClick={buyNow}>Buy now</Button>
+          <Button onClick={addToCart} className="px-3! whitespace-nowrap">{addLabel}</Button>
+        </div>
+      </div>
     </>
   )
 }

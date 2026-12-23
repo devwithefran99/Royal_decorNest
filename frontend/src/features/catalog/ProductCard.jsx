@@ -21,6 +21,7 @@ const reveal =
 
 export default function ProductCard({ product, index = 0 }) {
   const add = useCart((s) => s.add)
+  const ensure = useCart((s) => s.ensure)
   const openQuickView = useQuickView((s) => s.open)
   const navigate = useNavigate()
   const media = useRef(null)
@@ -48,7 +49,7 @@ export default function ProductCard({ product, index = 0 }) {
   }
 
   function buyNow() {
-    add(product, { color: product.colors[0], size: product.sizes[0], silent: true })
+    ensure(product, { color: product.colors[0], size: product.sizes[0] })
     navigate('/checkout')
   }
   const onSale = product.salePrice && product.salePrice < product.price

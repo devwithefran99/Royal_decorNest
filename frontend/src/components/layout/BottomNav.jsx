@@ -17,7 +17,8 @@ const spring = { type: 'spring', stiffness: 420, damping: 32 }
 /**
  * Mobile-only tab bar fixed to the bottom of the screen (hidden from `lg` up,
  * where the desktop navbar takes over). The raised gold button in the middle
- * opens the search. Always stays on screen.
+ * opens the search. Always stays on screen, except on a product's page, where
+ * "Buy now" and "Add to cart" take its place (see pages/ProductDetail.jsx).
  */
 export default function BottomNav() {
   const { pathname } = useLocation()
