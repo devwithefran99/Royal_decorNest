@@ -11,12 +11,14 @@ import {
   LuTruck as Truck,
   LuX as X,
 } from 'react-icons/lu'
+import CatalogError from '../features/catalog/CatalogError'
 import ProductCard from '../features/catalog/ProductCard'
 import PageHeader from '../components/ui/PageHeader'
 import Reveal from '../components/ui/Reveal'
 import { countProducts, finalPrice, getCategories, getCategory, listProducts } from '../api/catalog'
 import { DEFAULT_FEES, ZONES } from '../lib/delivery'
 import { formatPrice, SHOP } from '../lib/format'
+import { useCatalogReady } from '../lib/shopData'
 
 const SORTS = [
   ['featured', 'Featured'],
@@ -28,29 +30,30 @@ const PRICE_CAPS = [1000, 2000, 5000]
 
 const PERKS = [
   { icon: ShieldCheck, title: 'Cash on Delivery', text: 'Pay when your order arrives' },
-  { icon: Truck, title: `${ZONES[0].label} · ${ZONES[0].eta}`, text: `Delivery from ${formatPrice(DEFAULT_FEES.inside)}` },
-  { icon: Truck, title: `${ZONES[1].label} · ${ZONES[1].eta}`, text: `Delivery from ${formatPrice(DEFAULT_FEES.outside)}` },
+  { icon: Truck, title: `${ZONES[0].label} · ${ZONES[0].eta}`, text: `Delivery ${formatPrice(DEFAULT_FEES.inside)}` },
+  { icon: Truck, title: `${ZONES[1].label} · ${ZONES[1].eta}`, text: `Delivery ${formatPrice(DEFAULT_FEES.outside)}` },
   { icon: Gem, title: 'Hand-picked pieces', text: 'Chosen for Bangladeshi homes' },
 ]
 
 // Used for /shop, /shop?q=... and /category/:slug
 export default function Shop() {
   const { slug } = useParams()
+  const ready = useCatalogReady()
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const sort = params.get('sort') ?? 'featured'
   const maxPrice = Number(params.get('max')) || undefined
   const onSale = params.get('sale') === '1'
-  const freeDelivery = params.get('free') === '1'
   const category = slug ? getCategory(slug) : null
   const sub = category?.subcategories?.find((s) => s.slug === params.get('sub')) ?? null
 
   const products = useMemo(
-    () => listProducts({ category: slug, sub: sub?.slug, q, sort, maxPrice, onSale, freeDelivery }),
-    [slug, sub, q, sort, maxPrice, onSale, freeDelivery],
+    () => listProducts({ category: slug, sub: sub?.slug, q, sort, maxPrice, onSale }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `ready`: the products arrived after a retry
+    [slug, sub, q, sort, maxPrice, onSale, ready],
   )
   // Everything in the current category/search, before the price and offer filters.
-  const scope = useMemo(() => listProducts({ category: slug, sub: sub?.slug, q }), [slug, sub, q])
+  const scope = useMemo(() => listProducts({ category: slug, sub: sub?.slug, q }), [slug, sub, q, ready]) // eslint-disable-line react-hooks/exhaustive-deps
   const lowest = scope.length ? Math.min(...scope.map(finalPrice)) : 0
   const saleCount = scope.filter((p) => p.salePrice && p.salePrice < p.price).length
 
@@ -70,7 +73,6 @@ export default function Shop() {
   const active = [
     maxPrice && { key: 'max', label: `Under ${formatPrice(maxPrice)}` },
     onSale && { key: 'sale', label: 'On sale' },
-    freeDelivery && { key: 'free', label: 'Free delivery' },
   ].filter(Boolean)
 
   const title = q ? `Results for “${q}”` : (sub?.name ?? category?.name ?? 'The Collection')
@@ -115,9 +117,6 @@ export default function Shop() {
               <SlidersHorizontal size={16} className="shrink-0 text-muted" />
               <button type="button" aria-pressed={onSale} onClick={() => setParam('sale', onSale ? '' : '1')} className={pill(onSale)}>
                 <BadgePercent size={15} /> On sale
-              </button>
-              <button type="button" aria-pressed={freeDelivery} onClick={() => setParam('free', freeDelivery ? '' : '1')} className={pill(freeDelivery)}>
-                <Truck size={15} /> Free delivery
               </button>
               <label className="sr-only" htmlFor="max">
                 Max price
@@ -189,7 +188,9 @@ export default function Shop() {
           )}
         </div>
 
-        {products.length === 0 ? (
+        {!ready ? (
+          <CatalogError />
+        ) : products.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-line py-14 text-center sm:py-24">
             <p className="font-display text-2xl">Nothing matches these filters</p>
             <p className="mt-2 text-muted">Try a different price range or remove a filter.</p>

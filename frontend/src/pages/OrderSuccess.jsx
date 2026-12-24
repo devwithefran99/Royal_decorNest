@@ -20,11 +20,22 @@ export default function OrderSuccess() {
       </motion.div>
       <p className="eyebrow mt-10">অর্ডার সম্পন্ন হয়েছে</p>
       <h1 className="mt-3 font-display text-4xl sm:text-5xl">ধন্যবাদ{state?.name ? `, ${state.name.split(' ')[0]}` : ''}!</h1>
-      <p className="mt-5 max-w-md leading-relaxed text-muted">
-        আপনার অর্ডার <strong className="text-fg">#{number}</strong> নেওয়া হয়েছে। ডেলিভারির আগে আমরা
-        {state?.phone ? <> <strong className="text-fg">{state.phone}</strong> নম্বরে</> : ' আপনাকে'} কল করে কনফার্ম করব।
-        {state?.total ? <> অনুগ্রহ করে <strong className="text-fg">{formatPriceBn(state.total)}</strong> নগদ প্রস্তুত রাখুন।</> : null}
-      </p>
+      <div className="mt-5 max-w-md space-y-2 leading-relaxed text-muted">
+        <p>
+          আপনার অর্ডারটি আমরা পেয়েছি। অর্ডার নম্বর <strong className="whitespace-nowrap text-fg">#{number}</strong>।
+        </p>
+        <p>
+          খুব শিগগিরই {state?.phone ? <><strong className="text-fg">{state.phone}</strong> নম্বরে</> : 'আপনাকে'} কল করে আমরা অর্ডারটি কনফার্ম করব।
+        </p>
+      </div>
+      {state?.total && (
+        <div className="mt-6 max-w-md leading-relaxed text-muted">
+          <p className="text-fg">
+            সর্বমোট <strong className="ml-1 font-display text-3xl text-gold-500 dark:text-gold-400">{formatPriceBn(state.total)}</strong>
+          </p>
+          <p className="mt-1">পণ্য হাতে পেয়ে, দেখে তারপর মূল্য পরিশোধ করবেন।</p>
+        </div>
+      )}
       <div className="mt-10 flex flex-wrap justify-center gap-4">
         <Button to="/shop">আরও কেনাকাটা করুন</Button>
         <Button variant="outline" onClick={() => window.open(`https://wa.me/${SHOP.phoneIntl}?text=Order%20${number}`, '_blank')}>

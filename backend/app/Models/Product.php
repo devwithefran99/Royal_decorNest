@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 /** Stock lives on the variants (colour/size), not here. Old products are switched off, never deleted. */
 class Product extends Model
@@ -16,12 +17,38 @@ class Product extends Model
         'gifts' => 'Gifts',
     ];
 
+    /** Also the same slugs as the website. */
+    public const SUBCATEGORIES = [
+        'home-decor' => [
+            'table-lamp' => 'Table Lamp',
+            'candle-stand' => 'Candle Stand',
+            'vase' => 'Vases',
+            'wall-decor' => 'Wall Decor',
+            'showpiece' => 'Showpieces',
+        ],
+        'kitchen' => [
+            'cooker' => 'Cooker',
+            'spoon' => 'Spoon & Cutlery',
+            'blender' => 'Blender',
+            'masala-jar' => 'Masala Jar',
+            'serveware' => 'Dinner & Serveware',
+        ],
+        'gifts' => [
+            'gift-hamper' => 'Gift Hamper',
+            'scented-candle' => 'Scented Candles',
+            'couple-gift' => 'Couple Gifts',
+            'home-gift' => 'Home Gifts',
+            'corporate-gift' => 'Corporate Gifts',
+        ],
+    ];
+
     public const PERCENT = 'percent';
 
     public const AMOUNT = 'amount';
 
     protected $fillable = [
-        'name', 'code', 'category', 'buy_price', 'price', 'image', 'is_active',
+        'name', 'code', 'category', 'subcategory', 'description', 'buy_price', 'price',
+        'image', 'gallery', 'is_active', 'is_featured',
         'discount_type', 'discount_value', 'discount_starts_on', 'discount_ends_on',
     ];
 
@@ -32,6 +59,8 @@ class Product extends Model
     {
         return [
             'is_active' => 'boolean',
+            'is_featured' => 'boolean',
+            'gallery' => 'array',
             'buy_price' => 'integer',
             'price' => 'integer',
             'discount_value' => 'integer',
@@ -48,17 +77,34 @@ class Product extends Model
             }
         });
 
-        // No code given: P0001, P0002…
+        // No code given: P0001, P0002… The slug is the website address; it stays when the name changes.
         static::created(function (Product $product): void {
-            if (blank($product->code)) {
-                $product->updateQuietly(['code' => 'P'.str_pad((string) $product->id, 4, '0', STR_PAD_LEFT)]);
-            }
+            $product->code = $product->code ?: 'P'.str_pad((string) $product->id, 4, '0', STR_PAD_LEFT);
+            $product->slug = $product->newSlug();
+            $product->saveQuietly();
         });
     }
 
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class);
+    }
+
+    /** From the name, with the code added when the name gives nothing or is already used. */
+    private function newSlug(): string
+    {
+        $slug = Str::slug($this->name);
+
+        return $slug === '' || self::where('slug', $slug)->exists() ? Str::slug("{$slug} {$this->code}") : $slug;
+    }
+
+    /** Main photo first. @return array<string> */
+    public function photoUrls(): array
+    {
+        return array_map(
+            fn (string $path): string => "/storage/{$path}",
+            array_values(array_filter([$this->image, ...($this->gallery ?? [])])),
+        );
     }
 
     /** What the customer pays today. */

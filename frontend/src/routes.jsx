@@ -2,6 +2,8 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
 import Layout from './components/layout/Layout'
 import Home from './pages/Home'
+import { catalogLoaded } from './api/catalog'
+import { shopLoader } from './lib/shopData'
 
 // Home loads immediately; other pages load on demand to keep the first visit fast.
 const Shop = lazy(() => import('./pages/Shop'))
@@ -24,7 +26,12 @@ const page = (Component) => (
 
 export const router = createBrowserRouter([
   {
+    id: 'root',
     element: <Layout />,
+    loader: shopLoader,
+    // Loaded once; after a failure, moving to another page tries again
+    shouldRevalidate: () => !catalogLoaded(),
+    HydrateFallback: () => <div className="min-h-screen" />,
     children: [
       { path: '/', element: <Home /> },
       { path: '/shop', element: page(Shop) },

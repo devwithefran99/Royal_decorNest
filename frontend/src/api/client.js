@@ -2,10 +2,11 @@
 // Errors come back as ApiError with `status`, `message` and per-field `errors`.
 
 export class ApiError extends Error {
-  constructor(status, message, errors = {}) {
+  constructor(status, message, data = {}) {
     super(message)
     this.status = status
-    this.errors = errors
+    this.errors = data.errors ?? {}
+    this.data = data
   }
 
   /** First message for a field, e.g. err.field('login') */
@@ -22,9 +23,9 @@ export function setAuthToken(token) {
 
 /**
  * @param {string} path  e.g. '/customer/login'
- * @param {{method?: string, body?: object}} [opts]
+ * @param {{method?: string, body?: object, timeout?: number}} [opts]  timeout in milliseconds
  */
-export async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, { method = 'GET', body, timeout } = {}) {
   let res
   try {
     res = await fetch(`/api${path}`, {
@@ -35,17 +36,18 @@ export async function api(path, { method = 'GET', body } = {}) {
         ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
+      signal: timeout ? AbortSignal.timeout(timeout) : undefined,
     })
   } catch {
     throw new ApiError(0, 'Could not reach the server. Check your internet and try again.')
   }
 
-  const data = await res.json().catch(() => ({}))
-  if (res.ok) return data
+  const data = await res.json().catch(() => null)
+  if (res.ok && data) return data
 
   const message =
     res.status === 429
       ? 'Too many tries. Please wait a minute and try again.'
-      : data.message || 'Something went wrong. Please try again.'
-  throw new ApiError(res.status, message, data.errors)
+      : data?.message || 'Something went wrong. Please try again.'
+  throw new ApiError(res.status, message, data ?? {})
 }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Enums\StockReason;
+use App\Exceptions\CheckoutException;
 use App\Exceptions\ShopRuleException;
 use App\Models\Customer;
 use App\Models\Order;
@@ -11,6 +12,8 @@ use App\Models\OrderItem;
 use App\Models\ProductVariant;
 use App\Models\SalesChannel;
 use App\Support\Phone;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -20,6 +23,9 @@ use Illuminate\Support\Facades\DB;
  */
 class OrderService
 {
+    /** Website delivery charge by zone. The website shows the same (frontend/src/lib/delivery.js). */
+    public const DELIVERY = ['inside' => 80, 'outside' => 150];
+
     public function __construct(private StockService $stock) {}
 
     /**
@@ -43,14 +49,7 @@ class OrderService
                     throw new ShopRuleException('Quantity must be at least 1.');
                 }
 
-                return new OrderItem([
-                    'product_variant_id' => $variant->id,
-                    'product_name' => $variant->product->name,
-                    'variant_name' => $variant->label(),
-                    'unit_price' => max(0, (int) $item['unit_price']),
-                    'buy_price' => $variant->product->buy_price,
-                    'quantity' => (int) $item['quantity'],
-                ]);
+                return $this->item($variant, (int) $item['quantity'], max(0, (int) $item['unit_price']));
             });
 
             if ($items->isEmpty()) {
@@ -67,7 +66,7 @@ class OrderService
 
             $customer = $phone ? $this->customerFor($phone, $data['customer_name'] ?? null, $address) : null;
 
-            $order = Order::create([
+            $order = $this->save([
                 'sales_channel_id' => $channel->id,
                 'customer_id' => $customer?->id,
                 'admin_id' => auth('admin')->id(),
@@ -82,9 +81,7 @@ class OrderService
                 'discount' => $discount,
                 'total' => $subtotal + $delivery - $discount,
                 'note' => $data['note'] ?? null,
-            ]);
-            $order->update(['number' => 'RD'.(10000 + $order->id)]);
-            $order->items()->saveMany($items);
+            ], $items);
 
             if ($isShop || $confirm) {
                 $this->confirm($order);
@@ -95,6 +92,58 @@ class OrderService
 
             return $order;
         });
+    }
+
+    /**
+     * A Cash on Delivery order from the website. It waits as Pending until staff
+     * confirm it, and only then takes stock. Prices always come from the shop,
+     * never from the browser.
+     *
+     * @param  array{checkout_key: string, items: array<array{variant_id: int|string, quantity: int|string}>, expected_total: int|string, name: string, phone: string, district: string, area: string, address: string, zone: string, note?: ?string}  $data
+     */
+    public function createFromWebsite(array $data, ?Customer $customer = null): Order
+    {
+        // The same checkout sent again (double tap, lost connection): give back its order
+        $sent = fn (): ?Order => Order::where('checkout_key', $data['checkout_key'])->first();
+
+        if ($order = $sent()) {
+            return $order;
+        }
+
+        $items = $this->websiteItems($data['items']);
+        $subtotal = $items->sum(fn (OrderItem $item): int => $item->lineTotal());
+        $zone = $data['district'] === 'Dhaka' ? $data['zone'] : 'outside';
+        $delivery = self::DELIVERY[$zone];
+        $total = $subtotal + $delivery;
+
+        if ($total !== (int) $data['expected_total']) {
+            throw CheckoutException::total($total);
+        }
+
+        // A guest is linked to the customer with this number, but never changes their details:
+        // anyone can type someone else's number.
+        $customer ??= Customer::where('phone', $data['phone'])->first();
+
+        try {
+            return DB::transaction(fn (): Order => $this->save([
+                'checkout_key' => $data['checkout_key'],
+                'sales_channel_id' => SalesChannel::website()->id,
+                'customer_id' => $customer?->id,
+                'is_manual' => false,
+                'status' => OrderStatus::Pending,
+                'customer_name' => $data['name'],
+                'customer_phone' => $data['phone'],
+                'address' => "{$data['address']}, {$data['area']}, {$data['district']}",
+                'zone' => $zone,
+                'subtotal' => $subtotal,
+                'delivery_charge' => $delivery,
+                'discount' => 0,
+                'total' => $total,
+                'note' => $data['note'] ?? null,
+            ], $items));
+        } catch (UniqueConstraintViolationException $e) {
+            return $sent() ?? throw $e;
+        }
     }
 
     public function confirm(Order $order): void
@@ -139,6 +188,56 @@ class OrderService
             $this->moveStock($order, 1, StockReason::Return);
             $this->moveStock($order, -1, StockReason::Damage, array_map(intval(...), $damagedItemIds));
         });
+    }
+
+    /**
+     * @param  array<array{variant_id: int|string, quantity: int|string}>  $lines
+     * @return Collection<int, OrderItem>
+     */
+    private function websiteItems(array $lines): Collection
+    {
+        $variants = ProductVariant::ofActiveProducts()->with('product')->findMany(array_column($lines, 'variant_id'))->keyBy('id');
+        $available = fn (array $line): int => $variants->get($line['variant_id'])?->availableOnline() ?? 0;
+        $short = collect($lines)->filter(fn (array $line): bool => $line['quantity'] > $available($line));
+
+        if ($short->isNotEmpty()) {
+            throw CheckoutException::items($short->map(fn (array $line): array => [
+                'variant_id' => (int) $line['variant_id'],
+                'available' => $available($line),
+            ])->values()->all());
+        }
+
+        return collect($lines)->map(function (array $line) use ($variants): OrderItem {
+            $variant = $variants->get($line['variant_id']);
+
+            return $this->item($variant, (int) $line['quantity'], $variant->product->sellingPrice());
+        });
+    }
+
+    /** Names and prices are copied, so later product changes do not rewrite old orders. */
+    private function item(ProductVariant $variant, int $quantity, int $unitPrice): OrderItem
+    {
+        return new OrderItem([
+            'product_variant_id' => $variant->id,
+            'product_name' => $variant->product->name,
+            'variant_name' => $variant->label(),
+            'unit_price' => $unitPrice,
+            'buy_price' => $variant->product->buy_price,
+            'quantity' => $quantity,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @param  Collection<int, OrderItem>  $items
+     */
+    private function save(array $attributes, Collection $items): Order
+    {
+        $order = Order::create($attributes);
+        $order->update(['number' => 'RD'.(10000 + $order->id)]);
+        $order->items()->saveMany($items);
+
+        return $order;
     }
 
     /** @param array<OrderStatus> $from */

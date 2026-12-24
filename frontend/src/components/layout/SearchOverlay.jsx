@@ -5,6 +5,8 @@ import { LuArrowRight as ArrowRight, LuSearch as Search, LuX as X } from 'react-
 import ProductArt from '../ui/ProductArt'
 import { finalPrice, getCategories, listProducts } from '../../api/catalog'
 import { formatPrice } from '../../lib/format'
+import { useCatalogReady } from '../../lib/shopData'
+import CatalogError from '../../features/catalog/CatalogError'
 
 const SUGGESTIONS = ['Vase', 'Jar set', 'Candle', 'Lamp', 'Gift hamper']
 const MAX_RESULTS = 5
@@ -17,8 +19,9 @@ export default function SearchOverlay({ open, onClose }) {
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const term = q.trim()
+  const ready = useCatalogReady()
 
-  const results = useMemo(() => (term ? listProducts({ q: term }) : []), [term])
+  const results = useMemo(() => (term ? listProducts({ q: term }) : []), [term, ready]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!open) return
@@ -102,7 +105,9 @@ export default function SearchOverlay({ open, onClose }) {
 
             {term && (
               <div className="mt-6">
-                {results.length === 0 ? (
+                {!ready ? (
+                  <CatalogError />
+                ) : results.length === 0 ? (
                   <p className="py-10 text-center text-muted">
                     No products found for “<span className="text-fg">{term}</span>”. Try another word.
                   </p>

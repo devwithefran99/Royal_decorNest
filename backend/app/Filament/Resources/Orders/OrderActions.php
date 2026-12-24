@@ -7,36 +7,35 @@ use App\Exceptions\ShopRuleException;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\OrderService;
-use App\Support\Phone;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 
-/** Buttons on the order page; only the steps that make sense now are shown. */
+/** The steps of an order; only the ones that make sense now are shown. */
 class OrderActions
 {
     /** @return array<Action> */
     public static function all(): array
     {
         return [
-            self::step('confirm', 'Confirm', Heroicon::OutlinedCheck, 'success', [OrderStatus::Pending], fn (Order $o) => app(OrderService::class)->confirm($o)),
-            self::step('ship', 'Mark shipped', Heroicon::OutlinedTruck, 'primary', [OrderStatus::Confirmed], fn (Order $o) => app(OrderService::class)->ship($o)),
-            self::step('deliver', 'Mark delivered', Heroicon::OutlinedCheckCircle, 'success', [OrderStatus::Shipped], fn (Order $o) => app(OrderService::class)->deliver($o)),
-            Action::make('call')
-                ->icon(Heroicon::OutlinedPhone)
-                ->color('gray')
-                ->url(fn (Order $record): string => 'tel:'.$record->customer_phone)
-                ->visible(fn (Order $record): bool => filled($record->customer_phone)),
-            Action::make('whatsapp')
-                ->label('WhatsApp')
-                ->icon(Heroicon::OutlinedChatBubbleLeftRight)
-                ->color('gray')
-                ->url(fn (Order $record): string => 'https://wa.me/'.Phone::toInternational($record->customer_phone), shouldOpenInNewTab: true)
-                ->visible(fn (Order $record): bool => filled($record->customer_phone)),
+            self::confirm(),
+            self::step('ship', 'Mark shipped', Heroicon::OutlinedTruck, 'primary', [OrderStatus::Confirmed], fn (Order $o) => app(OrderService::class)->ship($o))
+                ->requiresConfirmation()
+                ->modalHeading(fn (Order $record): string => "Is {$record->number} on its way?")
+                ->modalDescription('After this it can only be delivered or returned.')
+                ->modalSubmitActionLabel('Yes, shipped')
+                ->modalCancelActionLabel('Go back'),
+            self::step('deliver', 'Mark delivered', Heroicon::OutlinedCheckCircle, 'success', [OrderStatus::Shipped], fn (Order $o) => app(OrderService::class)->deliver($o))
+                ->requiresConfirmation()
+                ->modalHeading(fn (Order $record): string => "Did the customer get {$record->number}?")
+                ->modalDescription(null)
+                ->modalSubmitActionLabel('Yes, delivered')
+                ->modalCancelActionLabel('Go back'),
             self::step('return', 'Returned', Heroicon::OutlinedArrowUturnLeft, 'danger', [OrderStatus::Shipped, OrderStatus::Delivered],
                 fn (Order $o, array $data) => app(OrderService::class)->return($o, $data['damaged'] ?? []))
+                ->outlined()
                 ->modalHeading('Whole order came back?')
                 ->modalDescription('Good products go back into stock.')
                 ->modalSubmitActionLabel('Yes, returned')
@@ -46,12 +45,40 @@ class OrderActions
                         ->options(fn (Order $record): array => $record->items
                             ->mapWithKeys(fn (OrderItem $i): array => [$i->id => "{$i->product_name} ({$i->variant_name}) × {$i->quantity}"])->all()),
                 ]),
-            self::step('cancel', 'Cancel order', Heroicon::OutlinedXMark, 'danger', [OrderStatus::Pending, OrderStatus::Confirmed], fn (Order $o) => app(OrderService::class)->cancel($o))
-                ->requiresConfirmation()
-                ->modalDescription('Any stock this order took goes back.')
-                ->modalSubmitActionLabel('Yes, cancel it')
-                ->modalCancelActionLabel('Keep order'),
+            self::cancel(),
         ];
+    }
+
+    /** In the order list. @return array<Action> */
+    public static function forList(): array
+    {
+        return [
+            self::confirm()->button(),
+            self::cancel()
+                ->label('Cancel')
+                ->button()
+                ->modalHeading(fn (Order $record): string => "Cancel {$record->number}?"),
+        ];
+    }
+
+    private static function confirm(): Action
+    {
+        return self::step('confirm', 'Confirm', Heroicon::OutlinedCheck, 'success', [OrderStatus::Pending], fn (Order $o) => app(OrderService::class)->confirm($o))
+            ->requiresConfirmation()
+            ->modalHeading(fn (Order $record): string => "Confirm {$record->number}?")
+            ->modalDescription('Its products come out of stock.')
+            ->modalSubmitActionLabel('Yes, confirm')
+            ->modalCancelActionLabel('Go back');
+    }
+
+    private static function cancel(): Action
+    {
+        return self::step('cancel', 'Cancel order', Heroicon::OutlinedXMark, 'danger', [OrderStatus::Pending, OrderStatus::Confirmed], fn (Order $o) => app(OrderService::class)->cancel($o))
+            ->outlined()
+            ->requiresConfirmation()
+            ->modalDescription('Any stock this order took goes back.')
+            ->modalSubmitActionLabel('Yes, cancel it')
+            ->modalCancelActionLabel('Keep order');
     }
 
     /** @param array<OrderStatus> $from */

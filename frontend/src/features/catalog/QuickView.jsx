@@ -6,15 +6,13 @@ import {
   LuCheck as Check,
   LuChevronLeft as ChevronLeft,
   LuChevronRight as ChevronRight,
-  LuStar as Star,
-  LuTruck as Truck,
   LuX as X,
 } from 'react-icons/lu'
 import ProductArt from '../../components/ui/ProductArt'
 import Button from '../../components/ui/Button'
 import QtyStepper from '../cart/QtyStepper'
 import OptionPicker from './OptionPicker'
-import { GALLERY_VIEWS } from './gallery'
+import { useVariant } from './useVariant'
 import { finalPrice, getCategory } from '../../api/catalog'
 import { formatPrice } from '../../lib/format'
 import { useCart } from '../../store/cartStore'
@@ -118,7 +116,8 @@ function Sheet({ product, onClose }) {
 /** Swipeable pictures: drag sideways, or use the arrows / dots / arrow keys. */
 function Gallery({ product }) {
   const [index, setIndex] = useState(0)
-  const count = GALLERY_VIEWS.length
+  const images = product.images.length ? product.images : [null] // no photo: the drawing
+  const count = images.length
   const go = (i) => setIndex(Math.max(0, Math.min(count - 1, i)))
 
   useEffect(() => {
@@ -147,9 +146,9 @@ function Gallery({ product }) {
           }}
         >
           <motion.div className="flex h-full w-full shrink-0" animate={{ x: `-${index * 100}%` }} transition={spring}>
-            {GALLERY_VIEWS.map((v, i) => (
+            {images.map((src, i) => (
               <div key={i} className="h-full w-full shrink-0 overflow-hidden" aria-hidden={i !== index}>
-                <ProductArt image={product.image} art={product.art} label={i === 0 ? product.name : undefined} className={`pointer-events-none h-full w-full select-none ${v}`} />
+                <ProductArt image={src} art={product.art} label={i === 0 ? product.name : undefined} className="pointer-events-none h-full w-full select-none" />
               </div>
             ))}
           </motion.div>
@@ -162,8 +161,8 @@ function Gallery({ product }) {
           <ChevronRight size={20} />
         </button>
 
-        <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
-          {GALLERY_VIEWS.map((_, i) => (
+        <div className={`absolute inset-x-0 bottom-3 flex justify-center gap-1.5 ${count < 2 ? 'hidden' : ''}`}>
+          {images.map((_, i) => (
             <button
               key={i}
               type="button"
@@ -177,8 +176,8 @@ function Gallery({ product }) {
       </div>
 
       {/* Thumbnails */}
-      <div className="mt-3 grid grid-cols-4 gap-2">
-        {GALLERY_VIEWS.map((v, i) => (
+      <div className={`mt-3 grid grid-cols-6 gap-2 ${count < 2 ? 'hidden' : ''}`}>
+        {images.map((src, i) => (
           <button
             key={i}
             type="button"
@@ -186,7 +185,7 @@ function Gallery({ product }) {
             aria-label={`Show picture ${i + 1}`}
             className={`overflow-hidden rounded-xl border-2 bg-ink transition ${i === index ? 'border-gold-400' : 'border-transparent opacity-60 hover:opacity-100'}`}
           >
-            <ProductArt image={product.image} art={product.art} className={`aspect-square w-full ${v}`} />
+            <ProductArt image={src} art={product.art} className="aspect-square w-full" />
           </button>
         ))}
       </div>
@@ -198,9 +197,10 @@ function Details({ product, onClose }) {
   const add = useCart((s) => s.add)
   const ensure = useCart((s) => s.ensure)
   const navigate = useNavigate()
-  const [color, setColor] = useState(product.colors[0])
-  const [size, setSize] = useState(product.sizes[0])
-  const [qty, setQty] = useState(1)
+  const { variant, colors, sizes, setColor, setSize } = useVariant(product)
+  const [wanted, setQty] = useState(1)
+  const qty = Math.max(1, Math.min(wanted, variant.available))
+  const soldOut = variant.available === 0
   const [added, setAdded] = useState(false)
 
   const category = getCategory(product.category)
@@ -209,7 +209,7 @@ function Details({ product, onClose }) {
   const off = onSale ? Math.round((1 - product.salePrice / product.price) * 100) : 0
 
   function addToCart() {
-    add(product, { color, size, qty, silent: true })
+    add(product, { variant, qty, silent: true })
     setAdded(true)
     // Let the button show "Added", then close and fly the picture into the cart.
     setTimeout(() => {
@@ -219,7 +219,7 @@ function Details({ product, onClose }) {
   }
 
   function buyNow() {
-    ensure(product, { color, size, qty })
+    ensure(product, { variant, qty })
     navigate('/checkout')
   }
 
@@ -229,17 +229,6 @@ function Details({ product, onClose }) {
       <h2 id="qv-title" className="mt-2 pr-10 font-display text-2xl leading-tight sm:text-3xl">
         {product.name}
       </h2>
-
-      {product.rating && (
-        <div className="mt-2 flex items-center gap-2 text-sm text-muted">
-          <span className="flex text-gold-400" aria-hidden>
-            {Array.from({ length: 5 }, (_, i) => (
-              <Star key={i} size={14} fill={i < Math.round(product.rating) ? 'currentColor' : 'none'} />
-            ))}
-          </span>
-          {product.rating.toFixed(1)} · {product.reviews} reviews
-        </div>
-      )}
 
       <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="font-display text-3xl text-gold-500 dark:text-gold-300">{formatPrice(finalPrice(product))}</span>
@@ -252,28 +241,25 @@ function Details({ product, onClose }) {
       </div>
 
       {product.short && <p className="mt-3 text-sm leading-relaxed text-muted">{product.short}</p>}
-      {product.isFreeDelivery && (
-        <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-gold-600 dark:text-gold-300">
-          <Truck size={16} /> Free delivery anywhere in Bangladesh
-        </p>
-      )}
 
-      <OptionPicker compact label="Colour" value={color} options={product.colors} onChange={setColor} />
-      <OptionPicker compact label="Size" value={size} options={product.sizes} onChange={setSize} />
+      <OptionPicker compact label="Colour" value={variant.color} options={colors} onChange={setColor} />
+      <OptionPicker compact label="Size" value={variant.size} options={sizes} onChange={setSize} />
 
       <div className="mt-6 flex items-center gap-3">
         <QtyStepper value={qty} onChange={(q) => setQty(Math.max(1, q))} />
-        <Button onClick={addToCart} className="flex-1">
+        <Button onClick={addToCart} disabled={soldOut} className="flex-1">
           {added ? (
             <>
               <Check size={16} /> Added
             </>
+          ) : soldOut ? (
+            'Out of stock'
           ) : (
             'Add to cart'
           )}
         </Button>
       </div>
-      <Button variant="outline" onClick={buyNow} className="mt-3 w-full">
+      <Button variant="outline" onClick={buyNow} disabled={soldOut} className="mt-3 w-full">
         Buy now · Cash on Delivery
       </Button>
 

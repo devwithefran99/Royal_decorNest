@@ -5,11 +5,14 @@ import PageHeader from '../components/ui/PageHeader'
 import ProductArt from '../components/ui/ProductArt'
 import Button from '../components/ui/Button'
 import { useAuth } from '../store/authStore'
-import { cartSubtotal, useCart } from '../store/cartStore'
+import { cartSubtotal, isShort, optionText, useCart } from '../store/cartStore'
 import { finalPrice } from '../api/catalog'
-import { deliveryCharge, ZONES } from '../lib/delivery'
+import { api } from '../api/client'
+import { DEFAULT_FEES, ZONES } from '../lib/delivery'
+import { newKey } from '../lib/newKey'
+import { refreshShop } from '../lib/shopData'
 import { DISTRICTS } from '../lib/districts'
-import { formatPriceBn, isValidBdPhone, toBnDigits, toEnDigits } from '../lib/format'
+import { formatPriceBn, isValidBdPhone, SHOP, toBnDigits, toEnDigits } from '../lib/format'
 
 // Bangla text for the delivery zones in src/lib/delivery.js
 const ZONE_BN = { inside: 'ঢাকার ভেতরে', outside: 'ঢাকার বাইরে' }
@@ -22,7 +25,6 @@ export default function Checkout() {
   const [form, setForm] = useState({
     name: customer?.name ?? '',
     phone: customer?.phone ?? '',
-    email: customer?.email ?? '',
     district: customer?.district || 'Dhaka',
     area: customer?.area ?? '',
     address: customer?.address ?? '',
@@ -35,10 +37,14 @@ export default function Checkout() {
   const zone = inDhaka ? dhakaZone : 'outside'
   const [errors, setErrors] = useState({})
   const [placing, setPlacing] = useState(false)
+  const [problem, setProblem] = useState('') // why the order was not placed
+  // Same key for every try from this page, so a double tap or a lost reply never makes two orders
+  const [checkoutKey] = useState(newKey)
 
   const subtotal = cartSubtotal(items)
-  const delivery = deliveryCharge(items, zone)
+  const delivery = DEFAULT_FEES[zone]
   const total = subtotal + delivery
+  const hasShort = items.some(isShort)
 
   if (items.length === 0) {
     return (
@@ -58,25 +64,59 @@ export default function Checkout() {
     const e = {}
     if (form.name.trim().length < 2) e.name = 'আপনার পুরো নাম লিখুন'
     if (!isValidBdPhone(form.phone)) e.phone = 'সঠিক মোবাইল নম্বর দিন, যেমন ০১৭১২৩৪৫৬৭৮'
-    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'ইমেইলটি সঠিক মনে হচ্ছে না'
     if (form.area.trim().length < 2) e.area = 'আপনার এলাকা বা থানার নাম লিখুন'
     if (form.address.trim().length < 6) e.address = 'বাসা, রোড ও কাছের কোনো চিহ্ন লিখুন'
     setErrors(e)
     return Object.keys(e).length === 0
   }
 
-  function placeOrder(e) {
+  async function placeOrder(e) {
     e.preventDefault()
-    if (!validate()) return
+    if (!validate() || placing) return
     setPlacing(true)
-    // Phase 1C: POST /api/v1/checkout. For now we simulate the order.
-    setTimeout(() => {
-      const number = `RD${Date.now().toString().slice(-6)}`
-      // Phone is saved with English digits, even if typed with a Bangla keyboard.
-      const phone = toEnDigits(form.phone).replace(/[\s-]/g, '')
-      navigate(`/order/${number}`, { state: { total, name: form.name, phone } })
+    setProblem('')
+    // Phone is sent with English digits, even if typed with a Bangla keyboard.
+    const phone = toEnDigits(form.phone).replace(/[\s-]/g, '')
+    try {
+      const { order } = await api('/orders', {
+        method: 'POST',
+        body: {
+          ...form,
+          name: form.name.trim(),
+          phone,
+          zone,
+          checkout_key: checkoutKey,
+          expected_total: total,
+          items: items.map((i) => ({ variant_id: i.id, quantity: i.qty })),
+        },
+      })
+      navigate(`/order/${order.number}`, { state: { total: order.total, name: form.name, phone } })
       clear()
-    }, 900)
+    } catch (err) {
+      setProblem(await explain(err))
+      setPlacing(false)
+    }
+  }
+
+  /** Bangla text for a failed order. When the shop changed, the cart is brought up to date first. */
+  async function explain(err) {
+    if (err.data?.code) {
+      try {
+        await refreshShop()
+      } catch {
+        return 'দাম বা স্টক বদলেছে। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।'
+      }
+      return err.data.code === 'total'
+        ? `দাম বদলেছে। এখন মোট ${formatPriceBn(err.data.total)}। ঠিক থাকলে আবার অর্ডার করুন।`
+        : 'কিছু পণ্যের স্টক বদলেছে। অর্ডারটি দেখে আবার চেষ্টা করুন।'
+    }
+    if (err.status === 422) {
+      if (err.field('phone')) setErrors({ phone: 'সঠিক মোবাইল নম্বর দিন, যেমন ০১৭১২৩৪৫৬৭৮' })
+      return 'কিছু তথ্য ঠিক নেই। উপরের ঘরগুলো দেখে আবার চেষ্টা করুন।'
+    }
+    if (err.status === 429) return 'অনেকবার চেষ্টা হয়েছে। এক মিনিট পর আবার চেষ্টা করুন।'
+    if (err.status === 0) return 'সার্ভারে সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'
+    return `অর্ডারটি নেওয়া যায়নি। আবার চেষ্টা করুন অথবা কল করুন: ${toBnDigits(SHOP.phone)}`
   }
 
   return (
@@ -88,13 +128,10 @@ export default function Checkout() {
             <legend className="font-display text-2xl">যোগাযোগ</legend>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label="পুরো নাম" error={errors.name}>
-                <input className="input" value={form.name} onChange={set('name')} autoComplete="name" placeholder="যেমন: রহিম আহমেদ" />
+                <input className="input" value={form.name} onChange={set('name')} autoComplete="name" maxLength={100} placeholder="যেমন: রহিম আহমেদ" />
               </Field>
               <Field label="মোবাইল নম্বর" error={errors.phone}>
                 <input className="input" value={form.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" placeholder="০১XXXXXXXXX" />
-              </Field>
-              <Field label="ইমেইল (ঐচ্ছিক, অর্ডারের আপডেট পেতে)" error={errors.email} className="sm:col-span-2">
-                <input className="input" type="email" value={form.email} onChange={set('email')} autoComplete="email" />
               </Field>
             </div>
           </fieldset>
@@ -108,13 +145,13 @@ export default function Checkout() {
                 </select>
               </Field>
               <Field label="এলাকা / থানা" error={errors.area}>
-                <input className="input" value={form.area} onChange={set('area')} placeholder="যেমন: মুগদা" />
+                <input className="input" value={form.area} onChange={set('area')} maxLength={100} placeholder="যেমন: মুগদা" />
               </Field>
               <Field label="পুরো ঠিকানা" error={errors.address} className="sm:col-span-2">
-                <textarea className="input min-h-24" value={form.address} onChange={set('address')} placeholder="বাসা নং, রোড, কাছের পরিচিত জায়গা" />
+                <textarea className="input min-h-24" value={form.address} onChange={set('address')} maxLength={500} placeholder="বাসা নং, রোড, কাছের পরিচিত জায়গা" />
               </Field>
               <Field label="অর্ডার নোট (ঐচ্ছিক)" className="sm:col-span-2">
-                <input className="input" value={form.note} onChange={set('note')} placeholder="গিফট মেসেজ, ডেলিভারির সুবিধাজনক সময়…" />
+                <input className="input" value={form.note} onChange={set('note')} maxLength={500} placeholder="গিফট মেসেজ, ডেলিভারির সুবিধাজনক সময়…" />
               </Field>
             </div>
           </fieldset>
@@ -123,7 +160,7 @@ export default function Checkout() {
             <legend className="font-display text-2xl">ডেলিভারি এলাকা</legend>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {ZONES.map((z) => {
-                const fee = deliveryCharge(items, z.id)
+                const fee = DEFAULT_FEES[z.id]
                 const disabled = z.id === 'inside' && !inDhaka
                 return (
                   <label
@@ -137,7 +174,7 @@ export default function Checkout() {
                       <span className="block font-medium">{ZONE_BN[z.id] ?? z.label}</span>
                       <span className="text-xs text-muted">{toBnDigits(z.eta.replace('days', 'দিন'))}</span>
                     </span>
-                    <span className="font-semibold">{fee === 0 ? 'ফ্রি' : formatPriceBn(fee)}</span>
+                    <span className="font-semibold">{formatPriceBn(fee)}</span>
                   </label>
                 )
               })}
@@ -167,7 +204,10 @@ export default function Checkout() {
                 </div>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{i.product.name}</p>
-                  <p className="text-xs text-muted">{i.color} · {i.size}</p>
+                  <p className="text-xs text-muted">{optionText(i)}</p>
+                  {isShort(i) && (
+                    <p className="text-xs font-medium text-red-500">{i.available === 0 ? 'স্টক শেষ' : `আর মাত্র ${toBnDigits(i.available)}টি আছে`}</p>
+                  )}
                 </div>
                 <p className="text-sm font-semibold">{formatPriceBn(finalPrice(i.product) * i.qty)}</p>
               </li>
@@ -175,13 +215,19 @@ export default function Checkout() {
           </ul>
           <dl className="mt-6 space-y-3 border-t border-line pt-6 text-sm">
             <div className="flex justify-between"><dt className="text-muted">সাবটোটাল</dt><dd>{formatPriceBn(subtotal)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">ডেলিভারি চার্জ</dt><dd>{delivery === 0 ? 'ফ্রি' : formatPriceBn(delivery)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">ডেলিভারি চার্জ</dt><dd>{formatPriceBn(delivery)}</dd></div>
             <div className="flex justify-between border-t border-line pt-4 text-base">
               <dt className="font-semibold">মোট (ডেলিভারির সময় পরিশোধ)</dt>
               <dd className="font-display text-2xl text-gold-400">{formatPriceBn(total)}</dd>
             </div>
           </dl>
-          <Button type="submit" disabled={placing} className="mt-6 w-full">
+          {(problem || hasShort) && (
+            <div role="alert" className="mt-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-sm">
+              {hasShort ? 'কিছু পণ্য যথেষ্ট স্টকে নেই। কার্টে গিয়ে সংখ্যা কমান অথবা পণ্যটি বাদ দিন।' : problem}
+              {hasShort && <Link to="/cart" className="mt-2 block font-semibold underline">কার্ট ঠিক করুন</Link>}
+            </div>
+          )}
+          <Button type="submit" disabled={placing || hasShort} className="mt-6 w-full">
             {placing ? 'অর্ডার হচ্ছে…' : `অর্ডার করুন · ${formatPriceBn(total)}`}
           </Button>
           <p className="mt-4 flex items-center justify-center gap-2 text-xs text-muted">

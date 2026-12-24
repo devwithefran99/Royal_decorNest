@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
-import { LuEye as Eye, LuShoppingCart as CartIcon, LuShoppingBag as Bag, LuStar as Star, LuTruck as Truck } from 'react-icons/lu'
+import { LuEye as Eye, LuShoppingCart as CartIcon, LuShoppingBag as Bag } from 'react-icons/lu'
 import ProductArt from '../../components/ui/ProductArt'
 import TiltCard from '../../components/ui/TiltCard'
 import { useCart } from '../../store/cartStore'
 import { flyToCart } from '../../store/flyStore'
 import { useQuickView } from '../../store/quickViewStore'
-import { finalPrice } from '../../api/catalog'
+import { finalPrice, firstVariant } from '../../api/catalog'
 import { formatPrice } from '../../lib/format'
 
 // Shared show/hide styles for the two picture buttons.
@@ -44,12 +44,12 @@ export default function ProductCard({ product, index = 0, animateIn = true }) {
   }
 
   function addToCart() {
-    add(product, { color: product.colors[0], size: product.sizes[0], silent: true })
+    add(product, { variant: firstVariant(product.variants), silent: true })
     flyToCart(media.current, product)
   }
 
   function buyNow() {
-    ensure(product, { color: product.colors[0], size: product.sizes[0] })
+    ensure(product, { variant: firstVariant(product.variants) })
     navigate('/checkout')
   }
   const onSale = product.salePrice && product.salePrice < product.price
@@ -75,6 +75,7 @@ export default function ProductCard({ product, index = 0, animateIn = true }) {
           />
         </Link>
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+          {!product.inStock && <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur">Out of stock</span>}
           {onSale && <span className="rounded-full bg-gold-400 px-2.5 py-1 text-[10px] font-bold text-ink">-{off}%</span>}
           {product.isNew && (
             <span className="rounded-full bg-ink/70 px-2.5 py-1 text-[10px] font-semibold text-gold-200 backdrop-blur">NEW</span>
@@ -91,14 +92,16 @@ export default function ProductCard({ product, index = 0, animateIn = true }) {
           >
             <Eye size={19} />
           </button>
-          <button
-            type="button"
-            onClick={addToCart}
-            className={`${reveal} delay-100 group-hover:delay-0 group-data-[revealed=true]:delay-0`}
-            aria-label={`Add ${product.name} to cart`}
-          >
-            <CartIcon size={18} />
-          </button>
+          {product.inStock && (
+            <button
+              type="button"
+              onClick={addToCart}
+              className={`${reveal} delay-100 group-hover:delay-0 group-data-[revealed=true]:delay-0`}
+              aria-label={`Add ${product.name} to cart`}
+            >
+              <CartIcon size={18} />
+            </button>
+          )}
         </div>
       </TiltCard>
       <Link to={`/products/${product.slug}`} className="mt-3 mb-3 block sm:mt-4">
@@ -108,26 +111,16 @@ export default function ProductCard({ product, index = 0, animateIn = true }) {
             <span className="font-semibold">{formatPrice(finalPrice(product))}</span>
             {onSale && <span className="text-xs text-muted line-through sm:text-sm">{formatPrice(product.price)}</span>}
           </div>
-          {product.rating && (
-            <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted" aria-label={`Rated ${product.rating} out of 5 from ${product.reviews} reviews`}>
-              <Star size={12} className="fill-gold-400 text-gold-400" />
-              <span className="font-medium text-fg">{product.rating.toFixed(1)}</span>
-            </span>
-          )}
         </div>
-        {product.isFreeDelivery && (
-          <span className="mt-1 flex items-center gap-1 text-[11px] text-gold-600 dark:text-gold-300">
-            <Truck size={13} /> Free delivery
-          </span>
-        )}
       </Link>
       <button
         type="button"
         onClick={buyNow}
-        className="mt-auto flex w-full items-center justify-center gap-2 rounded-full border border-gold-400/70 py-2.5 text-sm font-semibold transition-all duration-300 hover:bg-gold-400 hover:text-ink active:scale-[0.97]"
-        aria-label={`Buy ${product.name} now`}
+        disabled={!product.inStock}
+        className="mt-auto flex w-full items-center justify-center gap-2 rounded-full border border-gold-400/70 py-2.5 text-sm font-semibold transition-all duration-300 enabled:hover:bg-gold-400 enabled:hover:text-ink enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+        aria-label={product.inStock ? `Buy ${product.name} now` : `${product.name} is out of stock`}
       >
-        <Bag size={16} /> Buy now
+        {product.inStock ? <><Bag size={16} /> Buy now</> : 'Out of stock'}
       </button>
     </motion.article>
   )

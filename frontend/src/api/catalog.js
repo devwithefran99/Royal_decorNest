@@ -1,6 +1,44 @@
-// Catalog data access. Today it reads the sample data; in Phase 1B each function
-// becomes an API call (e.g. GET /api/v1/products) and the pages stay the same.
-import { categories, products } from '../data/catalog'
+// Products from the shop (GET /api/catalog). They are loaded once, before the pages
+// show (lib/shopData.js), so everything below can simply read them.
+import { categories } from '../data/catalog'
+import { api } from './client'
+
+let products = []
+let loaded = false
+
+export async function loadCatalog() {
+  const data = await api('/catalog', { timeout: 15000 })
+  products = data.products.map(toProduct)
+  loaded = true
+}
+
+export function catalogLoaded() {
+  return loaded
+}
+
+function toProduct(p) {
+  return {
+    slug: p.slug,
+    name: p.name,
+    category: p.category,
+    subcategory: p.subcategory,
+    short: p.description ?? '',
+    images: p.images,
+    image: p.images[0] ?? null,
+    art: getCategory(p.category)?.art,
+    price: p.price,
+    salePrice: p.selling_price < p.price ? p.selling_price : null,
+    isFeatured: p.is_featured,
+    isNew: p.is_new,
+    variants: p.variants, // { id, color, size, available }
+    inStock: p.variants.some((v) => v.available > 0),
+  }
+}
+
+/** The one to start with: in stock if possible. */
+export function firstVariant(variants) {
+  return variants.find((v) => v.available > 0) ?? variants[0]
+}
 
 export function getCategories() {
   return categories
@@ -32,23 +70,22 @@ export function getRelated(product, limit = 4) {
 
 /**
  * Filter + sort for the Shop page.
- * @param {{category?: string, sub?: string, q?: string, sort?: string, maxPrice?: number, onSale?: boolean, freeDelivery?: boolean}} opts
+ * @param {{category?: string, sub?: string, q?: string, sort?: string, maxPrice?: number, onSale?: boolean}} opts
  */
-export function listProducts({ category, sub, q, sort = 'featured', maxPrice, onSale, freeDelivery } = {}) {
+export function listProducts({ category, sub, q, sort = 'featured', maxPrice, onSale } = {}) {
   let list = [...products]
   if (category) list = list.filter((p) => p.category === category)
   if (sub) list = list.filter((p) => p.subcategory === sub)
   if (q) {
     const term = q.toLowerCase()
-    list = list.filter((p) => `${p.name} ${p.short} ${p.material}`.toLowerCase().includes(term))
+    list = list.filter((p) => `${p.name} ${p.short}`.toLowerCase().includes(term))
   }
   if (maxPrice) list = list.filter((p) => finalPrice(p) <= maxPrice)
   if (onSale) list = list.filter((p) => p.salePrice && p.salePrice < p.price)
-  if (freeDelivery) list = list.filter((p) => p.isFreeDelivery)
 
   const sorters = {
     featured: (a, b) => Number(b.isFeatured) - Number(a.isFeatured),
-    newest: (a, b) => Number(b.isNew) - Number(a.isNew),
+    newest: () => 0, // the API sends the newest first
     'price-asc': (a, b) => finalPrice(a) - finalPrice(b),
     'price-desc': (a, b) => finalPrice(b) - finalPrice(a),
   }

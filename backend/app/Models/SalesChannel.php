@@ -26,6 +26,12 @@ class SalesChannel extends Model
         return $this->type === self::SHOP;
     }
 
+    /** Where website orders go. With several brand websites, choose the channel here. */
+    public static function website(): self
+    {
+        return self::where('type', self::WEBSITE)->oldest('id')->firstOrFail();
+    }
+
     /** Channels staff can enter orders for; website orders come in by themselves. */
     public function scopeForStaff(Builder $query): void
     {

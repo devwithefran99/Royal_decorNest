@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\ProductVariant;
 use App\Models\SalesChannel;
+use App\Services\OrderService;
 use App\Support\Phone;
 use Closure;
 use Filament\Forms\Components\Repeater;
@@ -27,9 +28,6 @@ use Filament\Support\Enums\TextSize;
  */
 class OrderForm
 {
-    /** Same as the website (frontend/src/lib/delivery.js). */
-    public const DELIVERY = ['inside' => 80, 'outside' => 150];
-
     public static function configure(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
@@ -121,13 +119,13 @@ class OrderForm
                         ->default('inside')
                         ->inline()
                         ->live()
-                        ->afterStateUpdated(fn (?string $state, Set $set) => $set('delivery_charge', self::DELIVERY[$state] ?? 0))
+                        ->afterStateUpdated(fn (?string $state, Set $set) => $set('delivery_charge', OrderService::DELIVERY[$state] ?? 0))
                         ->required()
                         ->hidden(self::isShop(...)),
                     TextInput::make('delivery_charge')
                         ->numeric()->integer()->minValue(0)->maxValue(100000)
                         ->prefix('৳')
-                        ->default(self::DELIVERY['inside'])
+                        ->default(OrderService::DELIVERY['inside'])
                         ->required()
                         ->live(onBlur: true)
                         ->hidden(self::isShop(...)),
@@ -215,7 +213,7 @@ class OrderForm
 
         if ($zone = $last?->zone ?? ($customer->district ? ($customer->district === 'Dhaka' ? 'inside' : 'outside') : null)) {
             $set('zone', $zone);
-            $set('delivery_charge', self::DELIVERY[$zone]);
+            $set('delivery_charge', OrderService::DELIVERY[$zone]);
         }
     }
 

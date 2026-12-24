@@ -4,10 +4,11 @@ import PageHeader from '../components/ui/PageHeader'
 import ProductArt from '../components/ui/ProductArt'
 import Button from '../components/ui/Button'
 import QtyStepper from '../features/cart/QtyStepper'
-import { cartSubtotal, useCart } from '../store/cartStore'
+import StockWarning from '../features/cart/StockWarning'
+import { cartSubtotal, optionText, useCart } from '../store/cartStore'
 import { finalPrice } from '../api/catalog'
 import { formatPrice } from '../lib/format'
-import { deliveryCharge } from '../lib/delivery'
+import { DEFAULT_FEES } from '../lib/delivery'
 
 export default function Cart() {
   const { items, setQty, remove } = useCart()
@@ -40,9 +41,9 @@ export default function Cart() {
                       {i.product.name}
                     </Link>
                     <p className="mt-1 text-sm text-muted">
-                      {i.color} · {i.size} · {formatPrice(finalPrice(i.product))} each
+                      {[optionText(i), `${formatPrice(finalPrice(i.product))} each`].filter(Boolean).join(' · ')}
                     </p>
-                    {i.product.isFreeDelivery && <p className="mt-1 text-xs text-gold-500 dark:text-gold-300">Free delivery</p>}
+                    <StockWarning item={i} />
                   </div>
                   <button onClick={() => remove(i.id)} aria-label={`Remove ${i.product.name}`} className="self-start text-muted hover:text-fg">
                     <X size={18} />
@@ -61,8 +62,8 @@ export default function Cart() {
           <h2 className="font-display text-2xl">Summary</h2>
           <dl className="mt-6 space-y-3 text-sm">
             <Row label="Subtotal" value={formatPrice(subtotal)} />
-            <Row label="Delivery inside Dhaka" value={fee(deliveryCharge(items, 'inside'))} />
-            <Row label="Delivery outside Dhaka" value={fee(deliveryCharge(items, 'outside'))} />
+            <Row label="Delivery inside Dhaka" value={formatPrice(DEFAULT_FEES.inside)} />
+            <Row label="Delivery outside Dhaka" value={formatPrice(DEFAULT_FEES.outside)} />
           </dl>
           <p className="mt-4 text-xs text-muted">You’ll choose your area at checkout.</p>
           <Button to="/checkout" className="mt-6 w-full">
@@ -76,8 +77,6 @@ export default function Cart() {
     </>
   )
 }
-
-const fee = (n) => (n === 0 ? 'Free' : formatPrice(n))
 
 function Row({ label, value }) {
   return (

@@ -8,8 +8,11 @@ import {
 } from 'react-icons/lu'
 import Reveal from '../../components/ui/Reveal'
 import Button from '../../components/ui/Button'
+import CatalogError from '../catalog/CatalogError'
+import ProductCard from '../catalog/ProductCard'
 import ProductSlider from '../catalog/ProductSlider'
 import { getFeatured, getNewArrivals } from '../../api/catalog'
+import { useCatalogReady } from '../../lib/shopData'
 
 export function SectionHeading({ eyebrow, title, action }) {
   return (
@@ -41,10 +44,9 @@ export function Marquee() {
   )
 }
 
-const bestSellers = getFeatured(8)
-const newArrivals = getNewArrivals(8)
-
+/** Hidden when it has no products. Too few to slide are shown side by side. */
 function ProductRow({ eyebrow, title, products, to, reverse }) {
+  if (products.length === 0) return null
   return (
     <section className="container-x py-8 sm:py-12">
       <SectionHeading
@@ -56,17 +58,26 @@ function ProductRow({ eyebrow, title, products, to, reverse }) {
           </Link>
         }
       />
-      <ProductSlider products={products} label={title} reverse={reverse} />
+      {products.length > 4 ? (
+        <ProductSlider products={products} label={title} reverse={reverse} />
+      ) : (
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+          {products.map((p, i) => <ProductCard key={p.slug} product={p} index={i} />)}
+        </div>
+      )}
     </section>
   )
 }
 
 export function BestSellers() {
-  return <ProductRow eyebrow="Curated for you" title="Best sellers" products={bestSellers} to="/shop" />
+  const ready = useCatalogReady()
+  if (!ready) return <CatalogError />
+  return <ProductRow eyebrow="Curated for you" title="Best sellers" products={getFeatured(8)} to="/shop" />
 }
 
 export function NewArrivals() {
-  return <ProductRow eyebrow="Just in" title="New arrivals" products={newArrivals} to="/shop?sort=newest" reverse />
+  useCatalogReady() // shows up after a retry
+  return <ProductRow eyebrow="Just in" title="New arrivals" products={getNewArrivals(8)} to="/shop?sort=newest" reverse />
 }
 
 // Stock photos (Unsplash) for now; replace them with the shop's own kitchen photos later.
@@ -128,7 +139,7 @@ export function StorySplit() {
 
 export function Promises() {
   const items = [
-    [Truck, 'Fast delivery', '৳80 inside Dhaka, ৳150 outside. Free on selected items.'],
+    [Truck, 'Fast delivery', '৳80 inside Dhaka, ৳150 outside.'],
     [ShieldCheck, 'Cash on Delivery', 'Pay when your order reaches your door.'],
     [RotateCcw, 'Easy returns', 'Damaged on arrival? Show the rider and we replace it.'],
     [Gift, 'Gift-ready', 'Elegant packaging for every occasion.'],

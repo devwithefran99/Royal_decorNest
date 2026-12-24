@@ -1,5 +1,6 @@
 import { useMatch } from 'react-router'
 import { getProduct } from '../api/catalog'
+import { useCatalogReady } from './shopData'
 
 /**
  * True on a real product's page. There, phones show "Buy now" and "Add to cart"
@@ -8,5 +9,6 @@ import { getProduct } from '../api/catalog'
  */
 export function useOnProductPage() {
   const match = useMatch('/products/:slug')
-  return Boolean(match && getProduct(match.params.slug))
+  const ready = useCatalogReady()
+  return Boolean(match && ready && getProduct(match.params.slug))
 }

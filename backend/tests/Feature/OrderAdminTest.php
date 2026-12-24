@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\OrderStatus;
 use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Orders\Pages\CreateOrder;
+use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
@@ -93,6 +94,56 @@ class OrderAdminTest extends TestCase
         $view()->assertActionHidden('cancel')->callAction('return', data: ['damaged' => [$order->items->first()->id]]);
         $this->assertSame(OrderStatus::Returned, $order->fresh()->status);
         $this->assertSame(2, $this->vase->fresh()->stock);
+    }
+
+    public function test_list_shows_a_short_line_and_finds_orders(): void
+    {
+        $this->travelTo(now()->parse('2027-01-10 15:05', 'Asia/Dhaka'));
+        $this->vase->product->update(['image' => 'products/vase.webp']);
+        $this->fillOrder(2)->call('create')->assertHasNoFormErrors();
+        $order = Order::sole();
+
+        $list = fn () => Livewire::test(ListOrders::class);
+        $list()->assertSee(['products/vase.webp', 'Gold Vase', '× 2', 'Rahim', '01712-345678', $order->number, 'Page 1', '10 Jan, 3:05 PM', 'Confirmed', 'Manual']);
+
+        foreach ([$order->number, 'Rahim', '01712345678'] as $search) {
+            $list()->searchTable($search)->assertCanSeeTableRecords([$order]);
+        }
+        $list()->searchTable('Karim')->assertCanNotSeeTableRecords([$order]);
+    }
+
+    public function test_details_page_shows_everything_to_pack_and_send(): void
+    {
+        $this->travelTo(now()->parse('2027-01-10 15:05', 'Asia/Dhaka'));
+        $this->vase->product->update(['image' => 'products/vase.webp']);
+        $this->fillOrder(2)->call('create')->assertHasNoFormErrors();
+        $order = Order::sole();
+        $order->update(['note' => 'Gift <b>wrap</b>']);
+
+        $page = fn () => Livewire::test(ViewOrder::class, ['record' => $order->id]);
+        $page()->assertSee(['products/vase.webp', 'Gold Vase', '× 2', '2 pieces', '৳3,080', 'Rahim', '01712-345678', 'House 1, Mugda',
+            '10 Jan, 3:05 PM', 'Manual', 'Gift <b>wrap</b>', 'tel:01712345678', 'https://wa.me/8801712345678'])
+            ->assertSeeHtml('aria-current="step"');
+
+        $page()->callAction('cancel');
+        $page()->assertSee('Cancelled')->assertDontSeeHtml('aria-current="step"');
+    }
+
+    public function test_confirm_and_cancel_from_the_list(): void
+    {
+        $this->fillOrder()->call('createPending')->assertHasNoFormErrors();
+        $order = Order::sole();
+        $list = fn () => Livewire::test(ListOrders::class);
+
+        $list()->callTableAction('confirm', $order);
+        $this->assertSame(OrderStatus::Confirmed, $order->fresh()->status);
+        $this->assertSame(2, $this->vase->fresh()->stock);
+
+        $list()->assertTableActionHidden('confirm', $order)->callTableAction('cancel', $order);
+        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
+        $this->assertSame(3, $this->vase->fresh()->stock);
+
+        $list()->assertTableActionHidden('cancel', $order);
     }
 
     public function test_too_many_shows_a_message_and_saves_nothing(): void

@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** One colour/size of a product, with its own stock. Change `stock` only through StockService. */
 class ProductVariant extends Model
 {
+    /** The website never says more than this, so the real count stays private. Also the most in one order line. */
+    public const MAX_ONLINE = 20;
+
     protected $fillable = ['product_id', 'color', 'size', 'low_stock_at', 'opening_stock'];
 
     protected $attributes = ['color' => '', 'size' => '', 'stock' => 0, 'low_stock_at' => 2];
@@ -57,6 +60,11 @@ class ProductVariant extends Model
     public function movements(): HasMany
     {
         return $this->hasMany(StockMovement::class);
+    }
+
+    public function availableOnline(): int
+    {
+        return min($this->stock, self::MAX_ONLINE);
     }
 
     /** "Gold / Small", or "Standard" when there is only one kind. */

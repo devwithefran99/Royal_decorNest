@@ -258,8 +258,7 @@ export const LEGAL = {
             list: [
               `${ZONES[0].label}: ${formatPrice(DEFAULT_FEES.inside)}, usually ${ZONES[0].eta}.`,
               `${ZONES[1].label}: ${formatPrice(DEFAULT_FEES.outside)}, usually ${ZONES[1].eta}.`,
-              'Some products have free delivery or a different delivery charge. This is shown on the product page.',
-              'If your order has several products, you pay one delivery charge: the highest one among them. If every item has free delivery, delivery is free.',
+              'If your order has several products, you pay one delivery charge for the whole order.',
             ],
           },
           'Delivery times are estimates. Strikes, bad weather, holidays and courier delays can make them longer. We will keep you informed if your order is delayed.',

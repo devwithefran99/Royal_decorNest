@@ -9,12 +9,14 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
@@ -35,23 +37,36 @@ class ProductForm
                         ->columnSpanFull(),
                     Select::make('category')
                         ->options(Product::CATEGORIES)
+                        ->live()
+                        ->afterStateUpdated(fn (Set $set) => $set('subcategory', null))
                         ->columnSpanFull(),
-                    FileUpload::make('image')
-                        ->label('Photo')
-                        ->image()
-                        ->disk('public')
-                        ->directory('products')
-                        ->visibility('public')
-                        ->maxSize(5120)
-                        ->automaticallyResizeImagesMode('contain')
-                        ->automaticallyResizeImagesToWidth('1000')
-                        ->automaticallyResizeImagesToHeight('1000')
-                        ->automaticallyUpscaleImagesWhenResizing(false)
+                    Select::make('subcategory')
+                        ->label('Type')
+                        ->options(fn (Get $get): array => Product::SUBCATEGORIES[$get('category')] ?? [])
+                        ->visible(fn (Get $get): bool => filled($get('category')))
+                        ->columnSpanFull(),
+                    self::photos('image')
+                        ->label('Main photo'),
+                    self::photos('gallery')
+                        ->label('More photos')
+                        ->helperText('Up to 5. Drag to change the order.')
+                        ->multiple()
+                        ->maxFiles(5)
+                        ->reorderable()
+                        ->appendFiles(),
+                    Textarea::make('description')
+                        ->helperText('Shown on the product page of the website.')
+                        ->rows(4)
+                        ->maxLength(3000)
                         ->columnSpanFull(),
                     Toggle::make('is_active')
                         ->label('For sale')
                         ->helperText('Switch off when you stop selling it.')
                         ->default(true)
+                        ->columnSpanFull(),
+                    Toggle::make('is_featured')
+                        ->label('Featured')
+                        ->helperText('Shown under "Best sellers" on the home page.')
                         ->columnSpanFull(),
                 ]),
 
@@ -173,6 +188,21 @@ class ProductForm
                         }),
                 ]),
         ]);
+    }
+
+    private static function photos(string $name): FileUpload
+    {
+        return FileUpload::make($name)
+            ->image()
+            ->disk('public')
+            ->directory('products')
+            ->visibility('public')
+            ->maxSize(5120)
+            ->automaticallyResizeImagesMode('contain')
+            ->automaticallyResizeImagesToWidth('1000')
+            ->automaticallyResizeImagesToHeight('1000')
+            ->automaticallyUpscaleImagesWhenResizing(false)
+            ->columnSpanFull();
     }
 
     private static function seesBuyPrice(): bool

@@ -16,7 +16,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
-/** All sales: Facebook pages, shop and (later) website. Orders move by steps; they are not edited or deleted. */
+/** All sales: Facebook pages, shop and website. Orders move by steps; they are not edited or deleted. */
 class OrderResource extends Resource
 {
     protected static ?string $model = Order::class;

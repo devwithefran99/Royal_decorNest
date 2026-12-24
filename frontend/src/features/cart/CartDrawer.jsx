@@ -5,7 +5,8 @@ import { LuShoppingBag as ShoppingBag, LuX as X } from 'react-icons/lu'
 import ProductArt from '../../components/ui/ProductArt'
 import Button from '../../components/ui/Button'
 import QtyStepper from './QtyStepper'
-import { cartSubtotal, useCart } from '../../store/cartStore'
+import StockWarning from './StockWarning'
+import { cartSubtotal, optionText, useCart } from '../../store/cartStore'
 import { finalPrice } from '../../api/catalog'
 import { formatPrice } from '../../lib/format'
 
@@ -66,8 +67,9 @@ export default function CartDrawer() {
                       <div className="flex flex-1 flex-col">
                         <p className="text-sm font-medium">{i.product.name}</p>
                         <p className="mt-0.5 text-xs text-muted">
-                          {i.color} · {i.size}
+                          {optionText(i)}
                         </p>
+                        <StockWarning item={i} />
                         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                           <QtyStepper value={i.qty} onChange={(q) => setQty(i.id, q)} small />
                           <p className="text-sm font-semibold">{formatPrice(finalPrice(i.product) * i.qty)}</p>

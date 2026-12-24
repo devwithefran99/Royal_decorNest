@@ -175,8 +175,8 @@
 
 /* Phones: the list reads as tappable cards, header buttons fill the width */
 @media (width < 48rem) {
-    /* Tap a row to open the profile, where Call / WhatsApp / Block are big buttons */
-    .fi-ta-record .fi-ta-actions {
+    /* Tap a row to open it, where the same buttons are big. Orders keep theirs in the list. */
+    .fi-ta-record:not(.rd-order-record) .fi-ta-actions {
         display: none;
     }
 
@@ -330,6 +330,326 @@
 
 .rd-product-pill-gray {
     @apply bg-gray-500/15 text-gray-700 dark:text-gray-300;
+}
+
+/* ---------- Order list: one short line per order, buttons at the end ---------- */
+/* Phones: photo on the left, the rest stacked beside it */
+.rd-order {
+    @apply grid w-full gap-x-3 text-start;
+    grid-template: 'photo product status' auto 'photo customer total' auto 'photo info info' 1fr / 4.5rem minmax(0, 1fr) auto;
+}
+
+@media (width >= 64rem) {
+    .rd-order {
+        @apply items-center gap-x-5;
+        grid-template: 'photo product customer info total status' auto / 3.5rem minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 4.5rem 5.5rem;
+    }
+}
+
+.rd-order-photo {
+    @apply grid aspect-square w-full place-items-center self-start overflow-hidden rounded-lg lg:self-center;
+    grid-area: photo;
+    color: var(--rd-text);
+    background: color-mix(in oklab, var(--rd-text) 12%, transparent);
+
+    & img {
+        @apply h-full w-full object-cover;
+    }
+
+    & svg {
+        @apply h-6 w-6 opacity-60;
+    }
+}
+
+.rd-order-title {
+    @apply truncate text-sm leading-snug font-semibold;
+    color: var(--rd-heading);
+}
+
+.rd-order-text {
+    @apply mt-0.5 truncate text-xs tabular-nums;
+    color: var(--rd-text);
+}
+
+.rd-order-product {
+    @apply min-w-0;
+    grid-area: product;
+}
+
+.rd-order-qty {
+    @apply bg-primary-500/20 text-primary-800 dark:text-primary-300 me-1 inline-block rounded px-1.5 py-0.5 text-xs font-bold;
+}
+
+.rd-order-more {
+    @apply text-primary-700 dark:text-primary-300 mt-0.5 text-xs font-semibold;
+}
+
+.rd-order-customer {
+    @apply mt-2 min-w-0 lg:mt-0;
+    grid-area: customer;
+}
+
+.rd-order-info {
+    @apply mt-1 flex flex-wrap gap-x-2 text-xs lg:mt-0 lg:block;
+    grid-area: info;
+    color: var(--rd-text);
+
+    & strong {
+        color: var(--rd-heading);
+    }
+}
+
+.rd-order-total {
+    @apply mt-2 text-end text-sm font-bold tabular-nums lg:mt-0;
+    grid-area: total;
+    color: var(--rd-heading);
+}
+
+.rd-order-status {
+    @apply flex flex-col items-end gap-1;
+    grid-area: status;
+}
+
+.fi-ta-record.rd-order-record {
+    & .fi-ta-actions {
+        @apply flex-nowrap gap-2 px-3! pb-3 sm:px-5! md:w-56 md:shrink-0 md:justify-end md:ps-0! md:pb-0;
+    }
+
+    /* Phones: two big buttons side by side */
+    @media (width < 48rem) {
+        & .fi-ta-actions .fi-btn {
+            @apply min-h-11 flex-1;
+        }
+    }
+
+    /* No buttons on finished orders: keep the columns in line with the others */
+    @media (width >= 48rem) {
+        &:not(:has(.fi-ta-actions .fi-btn)) .fi-ta-record-content-ctn {
+            @apply pe-56;
+        }
+    }
+}
+
+/* ---------- Order page: one column on phones, products beside the customer on wide screens ---------- */
+.rd-od {
+    @apply grid gap-3 sm:gap-5;
+    color: var(--rd-text);
+}
+
+@media (width >= 64rem) {
+    .rd-od {
+        @apply items-start;
+        grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    }
+
+    .rd-od-top,
+    .rd-od-note {
+        grid-column: 1 / -1;
+    }
+}
+
+.rd-od-card {
+    @apply p-4 sm:p-6;
+    border-radius: var(--rd-radius);
+    background: var(--rd-card);
+    box-shadow: var(--rd-shadow);
+}
+
+.rd-od-top-line {
+    @apply flex items-start justify-between gap-3;
+}
+
+.rd-od-total {
+    @apply text-3xl leading-tight font-bold tabular-nums;
+    color: var(--rd-heading);
+}
+
+.rd-od-muted {
+    @apply text-sm;
+}
+
+.rd-od-steps {
+    @apply mt-5 grid grid-cols-4;
+}
+
+.rd-od-step {
+    @apply relative flex flex-col items-center text-center text-xs;
+
+    /* The line back to the step before */
+    &:not(:first-child)::before {
+        @apply absolute top-4 h-0.5;
+        content: '';
+        inset-inline: calc(-50% + 1.25rem) calc(50% + 1.25rem);
+        background: color-mix(in oklab, var(--rd-text) 25%, transparent);
+    }
+
+    &.is-done::before {
+        @apply bg-primary-500!;
+    }
+}
+
+.rd-od-dot {
+    @apply grid h-8 w-8 place-items-center rounded-full;
+    background: color-mix(in oklab, var(--rd-text) 15%, transparent);
+
+    & svg {
+        @apply h-4 w-4;
+    }
+
+    .is-done & {
+        @apply bg-primary-500 text-gray-950;
+    }
+
+    .is-now & {
+        box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary-500) 25%, transparent);
+    }
+}
+
+.rd-od-step-name {
+    @apply mt-2 font-medium;
+
+    .is-done & {
+        color: var(--rd-heading);
+    }
+}
+
+.rd-od-step-time {
+    @apply mt-0.5 text-[0.6875rem] leading-tight;
+}
+
+.rd-od-note {
+    @apply bg-amber-500/15 flex gap-3 rounded-lg border border-amber-500/40 p-4 text-sm break-words;
+    color: var(--rd-heading);
+
+    & svg {
+        @apply h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400;
+    }
+
+    & p {
+        @apply min-w-0;
+    }
+}
+
+.rd-od-heading {
+    @apply mb-3 flex items-baseline justify-between text-base font-semibold;
+    color: var(--rd-heading);
+
+    & span {
+        @apply text-sm font-normal;
+        color: var(--rd-text);
+    }
+}
+
+.rd-od-item {
+    @apply flex gap-3 py-3 first:pt-0 sm:gap-4;
+
+    & + & {
+        border-top: 1px solid color-mix(in oklab, var(--rd-text) 18%, transparent);
+    }
+}
+
+.rd-od-photo {
+    @apply h-20 w-20 shrink-0 self-start!;
+    grid-area: auto;
+
+    & a {
+        @apply block h-full w-full;
+    }
+}
+
+.rd-od-name {
+    @apply text-base leading-snug font-semibold break-words;
+    color: var(--rd-heading);
+}
+
+.rd-od-variant {
+    @apply mt-0.5 text-sm;
+}
+
+.rd-od-line {
+    @apply mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 tabular-nums;
+
+    & strong {
+        color: var(--rd-heading);
+    }
+}
+
+.rd-od-qty {
+    @apply bg-primary-500/20 text-primary-800 dark:text-primary-300 me-1 inline-block rounded-md px-2 py-0.5 text-base font-bold;
+}
+
+.rd-od-sums {
+    @apply space-y-2 pt-3 text-sm tabular-nums;
+    border-top: 1px solid color-mix(in oklab, var(--rd-text) 18%, transparent);
+
+    & > div {
+        @apply flex justify-between gap-4;
+    }
+
+    & .rd-od-sum-total {
+        @apply pt-1 text-lg font-bold;
+        color: var(--rd-heading);
+    }
+}
+
+.rd-od-copy-line {
+    @apply flex items-start justify-between gap-2;
+
+    & > p {
+        @apply min-w-0 break-words;
+        color: var(--rd-heading);
+    }
+}
+
+.rd-od-phone {
+    @apply mt-1 text-lg font-medium tabular-nums;
+}
+
+.rd-od-copy {
+    @apply text-primary-700 dark:text-primary-300 grid min-h-10 min-w-10 shrink-0 place-items-center rounded-lg text-xs font-semibold;
+
+    & svg {
+        @apply h-5 w-5;
+    }
+
+    &:hover {
+        background: color-mix(in oklab, var(--rd-text) 12%, transparent);
+    }
+}
+
+.rd-od-contact {
+    @apply mt-2 grid grid-cols-2 gap-2;
+
+    & .fi-btn {
+        @apply min-h-11;
+    }
+}
+
+.rd-od-address {
+    @apply mt-4 pt-4;
+    border-top: 1px solid color-mix(in oklab, var(--rd-text) 18%, transparent);
+}
+
+.rd-od-label {
+    @apply mb-1 text-xs;
+}
+
+.rd-od-by {
+    @apply mt-4 text-xs;
+}
+
+/* Phones: the next step is always under the thumb */
+@media (width < 40rem) {
+    .rd-order-page:has(.fi-header .fi-ac .fi-btn) {
+        @apply pb-20;
+    }
+
+    .rd-order-page .fi-header .fi-ac:has(.fi-btn) {
+        @apply fixed inset-x-0 bottom-0 z-20 px-4 pt-3;
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        background: var(--rd-card);
+        box-shadow: 0 -0.25rem 1rem 0 rgb(0 0 0 / 0.2);
+    }
 }
 
 /* ---------- Placeholder pages (module not built yet) ---------- */

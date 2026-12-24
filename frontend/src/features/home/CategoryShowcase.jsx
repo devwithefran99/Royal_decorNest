@@ -4,6 +4,7 @@ import { motion, useAnimationFrame, useMotionValue, useReducedMotion } from 'fra
 import { LuCookingPot as CookingPot, LuGift as Gift, LuLamp as Lamp, LuSparkles as Sparkles } from 'react-icons/lu'
 import { SectionHeading } from './HomeSections'
 import { countProducts, getCategories } from '../../api/catalog'
+import { useCatalogReady } from '../../lib/shopData'
 
 // Pixels per second the cards move to the right.
 const SPEED = 45
@@ -21,6 +22,7 @@ const ICONS = {
  * be dragged either way. Subcategories live on the Shop page, not here.
  */
 export default function CategoryShowcase() {
+  useCatalogReady() // counts appear after a retry
   const cats = getCategories()
   const reduce = useReducedMotion()
 

@@ -15,6 +15,12 @@ class ViewOrder extends ViewRecord
         return 'Order '.$this->getRecord()->number;
     }
 
+    /** For the phone layout in theme.css, where the step buttons stay at the bottom of the screen. */
+    public function getPageClasses(): array
+    {
+        return [...parent::getPageClasses(), 'rd-order-page'];
+    }
+
     protected function getHeaderActions(): array
     {
         return OrderActions::all();

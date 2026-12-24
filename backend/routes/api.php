@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ContactMessageController;
 use App\Http\Controllers\Api\CustomerAuthController;
 use App\Http\Controllers\Api\CustomerProfileController;
@@ -8,6 +10,9 @@ use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+
+Route::get('catalog', [CatalogController::class, 'index'])->middleware('throttle:60,1');
+Route::post('orders', [CheckoutController::class, 'store'])->middleware('throttle:5,1');
 
 // Contact page form: a few messages a minute per visitor is plenty
 Route::post('contact', [ContactMessageController::class, 'store'])->middleware('throttle:5,1');
