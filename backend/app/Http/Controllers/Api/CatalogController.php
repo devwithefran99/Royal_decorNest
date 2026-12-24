@@ -10,8 +10,6 @@ use Illuminate\Http\JsonResponse;
 /** Everything the website sells. Fields are picked one by one, so nothing private slips out. */
 class CatalogController extends Controller
 {
-    private const NEW_FOR_DAYS = 30;
-
     public function index(): JsonResponse
     {
         $products = Product::where('is_active', true)
@@ -35,8 +33,8 @@ class CatalogController extends Controller
             'images' => $product->photoUrls(),
             'price' => $product->price,
             'selling_price' => $product->sellingPrice(),
-            'is_featured' => $product->is_featured,
-            'is_new' => $product->created_at?->gt(now()->subDays(self::NEW_FOR_DAYS)) ?? false,
+            'is_featured' => $product->home_section === Product::BEST_SELLER,
+            'is_new' => $product->home_section === Product::NEW_ARRIVAL,
             'variants' => $product->variants->map(fn (ProductVariant $variant): array => [
                 'id' => $variant->id,
                 'color' => $variant->color,

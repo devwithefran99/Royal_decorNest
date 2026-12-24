@@ -42,13 +42,17 @@ class Product extends Model
         ],
     ];
 
+    public const BEST_SELLER = 'best_seller';
+
+    public const NEW_ARRIVAL = 'new_arrival';
+
     public const PERCENT = 'percent';
 
     public const AMOUNT = 'amount';
 
     protected $fillable = [
         'name', 'code', 'category', 'subcategory', 'description', 'buy_price', 'price',
-        'image', 'gallery', 'is_active', 'is_featured',
+        'image', 'gallery', 'is_active', 'home_section',
         'discount_type', 'discount_value', 'discount_starts_on', 'discount_ends_on',
     ];
 
@@ -59,7 +63,6 @@ class Product extends Model
     {
         return [
             'is_active' => 'boolean',
-            'is_featured' => 'boolean',
             'gallery' => 'array',
             'buy_price' => 'integer',
             'price' => 'integer',

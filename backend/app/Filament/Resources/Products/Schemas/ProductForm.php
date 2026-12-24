@@ -64,9 +64,15 @@ class ProductForm
                         ->helperText('Switch off when you stop selling it.')
                         ->default(true)
                         ->columnSpanFull(),
-                    Toggle::make('is_featured')
-                        ->label('Featured')
-                        ->helperText('Shown under "Best sellers" on the home page.')
+                    ToggleButtons::make('home_section')
+                        ->label('Show on home page')
+                        ->helperText('A product can be in one place only. New arrivals also get a NEW badge.')
+                        ->options(['none' => 'None', Product::BEST_SELLER => 'Best sellers', Product::NEW_ARRIVAL => 'New arrivals'])
+                        ->default('none')
+                        ->formatStateUsing(fn (?string $state): string => $state ?: 'none')
+                        ->dehydrateStateUsing(fn (?string $state): ?string => $state === 'none' ? null : $state)
+                        ->inline()
+                        ->required()
                         ->columnSpanFull(),
                 ]),
 

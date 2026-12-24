@@ -29,7 +29,7 @@ class CatalogApiTest extends TestCase
     public function test_shows_products_for_sale_with_todays_price(): void
     {
         $this->product([
-            'category' => 'home-decor', 'subcategory' => 'vase', 'description' => 'Shiny.', 'is_featured' => true,
+            'category' => 'home-decor', 'subcategory' => 'vase', 'description' => 'Shiny.', 'home_section' => 'best_seller',
             'image' => 'products/a.webp', 'gallery' => ['products/b.webp'],
             'discount_type' => 'percent', 'discount_value' => 10,
         ])->variants()->create(['color' => 'Black']);
@@ -41,9 +41,21 @@ class CatalogApiTest extends TestCase
             ->assertJson(['products' => [[
                 'slug' => 'gold-vase', 'category' => 'home-decor', 'subcategory' => 'vase', 'description' => 'Shiny.',
                 'images' => ['/storage/products/a.webp', '/storage/products/b.webp'],
-                'price' => 1000, 'selling_price' => 900, 'is_featured' => true, 'is_new' => true,
+                'price' => 1000, 'selling_price' => 900, 'is_featured' => true, 'is_new' => false,
                 'variants' => [['color' => 'Gold', 'available' => 5], ['color' => 'Black', 'available' => 0]],
             ]]]);
+    }
+
+    public function test_a_product_is_in_one_home_page_row_at_most(): void
+    {
+        $this->product(['name' => 'Plain']);
+        $this->product(['name' => 'Best', 'home_section' => 'best_seller']);
+        $this->product(['name' => 'New', 'home_section' => 'new_arrival']);
+
+        $rows = collect($this->getJson('/api/catalog')->json('products'))->mapWithKeys(fn (array $p): array => [$p['name'] => [$p['is_featured'], $p['is_new']]]);
+        $this->assertSame([false, false], $rows['Plain']);
+        $this->assertSame([true, false], $rows['Best']);
+        $this->assertSame([false, true], $rows['New']);
     }
 
     public function test_never_shows_the_buy_price_or_the_real_stock(): void
@@ -80,7 +92,7 @@ class CatalogApiTest extends TestCase
         Livewire::test(CreateProduct::class)
             ->fillForm(['name' => 'Lamp', 'price' => 1000, 'category' => 'home-decor'])
             ->fillForm([
-                'subcategory' => 'table-lamp', 'description' => 'Warm light.', 'is_featured' => true,
+                'subcategory' => 'table-lamp', 'description' => 'Warm light.', 'home_section' => 'new_arrival',
                 'gallery' => [UploadedFile::fake()->image('1.jpg'), UploadedFile::fake()->image('2.jpg')],
                 'variants' => [['color' => '', 'size' => '', 'opening_stock' => 1, 'low_stock_at' => 1]],
             ])
@@ -88,13 +100,16 @@ class CatalogApiTest extends TestCase
         $undo();
 
         $lamp = Product::sole();
-        $this->assertSame(['table-lamp', 'Warm light.', true], [$lamp->subcategory, $lamp->description, $lamp->is_featured]);
+        $this->assertSame(['table-lamp', 'Warm light.', 'new_arrival'], [$lamp->subcategory, $lamp->description, $lamp->home_section]);
         $this->assertCount(2, $lamp->gallery);
 
         Livewire::test(EditProduct::class, ['record' => $lamp->id])
             ->set('data.category', 'kitchen')
             ->assertSchemaStateSet(['subcategory' => null])
+            ->assertSchemaStateSet(['home_section' => 'new_arrival'])
+            ->fillForm(['home_section' => 'none'])
             ->call('save')->assertHasNoFormErrors();
+        $this->assertNull($lamp->fresh()->home_section);
         $this->assertNull($lamp->fresh()->subcategory);
         $this->assertCount(2, $lamp->fresh()->gallery);
     }
