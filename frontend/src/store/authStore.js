@@ -20,6 +20,11 @@ export const useAuth = create(
         get().signIn(data)
       },
 
+      /** Forgot password, last step: the emailed code and a new password. */
+      async resetPassword({ login, code, password }) {
+        get().signIn(await api('/customer/password/reset', { method: 'POST', body: { login, code, password } }))
+      },
+
       /** Back from Google/Facebook: the server knows who it is from the session cookie. */
       async finishSocial() {
         get().signIn(await api('/customer/social/finish', { method: 'POST' }))

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ContactMessageController;
 use App\Http\Controllers\Api\CustomerAuthController;
+use App\Http\Controllers\Api\CustomerPasswordResetController;
 use App\Http\Controllers\Api\CustomerProfileController;
 use App\Http\Controllers\Api\CustomerSocialAuthController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -21,6 +22,8 @@ Route::prefix('customer')->group(function () {
     Route::middleware('throttle:10,1')->group(function () {
         Route::post('register', [CustomerAuthController::class, 'register']);
         Route::post('login', [CustomerAuthController::class, 'login']);
+        Route::post('password/code', [CustomerPasswordResetController::class, 'sendCode']);
+        Route::post('password/reset', [CustomerPasswordResetController::class, 'reset']);
     });
 
     // Continue with Google / Facebook. The rest of the API has no session; this needs one

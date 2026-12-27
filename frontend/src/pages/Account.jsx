@@ -7,9 +7,9 @@ import {
 import PageHeader from '../components/ui/PageHeader'
 import Button from '../components/ui/Button'
 import AccountDashboard from '../features/account/AccountDashboard'
+import ForgotPassword from '../features/account/ForgotPassword'
 import SocialSignIn from '../features/account/SocialSignIn'
 import { useAuth } from '../store/authStore'
-import { SHOP } from '../lib/format'
 
 // Sign in / register with one "Mobile number or email" field, then the account dashboard.
 export default function Account() {
@@ -57,6 +57,17 @@ function SignIn() {
     }
   }
 
+  if (mode === 'forgot') {
+    return (
+      <>
+        <PageHeader eyebrow="My account" title="Forgot password" subtitle="Get a code by email and set a new password." />
+        <section className="container-x max-w-lg pt-8">
+          <ForgotPassword initialLogin={form.login} onBack={() => switchMode('login')} />
+        </section>
+      </>
+    )
+  }
+
   return (
     <>
       <PageHeader eyebrow="My account" title={mode === 'login' ? 'Welcome back' : 'Create your account'} subtitle="Track orders and save addresses for faster checkout." />
@@ -85,7 +96,7 @@ function SignIn() {
                 <input required value={form.name} onChange={set('name')} placeholder="Full name" className="input" autoComplete="name" aria-invalid={!!errors.name} />
               </Field>
             )}
-            <Field error={errors.login} hint={mode === 'register' ? 'e.g. 01712345678 or you@email.com' : ''}>
+            <Field error={errors.login}>
               <input
                 required
                 value={form.login}
@@ -121,14 +132,9 @@ function SignIn() {
               </div>
             </Field>
             {mode === 'login' && (
-              <a
-                href={`https://wa.me/${SHOP.phoneIntl}?text=${encodeURIComponent('Hi, I forgot my Royal DecorNest account password.')}`}
-                target="_blank"
-                rel="noreferrer"
-                className="justify-self-end py-1 text-xs text-muted hover:text-gold-400"
-              >
-                Forgot password? Message us on WhatsApp
-              </a>
+              <button type="button" onClick={() => switchMode('forgot')} className="justify-self-end py-1 text-sm text-muted hover:text-gold-400">
+                Forgot password?
+              </button>
             )}
             <Button type="submit" disabled={busy}>
               {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}

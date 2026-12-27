@@ -22,8 +22,9 @@ export default function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const textY = useTransform(scrollYProgress, [0, 1], ['0%', '20%'])
 
+  // From md up, sizes follow the screen height (svh) so the moving text strip below is also on the first screen.
   return (
-    <section ref={ref} className="grain relative flex items-center overflow-hidden pt-20 pb-6 sm:pt-24 sm:pb-16 md:min-h-[min(100svh,60rem)] md:pb-24">
+    <section ref={ref} className="grain relative flex items-center overflow-hidden pt-20 pb-6 sm:pt-24 sm:pb-16 md:min-h-[min(calc(100svh-4.5rem),60rem)] md:pb-8">
       {/* Background glow; stays near the content on very wide (zoomed-out) screens */}
       <div aria-hidden className="absolute inset-0 mx-auto max-w-[100rem]">
         <div className="absolute top-1/4 right-[-10%] h-[38rem] w-[38rem] rounded-full bg-gold-400/15 blur-[120px]" />
@@ -60,14 +61,14 @@ export default function Hero() {
                   }}
                 >
                   <FadeUp reduce={reduce} className="eyebrow block">{sl.eyebrow}</FadeUp>
-                  <Heading className="mt-2 font-display text-[6.8vw] leading-[1.1] max-sm:text-balance font-semibold tracking-tight sm:mt-6 sm:text-6xl sm:leading-[0.95] lg:text-7xl">
+                  <Heading className="mt-2 font-display text-[6.8vw] leading-[1.1] max-sm:text-balance font-semibold tracking-tight sm:mt-6 sm:text-6xl sm:leading-[0.95] md:mt-[min(1.5rem,2.5svh)] md:text-[min(3.75rem,8.2svh)] lg:text-[min(4.5rem,8.2svh)]">
                     {sl.headline.map((w, j) => (
                       <FadeUp key={w} reduce={reduce} className={`mr-[0.25em] inline-block pb-1 sm:mr-0 sm:block ${j === 0 ? 'text-gold-shine' : ''}`}>
                         {w}
                       </FadeUp>
                     ))}
                   </Heading>
-                  <FadeUp reduce={reduce} className="mt-8 hidden max-w-md text-base leading-relaxed text-muted sm:block sm:text-lg">
+                  <FadeUp reduce={reduce} className="mt-8 hidden max-w-md text-base leading-relaxed text-muted sm:block sm:text-lg md:mt-[min(2rem,3svh)]">
                     {sl.text}
                   </FadeUp>
                 </motion.div>
@@ -75,7 +76,7 @@ export default function Hero() {
             })}
           </div>
           <motion.div
-            className="mt-4 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4"
+            className="mt-4 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4 md:mt-[min(2.5rem,3.5svh)]"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.8 }}
@@ -90,7 +91,7 @@ export default function Hero() {
             </Button>
           </motion.div>
           <motion.div
-            className="mt-12 hidden items-center gap-4 text-sm text-muted sm:flex"
+            className="mt-12 hidden items-center gap-4 text-sm text-muted sm:flex md:mt-[min(3rem,4svh)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.3 }}
@@ -106,23 +107,6 @@ export default function Hero() {
           </motion.div>
         </motion.div>
       </div>
-
-      <motion.div
-        aria-hidden
-        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] tracking-[0.3em] text-muted uppercase md:flex"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6 }}
-      >
-        Scroll
-        <span className="h-10 w-px overflow-hidden bg-line">
-          <motion.span
-            className="block h-1/2 w-full bg-gold-400"
-            animate={{ y: ['-100%', '200%'] }}
-            transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-          />
-        </span>
-      </motion.div>
     </section>
   )
 }

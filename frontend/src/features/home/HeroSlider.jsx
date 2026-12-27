@@ -74,7 +74,7 @@ export default function HeroSlider({ active = true, index, onChange }) {
       }
 
   return (
-    <div className="relative mx-auto w-full max-w-[16.5rem] sm:max-w-[32rem]">
+    <div className="relative mx-auto w-full max-w-[16.5rem] sm:max-w-[32rem] md:max-w-[min(32rem,calc(100svh-16.5rem))]">
       <div className="relative aspect-square w-full">
         {/* Morphing gold blob */}
         <div

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
-use App\Support\Phone;
+use App\Support\CustomerLogin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Website sign-up / sign-in. The form has one "Mobile number or email" field
- * (`login`): text with "@" is an email, anything else must be a BD mobile number.
+ * (`login`), read by CustomerLogin.
  */
 class CustomerAuthController extends Controller
 {
@@ -27,7 +27,7 @@ class CustomerAuthController extends Controller
             'login.required' => 'Enter your mobile number or email.',
         ]);
 
-        [$field, $value] = $this->identify($data['login']);
+        [$field, $value] = CustomerLogin::identify($data['login']);
 
         $existing = Customer::where($field, $value)->first();
 
@@ -82,7 +82,7 @@ class CustomerAuthController extends Controller
             'login.required' => 'Enter your mobile number or email.',
         ]);
 
-        [$field, $value] = $this->identify($data['login']);
+        [$field, $value] = CustomerLogin::identify($data['login']);
         $customer = Customer::where($field, $value)->first();
 
         if (! $customer?->password || ! Hash::check($data['password'], $customer->password)) {
@@ -112,32 +112,6 @@ class CustomerAuthController extends Controller
         $request->user('customer')->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Logged out']);
-    }
-
-    /**
-     * @return array{0: 'email'|'phone', 1: string}
-     */
-    private function identify(string $login): array
-    {
-        $login = trim($login);
-
-        if (str_contains($login, '@')) {
-            if (! filter_var($login, FILTER_VALIDATE_EMAIL)) {
-                throw ValidationException::withMessages(['login' => ['Enter a valid email address.']]);
-            }
-
-            return ['email', mb_strtolower($login)];
-        }
-
-        $phone = Phone::normalize($login);
-
-        if (! $phone) {
-            throw ValidationException::withMessages([
-                'login' => ['Enter a valid mobile number, like 01712345678, or an email.'],
-            ]);
-        }
-
-        return ['phone', $phone];
     }
 
     private function signedIn(Customer $customer, int $status = 200): JsonResponse
