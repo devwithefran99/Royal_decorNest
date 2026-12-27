@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\AvatarProviders\InitialsAvatarProvider;
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -37,6 +38,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.75rem')
             ->favicon(asset('images/favicon.svg'))
             ->font('Public Sans')
+            // Day mode until someone taps the moon; their choice is kept in their browser
+            ->defaultThemeMode(ThemeMode::Light)
             ->sidebarWidth('16.25rem')
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             // Keeps the login page out of Google

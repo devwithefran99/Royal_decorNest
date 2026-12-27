@@ -67,11 +67,19 @@ class WebsiteOrderTest extends TestCase
         $this->assertSame(0, Order::count());
     }
 
-    public function test_other_districts_always_pay_the_outside_charge(): void
+    public function test_delivery_is_80_in_the_city_100_in_the_suburbs_and_150_elsewhere(): void
     {
         $this->order(['district' => 'Khulna', 'zone' => 'inside'])->assertJson(['code' => 'total', 'total' => 1950]);
-        $this->order(['zone' => 'outside', 'expected_total' => 1950])->assertCreated();
-        $this->assertSame('outside', Order::sole()->zone);
+        $this->order(['district' => 'Gazipur', 'zone' => 'suburb'])->assertJson(['code' => 'total', 'total' => 1950]);
+        $this->order(['zone' => 'outside'])->assertJson(['code' => 'total', 'total' => 1900]); // nowhere in Dhaka costs 150
+        $this->order(['zone' => 'moon'])->assertJsonValidationErrors('zone');
+        $this->assertSame(0, Order::count());
+
+        $this->travel(2)->minutes(); // five orders a minute at most
+        $this->order(['area' => 'Savar', 'zone' => 'suburb', 'expected_total' => 1900])->assertCreated();
+        $this->assertSame(['suburb', 100], [Order::sole()->zone, Order::sole()->delivery_charge]);
+        $this->order(['district' => 'Narayanganj', 'zone' => 'outside', 'expected_total' => 1950])->assertCreated();
+        $this->assertSame('outside', Order::latest('id')->first()->zone);
     }
 
     public function test_not_enough_stock_or_not_for_sale_is_refused(): void

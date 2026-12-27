@@ -35,7 +35,7 @@ const VALUES = [
 const STEPS = [
   [ShoppingBag, 'You choose', 'Pick what you love and order. No account needed.'],
   [PhoneCall, 'We call you', 'We confirm your order and address by phone.'],
-  [Truck, 'We pack and send', '1–2 days inside Dhaka, 2–4 days outside.'],
+  [Truck, 'We pack and send', '1–2 days inside Dhaka city, 2–4 days outside.'],
   [Banknote, 'You check, then pay', 'Open the parcel in front of the rider, then pay cash.'],
 ]
 

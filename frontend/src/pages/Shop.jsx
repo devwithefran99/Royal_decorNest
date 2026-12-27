@@ -31,7 +31,7 @@ const PRICE_CAPS = [1000, 2000, 5000]
 const PERKS = [
   { icon: ShieldCheck, title: 'Cash on Delivery', text: 'Pay when your order arrives' },
   { icon: Truck, title: `${ZONES[0].label} · ${ZONES[0].eta}`, text: `Delivery ${formatPrice(DEFAULT_FEES.inside)}` },
-  { icon: Truck, title: `${ZONES[1].label} · ${ZONES[1].eta}`, text: `Delivery ${formatPrice(DEFAULT_FEES.outside)}` },
+  { icon: Truck, title: `Outside the city · ${ZONES[2].eta}`, text: `Dhaka suburbs ${formatPrice(DEFAULT_FEES.suburb)}, other districts ${formatPrice(DEFAULT_FEES.outside)}` },
   { icon: Gem, title: 'Hand-picked pieces', text: 'Chosen for Bangladeshi homes' },
 ]
 

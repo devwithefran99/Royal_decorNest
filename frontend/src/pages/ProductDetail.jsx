@@ -125,7 +125,7 @@ function ProductView({ product }) {
             <ul className="mt-10 divide-y divide-line rounded-2xl border border-line text-sm">
               <li className="flex items-center gap-4 p-4">
                 <Truck size={18} className="shrink-0 text-gold-400" />
-                <span>Delivery: {formatPrice(DEFAULT_FEES.inside)} inside Dhaka · {formatPrice(DEFAULT_FEES.outside)} outside Dhaka</span>
+                <span>Delivery: {formatPrice(DEFAULT_FEES.inside)} Dhaka city · {formatPrice(DEFAULT_FEES.suburb)} Dhaka suburbs · {formatPrice(DEFAULT_FEES.outside)} other districts</span>
               </li>
               <li className="flex items-center gap-4 p-4">
                 <ShieldCheck size={18} className="shrink-0 text-gold-400" /> Cash on Delivery: pay when it arrives

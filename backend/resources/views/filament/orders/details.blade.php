@@ -92,7 +92,7 @@
         <dl class="rd-od-sums">
             <div><dt>Subtotal</dt><dd>{{ $taka($record->subtotal) }}</dd></div>
             @if ($record->delivery_charge > 0)
-                <div><dt>Delivery{{ match ($record->zone) { 'inside' => ' (inside Dhaka)', 'outside' => ' (outside Dhaka)', default => '' } }}</dt><dd>{{ $taka($record->delivery_charge) }}</dd></div>
+                <div><dt>Delivery{{ isset(\App\Services\OrderService::ZONES[$record->zone]) ? ' (' . \App\Services\OrderService::ZONES[$record->zone] . ')' : '' }}</dt><dd>{{ $taka($record->delivery_charge) }}</dd></div>
             @endif
             @if ($record->discount > 0)
                 <div><dt>Discount</dt><dd>−{{ $taka($record->discount) }}</dd></div>

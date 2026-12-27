@@ -43,6 +43,15 @@ class OrderAdminTest extends TestCase
         $this->page = SalesChannel::create(['name' => 'Page 1', 'type' => 'page']);
     }
 
+    public function test_choosing_the_delivery_zone_fills_in_the_charge(): void
+    {
+        $form = Livewire::test(CreateOrder::class)->fillForm(['sales_channel_id' => $this->page->id]);
+
+        foreach (['suburb' => 100, 'outside' => 150, 'inside' => 80] as $zone => $charge) {
+            $form->set('data.zone', $zone)->assertSet('data.delivery_charge', $charge);
+        }
+    }
+
     private function fillOrder(int $quantity = 1)
     {
         $undo = Repeater::fake();

@@ -62,8 +62,9 @@ export default function Cart() {
           <h2 className="font-display text-2xl">Summary</h2>
           <dl className="mt-6 space-y-3 text-sm">
             <Row label="Subtotal" value={formatPrice(subtotal)} />
-            <Row label="Delivery inside Dhaka" value={formatPrice(DEFAULT_FEES.inside)} />
-            <Row label="Delivery outside Dhaka" value={formatPrice(DEFAULT_FEES.outside)} />
+            <Row label="Delivery inside Dhaka city" value={formatPrice(DEFAULT_FEES.inside)} />
+            <Row label="Delivery to Dhaka suburbs" value={formatPrice(DEFAULT_FEES.suburb)} />
+            <Row label="Delivery to other districts" value={formatPrice(DEFAULT_FEES.outside)} />
           </dl>
           <p className="mt-4 text-xs text-muted">You’ll choose your area at checkout.</p>
           <Button to="/checkout" className="mt-6 w-full">

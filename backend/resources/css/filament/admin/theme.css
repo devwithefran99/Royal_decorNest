@@ -652,6 +652,116 @@
     }
 }
 
+/* ---------- Reports ---------- */
+.rd-chip {
+    @apply min-h-10 cursor-pointer rounded-full px-4 text-sm font-medium transition-colors duration-150;
+    color: var(--rd-heading);
+    background: var(--rd-card);
+    box-shadow: var(--rd-shadow);
+
+    &:hover {
+        background: color-mix(in oklab, var(--primary-500) 12%, var(--rd-card));
+    }
+}
+
+.rd-chip-on,
+.rd-chip-on:hover {
+    @apply bg-primary-500 text-gray-950;
+}
+
+.rd-input {
+    @apply min-h-10 w-full rounded-lg border-0 px-3 text-sm;
+    color: var(--rd-heading);
+    background-color: var(--rd-card);
+    box-shadow: var(--rd-shadow);
+}
+
+.dark .rd-input {
+    color-scheme: dark;
+}
+
+/* Name and amount, a thin bar under them, then the count */
+.rd-bar-row {
+    @apply grid gap-x-4 gap-y-1;
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.rd-bar-name {
+    @apply truncate text-sm font-medium;
+    color: var(--rd-heading);
+}
+
+.rd-bar-value {
+    @apply text-sm font-semibold tabular-nums;
+    color: var(--rd-heading);
+}
+
+.rd-bar {
+    @apply col-span-2 h-2 overflow-hidden rounded-full;
+    background: color-mix(in oklab, var(--rd-text) 12%, transparent);
+
+    & > span {
+        @apply block h-full rounded-full;
+        background: #b08212;
+    }
+}
+
+.rd-bar-note {
+    @apply col-span-2 text-xs;
+    color: var(--rd-text);
+}
+
+.rd-sums {
+    @apply grid gap-2.5 text-sm;
+
+    & > div {
+        @apply flex justify-between gap-4;
+    }
+
+    & dt {
+        color: var(--rd-text);
+    }
+
+    & dd {
+        @apply text-end font-medium tabular-nums;
+        color: var(--rd-heading);
+    }
+
+    & .rd-sums-total {
+        @apply border-t pt-2.5;
+        border-color: color-mix(in oklab, var(--rd-text) 20%, transparent);
+
+        & > * {
+            @apply font-semibold;
+            color: var(--rd-heading);
+        }
+    }
+}
+
+.rd-report-table {
+    @apply w-full text-sm tabular-nums;
+    color: var(--rd-heading);
+
+    & th {
+        @apply sticky top-0 py-2 text-xs font-medium;
+        color: var(--rd-text);
+        background: var(--rd-card);
+    }
+
+    & td {
+        @apply border-t py-2;
+        border-color: color-mix(in oklab, var(--rd-text) 12%, transparent);
+    }
+
+    & :is(th, td) {
+        @apply text-end;
+
+        &:first-child {
+            @apply text-start;
+        }
+    }
+}
+
 /* ---------- Placeholder pages (module not built yet) ---------- */
 .rd-placeholder {
     @apply flex flex-col items-center justify-center gap-2 px-6 py-16 text-center;

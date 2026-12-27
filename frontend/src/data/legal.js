@@ -256,8 +256,7 @@ export const LEGAL = {
           'We deliver to all 64 districts of Bangladesh.',
           {
             list: [
-              `${ZONES[0].label}: ${formatPrice(DEFAULT_FEES.inside)}, usually ${ZONES[0].eta}.`,
-              `${ZONES[1].label}: ${formatPrice(DEFAULT_FEES.outside)}, usually ${ZONES[1].eta}.`,
+              ...ZONES.map((z) => `${z.label}: ${formatPrice(DEFAULT_FEES[z.id])}, usually ${z.eta}.`),
               'If your order has several products, you pay one delivery charge for the whole order.',
             ],
           },

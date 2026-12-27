@@ -115,7 +115,8 @@ class OrderForm
                         ->columnSpanFull(),
                     ToggleButtons::make('zone')
                         ->label('Delivery')
-                        ->options(['inside' => 'Inside Dhaka', 'outside' => 'Outside Dhaka'])
+                        ->options(OrderService::ZONES)
+                        ->helperText('Suburbs: Savar, Keraniganj, Dhamrai, Dohar, Nawabganj.')
                         ->default('inside')
                         ->inline()
                         ->live()

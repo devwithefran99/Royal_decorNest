@@ -8,6 +8,7 @@ use App\Services\OrderService;
 use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /** Cash on Delivery orders from the website, with or without an account. */
@@ -26,7 +27,7 @@ class CheckoutController extends Controller
             'district' => ['required', 'string', 'max:50'],
             'area' => ['required', 'string', 'min:2', 'max:100'],
             'address' => ['required', 'string', 'min:6', 'max:500'],
-            'zone' => ['required', 'in:inside,outside'],
+            'zone' => ['required', Rule::in(array_keys(OrderService::DELIVERY))],
             'note' => ['nullable', 'string', 'max:500'],
         ]);
 

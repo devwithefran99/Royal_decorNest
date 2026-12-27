@@ -22,6 +22,15 @@
   --line: rgb(245 239 228 / 0.1);
 }
 
+/* Bangla numbers only: the ১ of Hind Siliguri is too small to read. From Noto Sans Bengali (OFL licence). */
+@font-face {
+  font-family: 'Bangla Digits';
+  src: url('./assets/fonts/noto-bengali-digits.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+09E6-09EF;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -40,8 +49,8 @@
   --color-gold-600: #94680f;
   --color-ink: #0b0b0c;
 
-  --font-display: 'Inter Variable', 'Hind Siliguri', system-ui, sans-serif;
-  --font-sans: 'Inter Variable', 'Hind Siliguri', system-ui, sans-serif;
+  --font-display: 'Inter Variable', 'Bangla Digits', 'Hind Siliguri', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Bangla Digits', 'Hind Siliguri', system-ui, sans-serif;
 
   --animate-marquee: marquee 40s linear infinite;
   --animate-shimmer: shimmer 4s linear infinite;

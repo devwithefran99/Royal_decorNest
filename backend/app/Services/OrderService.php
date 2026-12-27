@@ -24,7 +24,10 @@ use Illuminate\Support\Facades\DB;
 class OrderService
 {
     /** Website delivery charge by zone. The website shows the same (frontend/src/lib/delivery.js). */
-    public const DELIVERY = ['inside' => 80, 'outside' => 150];
+    public const DELIVERY = ['inside' => 80, 'suburb' => 100, 'outside' => 150];
+
+    /** Suburbs are Savar, Keraniganj, Dhamrai, Dohar and Nawabganj: Dhaka district, but not the city. */
+    public const ZONES = ['inside' => 'Dhaka city', 'suburb' => 'Dhaka suburbs', 'outside' => 'Other districts'];
 
     public function __construct(private StockService $stock) {}
 
@@ -112,7 +115,12 @@ class OrderService
 
         $items = $this->websiteItems($data['items']);
         $subtotal = $items->sum(fn (OrderItem $item): int => $item->lineTotal());
-        $zone = $data['district'] === 'Dhaka' ? $data['zone'] : 'outside';
+        // In Dhaka the customer says city or suburb; every other district is outside
+        $zone = match (true) {
+            $data['district'] !== 'Dhaka' => 'outside',
+            $data['zone'] === 'inside' => 'inside',
+            default => 'suburb',
+        };
         $delivery = self::DELIVERY[$zone];
         $total = $subtotal + $delivery;
 

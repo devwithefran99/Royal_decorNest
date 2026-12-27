@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
+use App\Filament\Pages\Reports\SalesReport;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Stock\StockResource;
 use App\Models\Order;
@@ -29,7 +30,8 @@ class ShopStats extends StatsOverviewWidget
         return [
             Stat::make('Orders today', (clone $today)->count())
                 ->url(OrderResource::getUrl()),
-            Stat::make('Sold today', '৳'.number_format((clone $today)->whereIn('status', OrderStatus::sold())->sum('total'))),
+            Stat::make('Sold today', '৳'.number_format((clone $today)->whereIn('status', OrderStatus::sold())->sum('total')))
+                ->url(SalesReport::getUrl(['period' => 'today'])),
             Stat::make('Pending orders', $pending)
                 ->color($pending ? 'warning' : 'gray')
                 ->url(OrderResource::getUrl('index', ['tab' => 'pending'])),

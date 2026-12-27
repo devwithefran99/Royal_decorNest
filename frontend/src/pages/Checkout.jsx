@@ -15,7 +15,11 @@ import { DISTRICTS } from '../lib/districts'
 import { formatPriceBn, isValidBdPhone, SHOP, toBnDigits, toEnDigits } from '../lib/format'
 
 // Bangla text for the delivery zones in src/lib/delivery.js
-const ZONE_BN = { inside: 'ঢাকার ভেতরে', outside: 'ঢাকার বাইরে' }
+const ZONE_BN = {
+  inside: { name: 'ঢাকা সিটির ভেতরে' },
+  suburb: { name: 'ঢাকার উপশহর', places: 'সাভার, কেরানীগঞ্জ, ধামরাই, দোহার, নবাবগঞ্জ' },
+  outside: { name: 'ঢাকা জেলার বাইরে', places: 'গাজীপুর, নারায়ণগঞ্জসহ সারা দেশ' },
+}
 
 export default function Checkout() {
   const navigate = useNavigate()
@@ -30,8 +34,8 @@ export default function Checkout() {
     address: customer?.address ?? '',
     note: '',
   })
-  // The district decides the zone. Only within Dhaka can the customer choose,
-  // because places like Savar are in the district but outside the city.
+  // The district decides the zone. Only within Dhaka can the customer choose:
+  // the city, or a suburb such as Savar.
   const [dhakaZone, setDhakaZone] = useState('inside')
   const inDhaka = form.district === 'Dhaka'
   const zone = inDhaka ? dhakaZone : 'outside'
@@ -158,20 +162,21 @@ export default function Checkout() {
 
           <fieldset>
             <legend className="font-display text-2xl">ডেলিভারি এলাকা</legend>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="mt-5 grid gap-3">
               {ZONES.map((z) => {
                 const fee = DEFAULT_FEES[z.id]
-                const disabled = z.id === 'inside' && !inDhaka
+                const disabled = (z.id === 'outside') === inDhaka
                 return (
                   <label
                     key={z.id}
-                    className={`flex items-center justify-between rounded-2xl border p-5 transition ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'} ${
+                    className={`flex items-center justify-between gap-4 rounded-2xl border p-5 transition ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'} ${
                       zone === z.id ? 'border-gold-400 bg-gold-400/10' : `border-line ${disabled ? '' : 'hover:border-gold-400/60'}`
                     }`}
                   >
                     <span>
                       <input type="radio" name="zone" value={z.id} checked={zone === z.id} disabled={disabled} onChange={() => setDhakaZone(z.id)} className="sr-only" />
-                      <span className="block font-medium">{ZONE_BN[z.id] ?? z.label}</span>
+                      <span className="block font-medium">{ZONE_BN[z.id].name}</span>
+                      {ZONE_BN[z.id].places && <span className="block text-sm text-muted">{ZONE_BN[z.id].places}</span>}
                       <span className="text-xs text-muted">{toBnDigits(z.eta.replace('days', 'দিন'))}</span>
                     </span>
                     <span className="font-semibold">{formatPriceBn(fee)}</span>

@@ -139,7 +139,7 @@ export function StorySplit() {
 
 export function Promises() {
   const items = [
-    [Truck, 'Fast delivery', '৳80 inside Dhaka, ৳150 outside.'],
+    [Truck, 'Fast delivery', '৳80 Dhaka city, ৳100 Dhaka suburbs, ৳150 other districts.'],
     [ShieldCheck, 'Cash on Delivery', 'Pay when your order reaches your door.'],
     [RotateCcw, 'Easy returns', 'Damaged on arrival? Show the rider and we replace it.'],
     [Gift, 'Gift-ready', 'Elegant packaging for every occasion.'],
