@@ -12,7 +12,7 @@ import {
   LuX as X,
 } from 'react-icons/lu'
 import Logo from '../ui/Logo'
-import { NAV, isActive } from './navConfig'
+import { isActive, useNav } from './navConfig'
 import { SHOP } from '../../lib/format'
 import { useTheme } from '../../store/themeStore'
 import { cartCount, useCart } from '../../store/cartStore'
@@ -22,6 +22,7 @@ const ease = [0.22, 1, 0.36, 1]
 /** Glassmorphism sidebar (80% of the screen) for phones and tablets. */
 export default function MobileSidebar({ open, onClose }) {
   const { pathname } = useLocation()
+  const nav = useNav()
   const { dark, toggle } = useTheme()
   const count = cartCount(useCart((s) => s.items))
   const openCart = useCart((s) => s.open)
@@ -79,7 +80,7 @@ export default function MobileSidebar({ open, onClose }) {
 
             <nav className="relative flex-1 overflow-y-auto px-4 pt-2" aria-label="Mobile">
               <ul className="space-y-1">
-                {NAV.map((item, i) => {
+                {nav.map((item, i) => {
                   const active = isActive(item, pathname)
                   const isOpen = expanded === item.label
                   return (

@@ -33,7 +33,7 @@
     <div class="rd-product-info">
         <p class="rd-product-name">{{ $record->name }}</p>
         <p class="rd-product-meta">
-            {{ implode(' · ', array_filter([\App\Models\Product::CATEGORIES[$record->category] ?? null, $record->code, $kinds > 1 ? "{$kinds} kinds" : null])) }}
+            {{ implode(' · ', array_filter([$record->categoryRecord?->name, $record->code, $kinds > 1 ? "{$kinds} kinds" : null])) }}
         </p>
     </div>
 

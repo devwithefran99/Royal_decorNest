@@ -1,16 +1,18 @@
 import { Link } from 'react-router'
 import { LuMail as Mail, LuMapPin as MapPin, LuPhone as Phone } from 'react-icons/lu'
 import Logo from '../ui/Logo'
+import { getCategories } from '../../api/catalog'
 import { SHOP } from '../../lib/format'
+import { useCatalogReady } from '../../lib/shopData'
 
-const cols = [
+const MAX_CATEGORIES = 6
+
+const columns = (categories) => [
   {
     title: 'Shop',
     links: [
       ['/shop', 'All Products'],
-      ['/category/home-decor', 'Home Decor'],
-      ['/category/kitchen', 'Kitchen'],
-      ['/category/gifts', 'Gifts'],
+      ...categories.slice(0, MAX_CATEGORIES).map((c) => [`/category/${c.slug}`, c.name]),
     ],
   },
   {
@@ -33,6 +35,9 @@ const cols = [
 ]
 
 export default function Footer() {
+  useCatalogReady() // the categories appear after a retry
+  const cols = columns(getCategories())
+
   return (
     <footer className="relative mt-12 overflow-hidden border-t border-line bg-surface sm:mt-16 lg:mt-24">
       <div

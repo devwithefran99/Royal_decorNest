@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +19,15 @@ class CatalogController extends Controller
             ->latest('id')
             ->get();
 
-        return response()->json(['products' => $products->map($this->product(...))]);
+        $categories = Category::where('is_active', true)->with('subcategories')->orderBy('sort')->orderBy('id')->get();
+
+        return response()->json([
+            'categories' => $categories->map(fn (Category $category): array => [
+                ...$category->only(['slug', 'name', 'tagline', 'icon']),
+                'subcategories' => $category->subcategories->map->only(['slug', 'name']),
+            ]),
+            'products' => $products->map($this->product(...)),
+        ]);
     }
 
     /** @return array<string, mixed> */

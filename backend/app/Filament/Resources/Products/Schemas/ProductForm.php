@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Models\Category;
 use App\Models\Product;
+use App\Models\Subcategory;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -36,13 +38,13 @@ class ProductForm
                         ->maxLength(150)
                         ->columnSpanFull(),
                     Select::make('category')
-                        ->options(Product::CATEGORIES)
+                        ->options(fn (): array => Category::options())
                         ->live()
                         ->afterStateUpdated(fn (Set $set) => $set('subcategory', null))
                         ->columnSpanFull(),
                     Select::make('subcategory')
                         ->label('Type')
-                        ->options(fn (Get $get): array => Product::SUBCATEGORIES[$get('category')] ?? [])
+                        ->options(fn (Get $get): array => Subcategory::options($get('category')))
                         ->visible(fn (Get $get): bool => filled($get('category')))
                         ->columnSpanFull(),
                     self::photos('image')

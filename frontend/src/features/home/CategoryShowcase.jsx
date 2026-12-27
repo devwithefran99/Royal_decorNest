@@ -1,20 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { motion, useAnimationFrame, useMotionValue, useReducedMotion } from 'framer-motion'
-import { LuCookingPot as CookingPot, LuGift as Gift, LuLamp as Lamp, LuSparkles as Sparkles } from 'react-icons/lu'
 import { SectionHeading } from './HomeSections'
 import { countProducts, getCategories } from '../../api/catalog'
+import { CATEGORY_ICONS } from '../../lib/categoryIcons'
 import { useCatalogReady } from '../../lib/shopData'
 
 // Pixels per second the cards move to the right.
 const SPEED = 45
-
-// Icon for each category; a new category without one gets Sparkles.
-const ICONS = {
-  'home-decor': Lamp,
-  kitchen: CookingPot,
-  gifts: Gift,
-}
 
 /**
  * Home page categories: small cards (icon, then name) that slide slowly from left
@@ -25,6 +18,7 @@ export default function CategoryShowcase() {
   useCatalogReady() // counts appear after a retry
   const cats = getCategories()
   const reduce = useReducedMotion()
+  if (!cats.length) return null
 
   return (
     <section className="pt-8 pb-4 sm:py-16 lg:py-24">
@@ -135,7 +129,7 @@ function SlidingRow({ cats }) {
 function CategoryCard({ cat, index, hidden = false }) {
   const reduce = useReducedMotion()
   const count = countProducts({ category: cat.slug })
-  const Icon = ICONS[cat.slug] ?? Sparkles
+  const Icon = (CATEGORY_ICONS[cat.icon] ?? CATEGORY_ICONS.sparkles).icon
 
   return (
     <motion.div
@@ -159,7 +153,7 @@ function CategoryCard({ cat, index, hidden = false }) {
           <Icon size={28} className="transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6" />
         </motion.span>
         <p className="mt-3 font-display text-sm leading-tight transition-colors group-hover:text-gold-400 sm:text-base">{cat.name}</p>
-        <p className="mt-1 text-[11px] text-muted">{count} products</p>
+        <p className="mt-1 text-[11px] text-muted">{count} {count === 1 ? 'product' : 'products'}</p>
       </Link>
     </motion.div>
   )

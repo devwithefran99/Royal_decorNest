@@ -1,13 +1,15 @@
-// Products from the shop (GET /api/catalog). They are loaded once, before the pages
+// Products and categories from the shop (GET /api/catalog). They are loaded once, before the pages
 // show (lib/shopData.js), so everything below can simply read them.
-import { categories } from '../data/catalog'
+import { categoryArt } from '../lib/categoryIcons'
 import { api } from './client'
 
 let products = []
+let categories = []
 let loaded = false
 
 export async function loadCatalog() {
   const data = await api('/catalog', { timeout: 15000 })
+  categories = data.categories // { slug, name, tagline, icon, subcategories }; before the products, which use them
   products = data.products.map(toProduct)
   loaded = true
 }
@@ -25,7 +27,7 @@ function toProduct(p) {
     short: p.description ?? '',
     images: p.images,
     image: p.images[0] ?? null,
-    art: getCategory(p.category)?.art,
+    art: categoryArt(getCategory(p.category)?.icon),
     price: p.price,
     salePrice: p.selling_price < p.price ? p.selling_price : null,
     isFeatured: p.is_featured,

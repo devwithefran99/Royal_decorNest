@@ -4,44 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /** Stock lives on the variants (colour/size), not here. Old products are switched off, never deleted. */
 class Product extends Model
 {
-    /** Same slugs as the website (frontend/src/data/catalog.js). */
-    public const CATEGORIES = [
-        'home-decor' => 'Home Decor',
-        'kitchen' => 'Kitchen Delights',
-        'gifts' => 'Gifts',
-    ];
-
-    /** Also the same slugs as the website. */
-    public const SUBCATEGORIES = [
-        'home-decor' => [
-            'table-lamp' => 'Table Lamp',
-            'candle-stand' => 'Candle Stand',
-            'vase' => 'Vases',
-            'wall-decor' => 'Wall Decor',
-            'showpiece' => 'Showpieces',
-        ],
-        'kitchen' => [
-            'cooker' => 'Cooker',
-            'spoon' => 'Spoon & Cutlery',
-            'blender' => 'Blender',
-            'masala-jar' => 'Masala Jar',
-            'serveware' => 'Dinner & Serveware',
-        ],
-        'gifts' => [
-            'gift-hamper' => 'Gift Hamper',
-            'scented-candle' => 'Scented Candles',
-            'couple-gift' => 'Couple Gifts',
-            'home-gift' => 'Home Gifts',
-            'corporate-gift' => 'Corporate Gifts',
-        ],
-    ];
-
     public const BEST_SELLER = 'best_seller';
 
     public const NEW_ARRIVAL = 'new_arrival';
@@ -86,6 +55,12 @@ class Product extends Model
             $product->slug = $product->newSlug();
             $product->saveQuietly();
         });
+    }
+
+    /** `category` holds the slug, so the relation has another name. */
+    public function categoryRecord(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category', 'slug');
     }
 
     public function variants(): HasMany

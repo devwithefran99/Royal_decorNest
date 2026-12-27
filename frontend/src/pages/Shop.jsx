@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { motion } from 'framer-motion'
 import {
   LuBadgePercent as BadgePercent,
@@ -70,6 +70,9 @@ export default function Shop() {
     setParams(next, { replace: true })
   }
 
+  // Hidden or deleted in the admin, but still in someone's link
+  if (slug && ready && !category) return <Navigate to="/shop" replace />
+
   const active = [
     maxPrice && { key: 'max', label: `Under ${formatPrice(maxPrice)}` },
     onSale && { key: 'sale', label: 'On sale' },
@@ -95,7 +98,7 @@ export default function Shop() {
         <Reveal className="-mt-6 mb-8 flex flex-wrap gap-x-8 gap-y-3 border-y border-line py-4 sm:mb-10 sm:gap-x-10 sm:py-5">
           <Stat value={scope.length} label={scope.length === 1 ? 'piece' : 'pieces'} />
           {!slug && !q && <Stat value={getCategories().length} label="collections" />}
-          {category?.subcategories && <Stat value={category.subcategories.length} label="styles" />}
+          {category?.subcategories.length > 0 && <Stat value={category.subcategories.length} label="styles" />}
           {scope.length > 0 && <Stat value={formatPrice(lowest)} label="starting price" />}
           {saleCount > 0 && <Stat value={saleCount} label={saleCount === 1 ? 'on sale' : 'on sale now'} accent />}
         </Reveal>
@@ -143,7 +146,7 @@ export default function Shop() {
           </div>
         </div>
 
-        {category?.subcategories && (
+        {category?.subcategories.length > 0 && (
           <div className="no-scrollbar -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:px-0">
             <button type="button" onClick={() => setParam('sub', '')} className={pill(!sub)}>
               All {category.name} {count(!sub, countProducts({ category: slug }))}

@@ -1,15 +1,16 @@
+import { getCategories } from '../../api/catalog'
+import { useCatalogReady } from '../../lib/shopData'
+
 // Main menu, used by the desktop navbar and the mobile sidebar.
 // Items with `children` open a dropdown (desktop) or an accordion (mobile).
-export const NAV = [
+const nav = (categories) => [
   { label: 'Home', to: '/' },
   {
     label: 'Shop',
     to: '/shop',
     children: [
       { label: 'Shop All', to: '/shop', desc: 'Every piece in the collection' },
-      { label: 'Home Decor', to: '/category/home-decor', desc: 'Vases, lamps & statement pieces' },
-      { label: 'Kitchen Delights', to: '/category/kitchen', desc: 'Jars, serveware & dining' },
-      { label: 'Gifts', to: '/category/gifts', desc: 'Thoughtful, beautifully boxed' },
+      ...categories.map((c) => ({ label: c.name, to: `/category/${c.slug}`, desc: c.tagline })),
     ],
   },
   {
@@ -26,6 +27,11 @@ export const NAV = [
   { label: 'About Us', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ]
+
+export function useNav() {
+  useCatalogReady() // the categories appear after a retry
+  return nav(getCategories())
+}
 
 /** True when the current path belongs to this menu item (or one of its children). */
 export function isActive(item, pathname) {

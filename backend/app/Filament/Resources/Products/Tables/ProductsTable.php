@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Products\Tables;
 
-use App\Models\Product;
+use App\Models\Category;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\ViewColumn;
@@ -16,7 +16,7 @@ class ProductsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('variants'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['variants', 'categoryRecord']))
             ->defaultSort('id', 'desc')
             ->searchPlaceholder('Search name or code')
             ->columns([
@@ -29,7 +29,7 @@ class ProductsTable
             ])
             ->recordClasses('rd-product-record')
             ->filters([
-                SelectFilter::make('category')->options(Product::CATEGORIES),
+                SelectFilter::make('category')->options(fn (): array => Category::options()),
             ])
             ->paginated([25, 50])
             ->emptyStateIcon(Heroicon::OutlinedCube)

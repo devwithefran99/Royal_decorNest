@@ -14,7 +14,8 @@ import Logo from '../ui/Logo'
 import ProductArt from '../ui/ProductArt'
 import MobileSidebar from './MobileSidebar'
 import SearchOverlay from './SearchOverlay'
-import { NAV, isActive } from './navConfig'
+import { isActive, useNav } from './navConfig'
+import { getCategory } from '../../api/catalog'
 import { useTheme } from '../../store/themeStore'
 import { cartCount, useCart } from '../../store/cartStore'
 import { initials, useAuth } from '../../store/authStore'
@@ -25,6 +26,7 @@ const ease = [0.22, 1, 0.36, 1]
 
 export default function Header() {
   const { pathname } = useLocation()
+  const nav = useNav()
   const [scrolled, setScrolled] = useState(false)
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
@@ -66,7 +68,7 @@ export default function Header() {
           {/* Desktop menu */}
           <nav className="hidden lg:block" aria-label="Main" onMouseLeave={() => setHovered(null)}>
             <ul className="flex items-center gap-1 rounded-full border border-fg/10 bg-fg/[0.03] p-1 backdrop-blur-md">
-              {NAV.map((item) => (
+              {nav.map((item) => (
                 <DesktopItem
                   key={item.label}
                   item={item}
@@ -179,9 +181,10 @@ const panel =
   'overflow-hidden rounded-3xl border border-fg/10 bg-surface/95 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.5)] backdrop-blur-2xl backdrop-saturate-150'
 
 function ShopMenu({ items, onClose }) {
+  const gifts = getCategory('gifts') // can be hidden in the admin
   return (
-    <div className={`${panel} grid w-[40rem] grid-cols-[1fr_14rem] gap-2 p-3`}>
-      <ul className="grid gap-1">
+    <div className={`${panel} grid gap-2 p-3 ${gifts ? 'w-[40rem] grid-cols-[1fr_14rem]' : 'w-[26rem]'}`}>
+      <ul data-lenis-prevent className="grid max-h-[70vh] content-start gap-1 overflow-y-auto">
         {items.map((c) => (
           <li key={c.to}>
             <Link to={c.to} onClick={onClose} className="group flex items-center justify-between rounded-2xl px-4 py-3 transition hover:bg-gold-400/10">
@@ -194,14 +197,16 @@ function ShopMenu({ items, onClose }) {
           </li>
         ))}
       </ul>
-      <Link to="/category/gifts" onClick={onClose} className="group relative overflow-hidden rounded-2xl">
-        <ProductArt art={{ shape: 'gift', palette: 'rose' }} className="h-full w-full transition-transform duration-700 group-hover:scale-110" label="Gift collection" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-          <p className="text-[10px] tracking-[0.25em] text-gold-200 uppercase">Featured</p>
-          <p className="mt-1 font-display text-lg leading-tight">The Gift Edit</p>
-        </div>
-      </Link>
+      {gifts && (
+        <Link to="/category/gifts" onClick={onClose} className="group relative overflow-hidden rounded-2xl">
+          <ProductArt art={{ shape: 'gift', palette: 'rose' }} className="h-full w-full transition-transform duration-700 group-hover:scale-110" label="Gift collection" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+            <p className="text-[10px] tracking-[0.25em] text-gold-200 uppercase">Featured</p>
+            <p className="mt-1 font-display text-lg leading-tight">The Gift Edit</p>
+          </div>
+        </Link>
+      )}
     </div>
   )
 }
