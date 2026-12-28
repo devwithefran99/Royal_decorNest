@@ -26,8 +26,10 @@ class OrderService
     /** Website delivery charge by zone. The website shows the same (frontend/src/lib/delivery.js). */
     public const DELIVERY = ['inside' => 80, 'suburb' => 100, 'outside' => 150];
 
-    /** Suburbs are Savar, Keraniganj, Dhamrai, Dohar and Nawabganj: Dhaka district, but not the city. */
     public const ZONES = ['inside' => 'Dhaka city', 'suburb' => 'Dhaka suburbs', 'outside' => 'Other districts'];
+
+    /** Thanas in Dhaka district, but outside the city. The website has the same list (frontend/src/lib/thanas.js). */
+    public const SUBURBS = ['Savar', 'Ashulia', 'Keraniganj', 'Dhamrai', 'Dohar', 'Nawabganj'];
 
     public function __construct(private StockService $stock) {}
 
@@ -115,9 +117,11 @@ class OrderService
 
         $items = $this->websiteItems($data['items']);
         $subtotal = $items->sum(fn (OrderItem $item): int => $item->lineTotal());
-        // In Dhaka the customer says city or suburb; every other district is outside
+        // Every other district is outside. In Dhaka a known suburb is never the city;
+        // for the rest the website says which one it is.
         $zone = match (true) {
             $data['district'] !== 'Dhaka' => 'outside',
+            in_array(mb_strtolower(trim($data['area'])), array_map(mb_strtolower(...), self::SUBURBS), true) => 'suburb',
             $data['zone'] === 'inside' => 'inside',
             default => 'suburb',
         };

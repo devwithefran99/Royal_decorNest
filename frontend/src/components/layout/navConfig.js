@@ -17,6 +17,7 @@ const nav = (categories) => [
     label: 'Pages',
     children: [
       { label: 'My Account', to: '/account' },
+      { label: 'Track Order', to: '/track' },
       { label: 'Cart', to: '/cart' },
       { label: 'FAQ', to: '/page/faq' },
       { label: 'Shipping & Returns', to: '/page/shipping-returns' },

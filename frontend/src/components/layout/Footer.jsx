@@ -18,6 +18,7 @@ const columns = (categories) => [
   {
     title: 'Help',
     links: [
+      ['/track', 'Track Order'],
       ['/page/faq', 'FAQ'],
       ['/page/shipping-returns', 'Shipping & Returns'],
       ['/privacy-policy', 'Privacy Policy'],

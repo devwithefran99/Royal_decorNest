@@ -11,7 +11,8 @@ import Button from '../../components/ui/Button'
 import CatalogError from '../catalog/CatalogError'
 import ProductCard from '../catalog/ProductCard'
 import ProductSlider from '../catalog/ProductSlider'
-import { getFeatured, getNewArrivals } from '../../api/catalog'
+import { getFeatured, getNewArrivals, getShopNumbers } from '../../api/catalog'
+import { api } from '../../api/client'
 import { useCatalogReady } from '../../lib/shopData'
 
 export function SectionHeading({ eyebrow, title, action }) {
@@ -87,6 +88,8 @@ const kitchenPhotos = [
 ]
 
 export function StorySplit() {
+  useCatalogReady() // the numbers appear after a retry
+  const numbers = getShopNumbers()
   return (
     <section className="container-x grid items-center gap-8 py-12 sm:gap-10 sm:py-16 lg:grid-cols-2 lg:gap-16 lg:py-20">
       {/* The second photo sits a little lower than the first */}
@@ -116,13 +119,13 @@ export function StorySplit() {
           From unique bucket-style jar sets to gold-rimmed serveware, every piece is chosen to make your kitchen feel as
           beautiful as your living room, and sturdy enough for daily use.
         </p>
-        <ul className="mt-6 grid max-w-lg grid-cols-4 gap-3 border-y border-line py-5 sm:mt-8 sm:gap-6">
+        <ul className="mt-6 grid max-w-lg auto-cols-fr grid-flow-col gap-3 border-y border-line py-5 sm:mt-8 sm:gap-6">
           {[
-            ['500+', 'Products'],
+            [numbers.products, 'Products'],
             ['64', 'Districts'],
-            ['226K', 'Followers'],
-            ['4.8★', 'Rating'],
-          ].map(([n, l]) => (
+            [numbers.followers, 'Followers'],
+            [numbers.rating, 'Rating'],
+          ].filter(([n]) => n).map(([n, l]) => (
             <li key={l}>
               <p className="font-display text-xl text-gold-500 sm:text-2xl dark:text-gold-400">{n}</p>
               <p className="mt-1 text-xs text-muted sm:text-sm">{l}</p>
@@ -162,6 +165,25 @@ export function Promises() {
 
 export function Newsletter() {
   const [done, setDone] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function subscribe(e) {
+    e.preventDefault()
+    if (busy) return
+    const { email, website } = Object.fromEntries(new FormData(e.currentTarget))
+    setBusy(true)
+    setError('')
+    try {
+      await api('/newsletter', { method: 'POST', body: { email, website }, timeout: 15000 })
+      setDone(true)
+    } catch (err) {
+      setError(err.field('email') || err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <section className="container-x">
       <Reveal>
@@ -169,16 +191,13 @@ export function Newsletter() {
           <div aria-hidden className="absolute -top-24 left-1/2 h-64 w-[40rem] -translate-x-1/2 rounded-full bg-gold-400/25 blur-3xl" />
           <p className="eyebrow relative">Join the Royal circle</p>
           <h2 className="relative mx-auto mt-4 max-w-2xl font-display text-4xl leading-tight sm:text-5xl">
-            New arrivals & members-only offers, first.
+            New arrivals & offers, first.
           </h2>
           {done ? (
-            <p className="relative mt-10 text-gold-200">Thank you! You’re on the list.</p>
+            <p role="status" className="relative mt-10 text-gold-200">Thank you! You’re on the list.</p>
           ) : (
             <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                setDone(true) // Phase 1C: POST /api/v1/newsletter
-              }}
+              onSubmit={subscribe}
               className="relative mx-auto mt-10 flex max-w-md flex-col gap-3 sm:flex-row"
             >
               <label htmlFor="nl-email" className="sr-only">
@@ -186,14 +205,20 @@ export function Newsletter() {
               </label>
               <input
                 id="nl-email"
+                name="email"
+                maxLength={255}
+                autoComplete="email"
                 type="email"
                 required
                 placeholder="Your email address"
                 className="flex-1 rounded-full border border-white/15 bg-white/5 px-5 py-3.5 text-sm text-white outline-none placeholder:text-white/40 focus:border-gold-400"
               />
-              <Button type="submit">Subscribe</Button>
+              {/* Hidden from people; bots fill it in */}
+              <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+              <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Subscribe'}</Button>
             </form>
           )}
+          {error && !done && <p role="alert" className="relative mt-4 text-sm text-red-300">{error}</p>}
         </div>
       </Reveal>
     </section>

@@ -8,6 +8,7 @@ import {
   LuSearch as Search,
   LuShoppingBag as ShoppingBag,
   LuSun as Sun,
+  LuTruck as Truck,
   LuUser as User,
 } from 'react-icons/lu'
 import Logo from '../ui/Logo'
@@ -81,8 +82,8 @@ export default function Header() {
             </ul>
           </nav>
 
-          {/* Below lg, search and cart are in the bottom bar (BottomNav). Product pages have
-              no bottom bar, so the cart shows here and added products fly to it. */}
+          {/* Below lg, search is in the bottom bar (BottomNav) and order tracking in the menu (MobileSidebar).
+              The cart has its own tab at the side of the screen (FlyToCart) or is in the bottom bar. */}
           <div className="flex shrink-0 items-center gap-0.5">
             <button className={`${iconBtn} max-lg:hidden`} onClick={() => setSearch(true)} aria-label="Search">
               <Search size={19} />
@@ -100,6 +101,11 @@ export default function Header() {
                 </motion.span>
               </AnimatePresence>
             </button>
+
+            <NavLink to="/track" className={({ isActive }) => `${iconBtn} max-lg:hidden ${isActive ? 'text-gold-600! dark:text-gold-400!' : ''}`} aria-label="Track order" title="Track order">
+              <Truck size={20} />
+            </NavLink>
+
             <NavLink to="/account" className={`${iconBtn} hidden sm:grid`} aria-label={customer ? `My account, ${customer.name}` : 'My account'}>
               {customer ? (
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-gold-400 text-[11px] font-semibold text-ink">{initials(customer.name)}</span>
@@ -107,24 +113,27 @@ export default function Header() {
                 <User size={19} />
               )}
             </NavLink>
-            <button
-              id={onProductPage ? MOBILE_CART_ID : undefined}
-              className={`${iconBtn} ${onProductPage ? '' : 'max-lg:hidden'}`}
-              onClick={openCart}
-              aria-label={`Cart, ${count} items`}
-            >
-              <ShoppingBag size={19} />
-              {count > 0 && (
-                <motion.span
-                  key={count}
-                  initial={{ scale: 0.3 }}
-                  animate={{ scale: 1 }}
-                  className="absolute top-0.5 right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold-400 px-1 text-[10px] font-bold text-ink shadow"
-                >
-                  {count}
-                </motion.span>
-              )}
-            </button>
+            {/* Phones have no bottom bar on product pages: the cart shows here and added products fly to it */}
+            {onProductPage && (
+              <button
+                id={MOBILE_CART_ID}
+                className={`${iconBtn} lg:hidden`}
+                onClick={openCart}
+                aria-label={`Cart, ${count} items`}
+              >
+                <ShoppingBag size={19} />
+                {count > 0 && (
+                  <motion.span
+                    key={count}
+                    initial={{ scale: 0.3 }}
+                    animate={{ scale: 1 }}
+                    className="absolute top-0.5 right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold-400 px-1 text-[10px] font-bold text-ink shadow"
+                  >
+                    {count}
+                  </motion.span>
+                )}
+              </button>
+            )}
             <Hamburger open={menu} onClick={() => setMenu(true)} />
           </div>
         </div>

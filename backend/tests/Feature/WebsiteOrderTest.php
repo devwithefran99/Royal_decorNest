@@ -82,6 +82,20 @@ class WebsiteOrderTest extends TestCase
         $this->assertSame('outside', Order::latest('id')->first()->zone);
     }
 
+    public function test_a_suburb_of_dhaka_never_gets_the_city_charge(): void
+    {
+        $this->order(['area' => 'Savar', 'zone' => 'inside'])->assertUnprocessable()->assertJson(['code' => 'total', 'total' => 1900]);
+        $this->order(['area' => ' keraniganj ', 'zone' => 'inside'])->assertJson(['code' => 'total', 'total' => 1900]);
+        $this->assertSame(0, Order::count());
+
+        // A name that is not in the list follows what the customer chose
+        $this->order(['area' => 'Hemayetpur', 'zone' => 'suburb', 'expected_total' => 1900])->assertCreated();
+        $this->order(['area' => 'Mugda'])->assertCreated();
+        // Bogura has places with any name; only the district counts there
+        $this->order(['district' => 'Bogura', 'area' => 'Savar', 'zone' => 'inside'])->assertJson(['code' => 'total', 'total' => 1950]);
+        $this->assertSame(['suburb', 'inside'], Order::orderBy('id')->pluck('zone')->all());
+    }
+
     public function test_not_enough_stock_or_not_for_sale_is_refused(): void
     {
         $this->order(quantity: 6)->assertUnprocessable()

@@ -15,7 +15,7 @@ export const LEGAL = {
     path: '/privacy-policy',
     title: 'Privacy Policy',
     short: 'Privacy',
-    updated: UPDATED,
+    updated: '28 December 2026',
     intro: `This policy explains what information ${BRAND} collects when you visit our website or place an order, why we need it, and the choices you have.`,
     glance: [
       'We collect only what we need to confirm and deliver your order.',
@@ -41,6 +41,7 @@ export const LEGAL = {
             list: [
               'Your full name and mobile number.',
               'Your email address, if you choose to give it.',
+              'Your email address, if you join our newsletter. We use it only to send you news and offers. Contact us any time and we will remove it.',
               'Your delivery address: district, area and full address.',
               'Any note you add to your order, such as a preferred delivery time.',
               'Messages, calls and photos you send us by phone, WhatsApp, Facebook or email, for example when you report a damaged item.',

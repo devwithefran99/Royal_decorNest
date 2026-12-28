@@ -44,6 +44,11 @@ return [
             'heading' => 'Contact Royal DecorNest',
             'description' => 'Questions about a product, an order or a bulk gift? Call or WhatsApp 01335-688855, or visit Royal DecorNest in South Mugda, Dhaka 1214.',
         ],
+        '/track' => [
+            'title' => 'Track Your Order | Royal DecorNest',
+            'heading' => 'Track your order',
+            'description' => 'See where your Royal DecorNest order is. Enter your order number and mobile number; no account needed.',
+        ],
         '/privacy-policy' => [
             'title' => 'Privacy Policy | Royal DecorNest',
             'heading' => 'Privacy Policy',

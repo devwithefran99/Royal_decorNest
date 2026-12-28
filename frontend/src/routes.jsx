@@ -11,6 +11,7 @@ const ProductDetail = lazy(() => import('./pages/ProductDetail'))
 const Cart = lazy(() => import('./pages/Cart'))
 const Checkout = lazy(() => import('./pages/Checkout'))
 const OrderSuccess = lazy(() => import('./pages/OrderSuccess'))
+const TrackOrder = lazy(() => import('./pages/TrackOrder'))
 const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Account = lazy(() => import('./pages/Account'))
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
       { path: '/cart', element: page(Cart) },
       { path: '/checkout', element: page(Checkout) },
       { path: '/order/:number', element: page(OrderSuccess) },
+      { path: '/track', element: page(TrackOrder) },
       { path: '/about', element: page(About) },
       { path: '/contact', element: page(Contact) },
       { path: '/account', element: page(Account) },

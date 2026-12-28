@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { LuMapPin as MapPin, LuPencil as Pencil, LuPlus as Plus } from 'react-icons/lu'
 import Button from '../../components/ui/Button'
-import { DISTRICTS } from '../../lib/districts'
+import ThanaSelect from '../../components/ui/ThanaSelect'
+import { DISTRICTS_EN, startDistrict } from '../../lib/districts'
+import { findThana } from '../../lib/thanas'
 import { useAuth } from '../../store/authStore'
 import { EditButton, Field, FormError, Panel, SavedNote } from './parts'
 import { useSave } from './useSave'
@@ -54,14 +56,16 @@ export default function AddressSection({ customer }) {
 function AddressForm({ customer, onClose }) {
   const updateAddress = useAuth((s) => s.updateAddress)
   const { busy, errors, formError, save, clearError } = useSave()
-  const [form, setForm] = useState({ district: customer.district || 'Dhaka', area: customer.area ?? '', address: customer.address ?? '' })
+  const [form, setForm] = useState({ district: startDistrict(customer.district), area: findThana(customer.district, customer.area), address: customer.address ?? '' })
+
+  function change(changes) {
+    setForm((f) => ({ ...f, ...changes }))
+    Object.keys(changes).forEach(clearError)
+  }
 
   const input = (key) => ({
     value: form[key],
-    onChange: (e) => {
-      setForm((f) => ({ ...f, [key]: e.target.value }))
-      clearError(key)
-    },
+    onChange: (e) => change({ [key]: e.target.value }),
     'aria-invalid': !!errors[key],
   })
 
@@ -77,12 +81,13 @@ function AddressForm({ customer, onClose }) {
   return (
     <form onSubmit={submit} noValidate className="grid gap-5 sm:grid-cols-2">
       <Field label="District" error={errors.district}>
-        <select className="input" {...input('district')}>
-          {DISTRICTS.map(([value]) => <option key={value} value={value}>{value}</option>)}
+        <select className="input" {...input('district')} onChange={(e) => change({ district: e.target.value, area: '' })}>
+          {!form.district && <option value="">Choose your district</option>}
+          {DISTRICTS_EN.map((value) => <option key={value}>{value}</option>)}
         </select>
       </Field>
-      <Field label="Area / thana" error={errors.area}>
-        <input className="input" autoComplete="address-level2" placeholder="e.g. Mugda" {...input('area')} />
+      <Field label="Thana / upazila" error={errors.area}>
+        <ThanaSelect district={form.district} value={form.area} onChange={(area) => change({ area })} invalid={!!errors.area} />
       </Field>
       <Field label="Full address" error={errors.address} className="sm:col-span-2">
         <textarea className="input min-h-28" autoComplete="street-address" maxLength={500} placeholder="House, road and a nearby landmark" {...input('address')} />

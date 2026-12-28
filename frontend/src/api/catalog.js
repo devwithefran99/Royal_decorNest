@@ -5,17 +5,24 @@ import { api } from './client'
 
 let products = []
 let categories = []
+let numbers = {}
 let loaded = false
 
 export async function loadCatalog() {
   const data = await api('/catalog', { timeout: 15000 })
   categories = data.categories // { slug, name, tagline, icon, subcategories }; before the products, which use them
   products = data.products.map(toProduct)
+  numbers = data.numbers ?? {}
   loaded = true
 }
 
 export function catalogLoaded() {
   return loaded
+}
+
+/** { followers, products, rating }: texts like "230K+" from the admin. A missing one is not shown. */
+export function getShopNumbers() {
+  return numbers
 }
 
 function toProduct(p) {

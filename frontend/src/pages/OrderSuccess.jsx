@@ -37,7 +37,8 @@ export default function OrderSuccess() {
         </div>
       )}
       <div className="mt-10 flex flex-wrap justify-center gap-4">
-        <Button to="/shop">আরও কেনাকাটা করুন</Button>
+        <Button to="/track" state={{ number, phone: state?.phone }}>অর্ডার ট্র্যাক করুন</Button>
+        <Button to="/shop" variant="outline">আরও কেনাকাটা করুন</Button>
         <Button variant="outline" onClick={() => window.open(`https://wa.me/${SHOP.phoneIntl}?text=Order%20${number}`, '_blank')}>
           WhatsApp এ জিজ্ঞেস করুন
         </Button>

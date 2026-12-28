@@ -1,8 +1,8 @@
-# Royal DecorNest — Frontend (Phase 1A)
+# Royal DecorNest — Frontend
 
 Premium React storefront: black-and-gold design, 3D animated hero, day/night mode,
-shop, product pages, cart and Cash on Delivery checkout. Uses sample products until
-the Laravel backend (Phase 1B) is ready.
+shop, product pages, cart, Cash on Delivery checkout, order tracking and customer accounts.
+Products, prices, stock and orders come from the Laravel backend in `../backend`.
 
 ## Run it on your computer
 
@@ -12,7 +12,7 @@ the Laravel backend (Phase 1B) is ready.
    ```
    npm install
    ```
-4. Start the site:
+4. Start the backend (`php artisan serve` in `backend/`, with MySQL running), then the site:
    ```
    npm run dev
    ```
@@ -43,15 +43,19 @@ Repeat step 3 after every change to the website. New products need nothing: they
 | `src/pages/` | One file per page (Home, Shop, ProductDetail, Cart, Checkout, …) |
 | `src/features/` | Page sections grouped by feature (home, catalog, cart) |
 | `src/components/` | Shared layout (Header, Footer) and UI pieces (Button, ProductArt, TiltCard) |
-| `src/data/catalog.js` | Sample products and categories (replaced by the API in Phase 1C) |
-| `src/api/catalog.js` | The only place pages get data from; switches to API calls later |
-| `src/lib/delivery.js` | Delivery rules: ৳80 inside Dhaka, ৳150 outside, free items, highest fee once |
+| `src/data/legal.js` | Words of the Privacy Policy and the Terms |
+| `src/api/catalog.js` | Products, categories and shop numbers from the backend (`GET /api/catalog`) |
+| `src/lib/delivery.js` | Delivery charge: ৳80 Dhaka city, ৳100 Dhaka suburbs, ৳150 other districts (same as `OrderService::DELIVERY`) |
+| `src/lib/districts.js` | The 64 districts |
+| `src/lib/thanas.js` | Thanas and upazilas of every district, and which ones are Dhaka suburbs |
 | `src/store/` | Cart and day/night theme state |
 | `src/index.css` | Brand colours, fonts and theme |
 
 ## Notes
 
-- Product pictures are placeholder illustrations. Real photos come with the product manager.
+- Product photos are uploaded in the admin. A product without one shows a drawing.
+- Followers, products and rating on the home page: admin → Content → Homepage Sections.
+- Newsletter emails are saved in admin → Marketing → Newsletter. Nothing sends emails to them yet.
 - The 3D scene loads after the page appears, pauses when scrolled away, and is skipped on
   slow phones, data-saver mode or "reduce motion", so the site stays fast.
 - To use your real logo, put it in `public/logo.svg` and update `src/components/ui/Logo.jsx`.

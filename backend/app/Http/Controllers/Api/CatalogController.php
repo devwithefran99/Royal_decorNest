@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 
 /** Everything the website sells. Fields are picked one by one, so nothing private slips out. */
@@ -27,6 +28,8 @@ class CatalogController extends Controller
                 'subcategories' => $category->subcategories->map->only(['slug', 'name']),
             ]),
             'products' => $products->map($this->product(...)),
+            // Followers, products and rating, as staff typed them; {} when all are empty
+            'numbers' => (object) array_filter(Setting::numbers(), filled(...)),
         ]);
     }
 

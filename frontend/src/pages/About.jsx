@@ -14,17 +14,12 @@ import {
 import Reveal from '../components/ui/Reveal'
 import Button from '../components/ui/Button'
 import { slides } from '../features/home/HeroSlider'
+import { getShopNumbers } from '../api/catalog'
 import { SHOP } from '../lib/format'
+import { useCatalogReady } from '../lib/shopData'
 
 const ease = [0.22, 1, 0.36, 1]
 const [trio, crystalSet, lanterns] = slides
-
-const STATS = [
-  ['226K+', 'Facebook family'],
-  ['500+', 'Products'],
-  ['64', 'Districts we deliver to'],
-  ['COD', 'Pay at your door'],
-]
 
 const VALUES = [
   [Gem, 'Hand-picked', 'Every piece is chosen by our team for quality, finish and how it feels in a real home.'],
@@ -40,6 +35,7 @@ const STEPS = [
 ]
 
 export default function About() {
+  useCatalogReady() // the shop's numbers appear after a retry
   return (
     <>
       <Intro />
@@ -88,12 +84,20 @@ function Intro() {
 }
 
 function Stats() {
+  const { followers, products } = getShopNumbers()
+  const stats = [
+    [followers, 'Facebook family'],
+    [products, 'Products'],
+    ['64', 'Districts we deliver to'],
+    ['COD', 'Pay at your door'],
+  ].filter(([value]) => value)
+
   return (
     <section className="container-x">
       <Reveal>
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line lg:grid-cols-4">
-          {STATS.map(([value, label]) => (
-            <div key={label} className="flex flex-col-reverse bg-surface px-4 py-6 text-center sm:py-9">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+          {stats.map(([value, label]) => (
+            <div key={label} className="flex flex-col-reverse bg-surface max-lg:last:odd:col-span-2 px-4 py-6 text-center sm:py-9">
               <dt className="mt-1 text-xs text-muted sm:text-sm">{label}</dt>
               <dd className="font-display text-3xl text-gold-600 sm:text-5xl dark:text-gold-400">{value}</dd>
             </div>
@@ -105,6 +109,7 @@ function Stats() {
 }
 
 function Story() {
+  const { followers, products } = getShopNumbers()
   return (
     <section className="container-x grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-2 lg:gap-16">
       <Reveal className="grid grid-cols-5 gap-3 sm:gap-4">
@@ -122,10 +127,10 @@ function Story() {
         <h2 className="mt-3 font-display text-3xl leading-tight text-balance sm:text-5xl">A small Dhaka shop with a big family</h2>
         <p className="mt-5 leading-relaxed text-muted sm:mt-6">
           Royal DecorNest started with a simple idea: beautiful homes should not be hard to build. What began as a
-          Facebook page grew into a community of over 226,000 people who share our love for warm, elegant spaces.
+          Facebook page grew into a community of {followers} people who share our love for warm, elegant spaces.
         </p>
         <p className="mt-4 leading-relaxed text-muted">
-          Today we offer 500+ products across home decor, kitchen and gifts, delivered with Cash on Delivery to every
+          Today we offer {products} products across home decor, kitchen and gifts, delivered with Cash on Delivery to every
           district in Bangladesh.
         </p>
       </Reveal>

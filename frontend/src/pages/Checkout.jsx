@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { LuBanknote as Banknote, LuLock as Lock } from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import ProductArt from '../components/ui/ProductArt'
+import ThanaSelect from '../components/ui/ThanaSelect'
 import Button from '../components/ui/Button'
 import { useAuth } from '../store/authStore'
 import { cartSubtotal, isShort, optionText, useCart } from '../store/cartStore'
@@ -11,7 +12,8 @@ import { api } from '../api/client'
 import { DEFAULT_FEES, ZONES } from '../lib/delivery'
 import { newKey } from '../lib/newKey'
 import { refreshShop } from '../lib/shopData'
-import { DISTRICTS } from '../lib/districts'
+import { DISTRICTS, startDistrict } from '../lib/districts'
+import { findThana, SUBURBS } from '../lib/thanas'
 import { formatPriceBn, isValidBdPhone, SHOP, toBnDigits, toEnDigits } from '../lib/format'
 
 // Bangla text for the delivery zones in src/lib/delivery.js
@@ -29,16 +31,14 @@ export default function Checkout() {
   const [form, setForm] = useState({
     name: customer?.name ?? '',
     phone: customer?.phone ?? '',
-    district: customer?.district || 'Dhaka',
-    area: customer?.area ?? '',
+    district: startDistrict(customer?.district),
+    area: findThana(customer?.district, customer?.area),
     address: customer?.address ?? '',
     note: '',
   })
-  // The district decides the zone. Only within Dhaka can the customer choose:
-  // the city, or a suburb such as Savar.
-  const [dhakaZone, setDhakaZone] = useState('inside')
-  const inDhaka = form.district === 'Dhaka'
-  const zone = inDhaka ? dhakaZone : 'outside'
+  // The district and thana decide the delivery charge; there is nothing to choose
+  const dhakaZone = SUBURBS.includes(form.area) ? 'suburb' : 'inside'
+  const zone = form.district === 'Dhaka' ? dhakaZone : 'outside'
   const [errors, setErrors] = useState({})
   const [placing, setPlacing] = useState(false)
   const [problem, setProblem] = useState('') // why the order was not placed
@@ -62,13 +62,20 @@ export default function Checkout() {
     )
   }
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+  /** Changes some fields and takes away their error messages. */
+  function change(changes) {
+    setForm({ ...form, ...changes })
+    setErrors((old) => Object.fromEntries(Object.entries(old).filter(([k]) => !(k in changes))))
+  }
+
+  const set = (k) => (e) => change({ [k]: e.target.value })
 
   function validate() {
     const e = {}
     if (form.name.trim().length < 2) e.name = 'আপনার পুরো নাম লিখুন'
     if (!isValidBdPhone(form.phone)) e.phone = 'সঠিক মোবাইল নম্বর দিন, যেমন ০১৭১২৩৪৫৬৭৮'
-    if (form.area.trim().length < 2) e.area = 'আপনার এলাকা বা থানার নাম লিখুন'
+    if (!form.district) e.district = 'আপনার জেলা বেছে নিন'
+    if (form.area.trim().length < 2) e.area = 'আপনার থানা বেছে নিন'
     if (form.address.trim().length < 6) e.address = 'বাসা, রোড ও কাছের কোনো চিহ্ন লিখুন'
     setErrors(e)
     return Object.keys(e).length === 0
@@ -143,13 +150,14 @@ export default function Checkout() {
           <fieldset>
             <legend className="font-display text-2xl">ডেলিভারি ঠিকানা</legend>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Field label="জেলা">
-                <select className="input" value={form.district} onChange={set('district')}>
+              <Field label="জেলা" error={errors.district}>
+                <select className="input" value={form.district} onChange={(e) => change({ district: e.target.value, area: '' })}>
+                  {!form.district && <option value="">জেলা বেছে নিন</option>}
                   {DISTRICTS.map(([value, bn]) => <option key={value} value={value}>{bn}</option>)}
                 </select>
               </Field>
-              <Field label="এলাকা / থানা" error={errors.area}>
-                <input className="input" value={form.area} onChange={set('area')} maxLength={100} placeholder="যেমন: মুগদা" />
+              <Field label="থানা / উপজেলা" error={errors.area}>
+                <ThanaSelect lang="bn" district={form.district} value={form.area} onChange={(area) => change({ area })} invalid={!!errors.area} />
               </Field>
               <Field label="পুরো ঠিকানা" error={errors.address} className="sm:col-span-2">
                 <textarea className="input min-h-24" value={form.address} onChange={set('address')} maxLength={500} placeholder="বাসা নং, রোড, কাছের পরিচিত জায়গা" />
@@ -165,22 +173,21 @@ export default function Checkout() {
             <div className="mt-5 grid gap-3">
               {ZONES.map((z) => {
                 const fee = DEFAULT_FEES[z.id]
-                const disabled = (z.id === 'outside') === inDhaka
                 return (
-                  <label
+                  <div
                     key={z.id}
-                    className={`flex items-center justify-between gap-4 rounded-2xl border p-5 transition ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'} ${
-                      zone === z.id ? 'border-gold-400 bg-gold-400/10' : `border-line ${disabled ? '' : 'hover:border-gold-400/60'}`
+                    aria-current={zone === z.id || undefined}
+                    className={`flex items-center justify-between gap-4 rounded-2xl border p-5 transition ${
+                      zone === z.id ? 'border-gold-400 bg-gold-400/10' : 'border-line opacity-40'
                     }`}
                   >
                     <span>
-                      <input type="radio" name="zone" value={z.id} checked={zone === z.id} disabled={disabled} onChange={() => setDhakaZone(z.id)} className="sr-only" />
                       <span className="block font-medium">{ZONE_BN[z.id].name}</span>
                       {ZONE_BN[z.id].places && <span className="block text-sm text-muted">{ZONE_BN[z.id].places}</span>}
                       <span className="text-xs text-muted">{toBnDigits(z.eta.replace('days', 'দিন'))}</span>
                     </span>
                     <span className="font-semibold">{formatPriceBn(fee)}</span>
-                  </label>
+                  </div>
                 )
               })}
             </div>

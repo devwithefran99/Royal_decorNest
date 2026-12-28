@@ -4,17 +4,15 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   LuChevronDown as ChevronDown,
   LuMessageCircle as MessageCircle,
-  LuMoon as Moon,
   LuPhone as Phone,
   LuShoppingBag as ShoppingBag,
-  LuSun as Sun,
+  LuTruck as Truck,
   LuUser as User,
   LuX as X,
 } from 'react-icons/lu'
 import Logo from '../ui/Logo'
 import { isActive, useNav } from './navConfig'
 import { SHOP } from '../../lib/format'
-import { useTheme } from '../../store/themeStore'
 import { cartCount, useCart } from '../../store/cartStore'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -23,7 +21,6 @@ const ease = [0.22, 1, 0.36, 1]
 export default function MobileSidebar({ open, onClose }) {
   const { pathname } = useLocation()
   const nav = useNav()
-  const { dark, toggle } = useTheme()
   const count = cartCount(useCart((s) => s.items))
   const openCart = useCart((s) => s.open)
   const [expanded, setExpanded] = useState(null)
@@ -161,7 +158,7 @@ export default function MobileSidebar({ open, onClose }) {
                   }}
                 />
                 <QuickAction icon={<User size={18} />} label="Account" to="/account" onClick={onClose} />
-                <QuickAction icon={dark ? <Sun size={18} /> : <Moon size={18} />} label={dark ? 'Day' : 'Night'} onClick={toggle} />
+                <QuickAction icon={<Truck size={18} />} label="Track order" to="/track" onClick={onClose} />
               </motion.div>
             </nav>
 

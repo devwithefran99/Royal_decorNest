@@ -102,7 +102,7 @@ export default function Hero() {
               ))}
             </div>
             <span>
-              Loved by <strong className="text-fg">226K+</strong> followers
+              Loved by <strong className="text-fg">230K+</strong> followers
             </span>
           </motion.div>
         </motion.div>
