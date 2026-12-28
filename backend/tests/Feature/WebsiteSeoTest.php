@@ -187,4 +187,10 @@ class WebsiteSeoTest extends TestCase
         ]);
         $this->getJson('/api/seo?path=/nothing')->assertOk()->assertJsonPath('index', false);
     }
+
+    public function test_only_the_home_page_loads_the_first_slide_early(): void
+    {
+        $this->get('/')->assertOk()->assertSee('<link rel="preload" as="image" href="/storage/hero/crystal-gold-candleholder-trio.webp">', false);
+        $this->get('/shop')->assertOk()->assertDontSee('rel="preload"', false);
+    }
 }

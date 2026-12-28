@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\HeroSlide;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
@@ -28,6 +29,7 @@ class CatalogController extends Controller
                 'subcategories' => $category->subcategories->map->only(['slug', 'name']),
             ]),
             'products' => $products->map($this->product(...)),
+            'hero' => HeroSlide::forWebsite(),
             // Followers, products and rating, as staff typed them; {} when all are empty
             'numbers' => (object) array_filter(Setting::numbers(), filled(...)),
         ]);

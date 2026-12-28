@@ -6,6 +6,7 @@ import { api } from './client'
 let products = []
 let categories = []
 let numbers = {}
+let heroSlides = []
 let loaded = false
 
 export async function loadCatalog() {
@@ -13,6 +14,7 @@ export async function loadCatalog() {
   categories = data.categories // { slug, name, tagline, icon, subcategories }; before the products, which use them
   products = data.products.map(toProduct)
   numbers = data.numbers ?? {}
+  heroSlides = (data.hero ?? []).map(({ image, ...slide }) => ({ ...slide, src: image }))
   loaded = true
 }
 
@@ -23,6 +25,11 @@ export function catalogLoaded() {
 /** { followers, products, rating }: texts like "230K+" from the admin. A missing one is not shown. */
 export function getShopNumbers() {
   return numbers
+}
+
+/** The home page's big slides from the admin, in the same shape as builtInSlides (HeroSlider.jsx). */
+export function getHeroSlides() {
+  return heroSlides
 }
 
 function toProduct(p) {

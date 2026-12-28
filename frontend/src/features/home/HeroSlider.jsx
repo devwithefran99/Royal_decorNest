@@ -5,7 +5,8 @@ import { LuArrowRight as ArrowRight } from 'react-icons/lu'
 
 const SLIDE_MS = 2500
 
-export const slides = [
+/** Shown when the admin has no slides or the shop cannot be reached. The About page uses these photos too. */
+export const builtInSlides = [
   {
     file: 'Crystal Gold Candleholder Trio.webp',
     name: 'Crystal Gold Candleholder Trio',
@@ -30,12 +31,12 @@ export const slides = [
     headline: ['Golden', 'lantern light', 'for every', 'corner'],
     text: 'Ornate golden lanterns that bring a soft, royal glow to your living room, bedroom or balcony.',
   },
-].map((s) => ({ ...s, src: `/Image/${encodeURIComponent(s.file)}` }))
+].map(({ file, ...s }) => ({ ...s, src: `/Image/${encodeURIComponent(file)}`, link: '/shop', button: 'Explore the collection' }))
 
 const ease = [0.22, 1, 0.36, 1]
 
 /** Controlled by Hero, so the text on the left changes with the image. */
-export default function HeroSlider({ active = true, index, onChange }) {
+export default function HeroSlider({ slides, active = true, index, onChange }) {
   const reduce = useReducedMotion()
   const setIndex = onChange
   const [tabVisible, setTabVisible] = useState(true)
@@ -46,7 +47,7 @@ export default function HeroSlider({ active = true, index, onChange }) {
       const img = new Image()
       img.src = s.src
     })
-  }, [])
+  }, [slides])
 
   useEffect(() => {
     const onVis = () => setTabVisible(!document.hidden)
@@ -55,12 +56,12 @@ export default function HeroSlider({ active = true, index, onChange }) {
   }, [])
 
   // Advance every 2.5 s; `index` in deps resets the timer after a manual jump.
-  const running = active && tabVisible
+  const running = active && tabVisible && slides.length > 1
   useEffect(() => {
     if (!running) return
     const id = setTimeout(() => setIndex((index + 1) % slides.length), SLIDE_MS)
     return () => clearTimeout(id)
-  }, [index, running, setIndex])
+  }, [index, running, setIndex, slides.length])
 
   const slide = slides[index]
 
@@ -157,12 +158,12 @@ export default function HeroSlider({ active = true, index, onChange }) {
               {slide.name}
             </motion.p>
           </AnimatePresence>
-          <Link to="/shop" className="mt-1 inline-flex items-center gap-1 text-xs text-gold-500 hover:text-gold-400 dark:text-gold-400">
+          <Link to={slide.link} className="mt-1 inline-flex items-center gap-1 text-xs text-gold-500 hover:text-gold-400 dark:text-gold-400">
             Shop now <ArrowRight size={12} />
           </Link>
         </div>
         <div className="flex shrink-0 gap-2">
-          {slides.map((s, i) => (
+          {slides.length > 1 && slides.map((s, i) => (
             <button
               key={s.src}
               type="button"

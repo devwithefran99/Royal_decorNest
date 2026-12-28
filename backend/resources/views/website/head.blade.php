@@ -18,6 +18,9 @@
 <meta property="product:availability" content="{{ $page['in_stock'] ? 'in stock' : 'out of stock' }}">
 @endif
 <meta name="twitter:card" content="summary_large_image">
+@if ($preload)
+<link rel="preload" as="image" href="{{ $preload }}">
+@endif
 @if ($page['schema'])
 <script type="application/ld+json">{!! json_encode(['@'.'context' => 'https://schema.org', '@'.'graph' => $page['schema']], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
 @endif

@@ -16,9 +16,6 @@
   window.__rdReady = new Promise(function (r) { resolveReady = r })
   root.classList.add('rdp-lock')
 
-  // Warm the cache for the first hero image so it does not pop in after the reveal.
-  if (location.pathname === '/') new Image().src = '/Image/' + encodeURIComponent('Crystal Gold Candleholder Trio.webp')
-
   var fill = el.querySelector('.rdp-fill')
   var pct = el.querySelector('.rdp-pct')
   var shown = 0

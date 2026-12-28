@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HeroSlide;
 use App\Services\Seo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +34,12 @@ class WebsiteController extends Controller
         abort_if(str_contains(basename($request->path()), '.') || ! is_file($file), 404);
 
         $page = $this->find($request, $request->path());
-        $head = view('website.head', ['page' => $page, 'brand' => config('seo.brand')])->render();
+        $head = view('website.head', [
+            'page' => $page,
+            'brand' => config('seo.brand'),
+            // The first big photo of the home page, so it is there when the page opens
+            'preload' => $request->path() === '/' ? HeroSlide::shown()->first()?->photoUrl() : null,
+        ])->render();
         $body = view('website.body', ['page' => $page, 'categories' => $this->seo->categories()])->render();
 
         $html = preg_replace(['~<title>.*?</title>~s', '~<meta\s+name="description"[^>]*>~'], '', file_get_contents($file));

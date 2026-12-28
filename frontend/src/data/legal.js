@@ -8,7 +8,7 @@ import { DEFAULT_FEES, ZONES } from '../lib/delivery'
 import { formatPrice, SHOP } from '../lib/format'
 
 const BRAND = 'Royal DecorNest'
-const UPDATED = '21 December 2026'
+const UPDATED = '28 December 2026'
 
 export const LEGAL = {
   privacy: {
@@ -75,7 +75,8 @@ export const LEGAL = {
         id: 'payments',
         title: 'Payments',
         body: [
-          'At the moment we accept Cash on Delivery only. You pay the delivery rider when your parcel arrives, so we do not collect or store any card, bank or mobile banking details on our website.',
+          'We accept Cash on Delivery, and our website does not collect or store any card, bank or mobile banking details.',
+          'Some orders need a part payment in advance (see our Terms & Conditions). We arrange it with you by phone, and keep a record of the payment, such as the amount and transaction number, with your order.',
           'If we add online payment in the future, payments will be processed by a licensed payment gateway. Your card or mobile banking details will go directly to that provider, and we will update this policy before the change.',
         ],
       },
@@ -175,6 +176,7 @@ export const LEGAL = {
     glance: [
       'Your order is confirmed only after our team calls you.',
       'You pay Cash on Delivery, including the delivery charge.',
+      'Orders over ৳5,000 and fragile items, such as table lamps and glass pieces, need a part payment in advance.',
       'Check your parcel in front of the rider. Once the rider has left, we cannot replace or exchange a damaged or wrong item.',
       'Unused items in original packaging can be returned within 3 days.',
     ],
@@ -246,7 +248,15 @@ export const LEGAL = {
         id: 'payment',
         title: 'Payment',
         body: [
-          'We currently accept Cash on Delivery only. Please pay the full order amount, including the delivery charge, to the rider when your parcel arrives. Please keep the exact amount ready if you can.',
+          'We accept Cash on Delivery. Please pay the order amount, including the delivery charge, to the rider when your parcel arrives. Please keep the exact amount ready if you can.',
+          'We ask for part of the payment in advance when:',
+          {
+            list: [
+              'Your order is over ৳5,000.',
+              'Your order has fragile or delicate items, such as table lamps, glass sceneries and other glass pieces, whatever the order amount.',
+            ],
+          },
+          { note: 'When we call to confirm your order, we will tell you how much to pay in advance and how to pay it. We ship the order after we receive the advance. You pay the rest to the rider on delivery.' },
           'Online payment will be added later. These terms will be updated when it is.',
         ],
       },

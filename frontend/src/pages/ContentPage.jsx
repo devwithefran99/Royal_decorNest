@@ -8,7 +8,7 @@ const PAGES = {
   faq: {
     title: 'Frequently asked questions',
     sections: [
-      ['How do I pay?', 'We accept Cash on Delivery everywhere in Bangladesh. Pay the delivery rider when your order arrives. Online payment is coming soon.'],
+      ['How do I pay?', 'We accept Cash on Delivery everywhere in Bangladesh. Pay the delivery rider when your order arrives. Orders over ৳5,000 and fragile items, such as table lamps and glass pieces, need a part payment in advance. We tell you the amount when we call to confirm. Online payment is coming soon.'],
       ['How much is delivery?', '৳80 inside Dhaka city, ৳100 in the Dhaka suburbs (Savar, Keraniganj, Dhamrai, Dohar and Nawabganj), and ৳150 in all other districts, including Gazipur and Narayanganj.'],
       ['How long does delivery take?', 'Usually 1–2 days inside Dhaka city and 2–4 days outside.'],
       ['Do I need an account?', 'No. You can order as a guest with just your name, mobile number and address.'],

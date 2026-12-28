@@ -13,13 +13,13 @@ import {
 } from 'react-icons/lu'
 import Reveal from '../components/ui/Reveal'
 import Button from '../components/ui/Button'
-import { slides } from '../features/home/HeroSlider'
+import { builtInSlides } from '../features/home/HeroSlider'
 import { getShopNumbers } from '../api/catalog'
 import { SHOP } from '../lib/format'
 import { useCatalogReady } from '../lib/shopData'
 
 const ease = [0.22, 1, 0.36, 1]
-const [trio, crystalSet, lanterns] = slides
+const [trio, crystalSet, lanterns] = builtInSlides
 
 const VALUES = [
   [Gem, 'Hand-picked', 'Every piece is chosen by our team for quality, finish and how it feels in a real home.'],
