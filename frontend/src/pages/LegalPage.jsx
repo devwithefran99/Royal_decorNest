@@ -24,10 +24,6 @@ export default function LegalPage({ doc }) {
   const words = data.sections.flatMap((s) => s.body).map(textOf).join(' ').split(/\s+/).length
   const minutes = Math.max(1, Math.round(words / 220))
 
-  useEffect(() => {
-    document.title = `${data.title} | Royal DecorNest`
-  }, [data.title])
-
   // Highlight the section being read in the table of contents.
   useEffect(() => {
     const els = data.sections.map((s) => document.getElementById(s.id)).filter(Boolean)

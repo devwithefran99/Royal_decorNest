@@ -133,6 +133,8 @@
             </div>
         @endif
 
+        @include('filament.tickets.of-order', ['order' => $record])
+
         <p class="rd-od-by">
             {{ $record->is_manual ? 'Entered by ' . ($record->admin?->name ?? 'staff') : 'Ordered by the customer' }}
         </p>

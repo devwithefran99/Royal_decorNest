@@ -638,6 +638,42 @@
     @apply mt-4 text-xs;
 }
 
+/* ---------- Support ticket, with the order page's cards ---------- */
+.rd-tk-text {
+    @apply mt-3 text-base leading-relaxed break-words whitespace-pre-line;
+    color: var(--rd-heading);
+}
+
+.rd-tk-photos {
+    @apply mt-4 grid grid-cols-4 gap-2;
+
+    & img {
+        @apply aspect-square w-full rounded-lg object-cover;
+    }
+}
+
+.rd-tk-order {
+    @apply flex min-h-11 items-center justify-between gap-3 rounded-lg p-3 text-sm;
+    color: var(--rd-heading);
+    background: color-mix(in oklab, var(--rd-text) 10%, transparent);
+
+    & > span:first-child {
+        @apply min-w-0 break-words;
+    }
+}
+
+.rd-tk-note {
+    @apply py-3 first-of-type:pt-0;
+
+    & + & {
+        border-top: 1px solid color-mix(in oklab, var(--rd-text) 18%, transparent);
+    }
+
+    & .rd-tk-text {
+        @apply mt-1 text-sm;
+    }
+}
+
 /* Phones: the next step is always under the thumb */
 @media (width < 40rem) {
     .rd-order-page:has(.fi-header .fi-ac .fi-btn) {
@@ -649,6 +685,23 @@
         padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
         background: var(--rd-card);
         box-shadow: 0 -0.25rem 1rem 0 rgb(0 0 0 / 0.2);
+    }
+
+    /* A ticket has three buttons: one row, without icons */
+    .rd-ticket-page .fi-header .fi-ac:has(.fi-btn) {
+        @apply grid grid-cols-3 gap-2;
+
+        & .fi-btn {
+            @apply min-h-11 w-full px-2 whitespace-nowrap;
+        }
+
+        & > * {
+            grid-column: auto !important;
+        }
+
+        & .fi-btn > .fi-icon {
+            @apply hidden;
+        }
     }
 }
 

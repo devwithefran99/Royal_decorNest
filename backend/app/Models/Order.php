@@ -27,6 +27,11 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class)->latest('id');
+    }
+
     public function channel(): BelongsTo
     {
         return $this->belongsTo(SalesChannel::class, 'sales_channel_id');

@@ -82,7 +82,7 @@ function ProductView({ product }) {
             <div ref={gallery}>
               <TiltCard className="overflow-hidden rounded-3xl border border-line bg-ink" max={5}>
                 <motion.div key={view} initial={{ opacity: 0.4, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
-                  <ProductArt image={images[view]} art={product.art} label={product.name} className="aspect-square w-full" />
+                  <ProductArt image={images[view]} art={product.art} label={category ? `${product.name}, ${category.name}` : product.name} className="aspect-square w-full" />
                 </motion.div>
               </TiltCard>
             </div>

@@ -57,12 +57,15 @@ export default function Shop() {
   const lowest = scope.length ? Math.min(...scope.map(finalPrice)) : 0
   const saleCount = scope.filter((p) => p.salePrice && p.salePrice < p.price).length
 
-  function setParam(key, value) {
+  function withParam(key, value) {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
-    setParams(next, { replace: true })
+    return next
   }
+  const setParam = (key, value) => setParams(withParam(key, value), { replace: true })
+  // Types are real links, so Google finds their pages
+  const typeLink = (sub) => ({ search: withParam('sub', sub).toString() })
   function clearFilters() {
     const next = new URLSearchParams()
     if (q) next.set('q', q)
@@ -148,20 +151,20 @@ export default function Shop() {
 
         {category?.subcategories.length > 0 && (
           <div className="no-scrollbar -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:px-0">
-            <button type="button" onClick={() => setParam('sub', '')} className={pill(!sub)}>
+            <Link to={typeLink('')} replace className={pill(!sub)}>
               All {category.name} {count(!sub, countProducts({ category: slug }))}
-            </button>
+            </Link>
             {category.subcategories.map((s) => {
               const n = countProducts({ category: slug, sub: s.slug })
               return (
-                <button
+                <Link
                   key={s.slug}
-                  type="button"
-                  onClick={() => setParam('sub', s.slug)}
+                  to={typeLink(s.slug)}
+                  replace
                   className={`${pill(sub?.slug === s.slug)} ${n === 0 ? 'opacity-50' : ''}`}
                 >
                   {s.name} {count(sub?.slug === s.slug, n)}
-                </button>
+                </Link>
               )
             })}
           </div>

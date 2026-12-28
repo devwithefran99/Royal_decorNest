@@ -27,6 +27,7 @@ export function isValidBdPhone(value) {
   return /^(?:\+?88)?01[3-9]\d{8}$/.test(toEnDigits(value).replace(/[\s-]/g, ''))
 }
 
+// Also in backend/config/seo.php, for Google
 export const SHOP = {
   phone: '01335-688855',
   phoneIntl: '8801335688855',

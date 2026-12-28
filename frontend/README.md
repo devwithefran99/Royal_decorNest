@@ -20,6 +20,22 @@ the Laravel backend (Phase 1B) is ready.
 
 To make a production build: `npm run build` (output goes to `dist/`).
 
+## Put it live
+
+Laravel sends the website, so every page reaches Google and Facebook with its own title, price and photo
+(`backend/app/Services/Seo.php`, words in `backend/config/seo.php`).
+
+1. In the live `backend/.env`: `APP_ENV=production` and `FRONTEND_URL=https://your-domain` (the exact address
+   customers use, with or without `www`). With any other `APP_ENV`, Google is told to stay away.
+2. Point the domain at `backend/public`, and send `http` and the other `www` form to that one address.
+3. `npm run build`, then copy everything in `dist/` **except `index.html`** into `backend/public/`.
+   Keep `index.html` in `frontend/dist/`, or set `WEBSITE_INDEX` in `.env` to its full path.
+4. Check `/robots.txt`, `/sitemap.xml` and one product page (View source shows its name in `<title>`).
+5. Add the site in Google Search Console and submit `/sitemap.xml`. Test a product link in
+   Facebook's Sharing Debugger and Google's Rich Results Test.
+
+Repeat step 3 after every change to the website. New products need nothing: they appear by themselves.
+
 ## Where things are
 
 | Folder | What's inside |

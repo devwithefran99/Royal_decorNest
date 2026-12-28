@@ -7,11 +7,13 @@ import BottomNav from './BottomNav'
 import CartDrawer from '../../features/cart/CartDrawer'
 import FlyToCart from '../../features/cart/FlyToCart'
 import QuickView from '../../features/catalog/QuickView'
+import { useSeo } from '../../lib/useSeo'
 import { useOnProductPage } from '../../lib/useOnProductPage'
 import { useAuth } from '../../store/authStore'
 
 export default function Layout() {
   useSmoothScroll()
+  useSeo()
   const onProductPage = useOnProductPage()
   // Confirm a saved sign-in is still valid (signs out if the account was blocked)
   useEffect(() => {

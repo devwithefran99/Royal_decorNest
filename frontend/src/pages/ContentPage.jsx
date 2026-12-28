@@ -3,6 +3,7 @@ import PageHeader from '../components/ui/PageHeader'
 import NotFound from './NotFound'
 
 // Simple text pages. [guess] Draft wording; the owner should review before launch.
+// Google gets the same words from backend/config/seo.php: change both.
 const PAGES = {
   faq: {
     title: 'Frequently asked questions',

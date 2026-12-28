@@ -39,6 +39,7 @@ class ViewContactMessage extends ViewRecord
             ContactMessageActions::markReplied(),
             ActionGroup::make([
                 ContactMessageActions::email(),
+                ContactMessageActions::makeTicket(),
                 ContactMessageActions::note(),
                 ContactMessageActions::markNew(),
             ])->icon(Heroicon::EllipsisVertical)->label('More')->button()->color('gray'),

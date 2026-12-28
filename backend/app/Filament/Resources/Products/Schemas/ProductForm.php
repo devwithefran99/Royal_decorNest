@@ -2,8 +2,11 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Filament\Resources\ProductOptions\ProductOptionResource;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductOption;
+use App\Models\ProductVariant;
 use App\Models\Subcategory;
 use Closure;
 use Filament\Actions\Action;
@@ -160,8 +163,8 @@ class ProductForm
                         ->relationship()
                         ->columns(['default' => 2])
                         ->schema([
-                            TextInput::make('color')->label('Colour')->placeholder('e.g. Gold')->maxLength(50),
-                            TextInput::make('size')->placeholder('e.g. Small')->maxLength(50),
+                            self::option(ProductOption::COLOR, 'Colour'),
+                            self::option(ProductOption::SIZE, 'Size'),
                             TextInput::make('opening_stock')
                                 ->label('How many now')
                                 ->numeric()->integer()->minValue(0)->maxValue(100000)
@@ -196,6 +199,20 @@ class ProductForm
                         }),
                 ]),
         ]);
+    }
+
+    /** Chosen from Catalog → Attributes; the "+" adds a missing one to that list. */
+    private static function option(string $type, string $label): Select
+    {
+        return Select::make($type)
+            ->label($label)
+            ->placeholder('None')
+            ->columnSpan(['default' => 2, 'sm' => 1]) // too narrow side by side on phones
+            ->options(fn (?Model $record): array => ProductOption::options($type, $record instanceof ProductVariant ? $record->{$type} : null))
+            ->searchable()
+            ->createOptionForm([ProductOptionResource::nameInput($type)])
+            ->createOptionUsing(fn (array $data): string => ProductOption::create(['type' => $type, 'name' => $data['name']])->name)
+            ->createOptionAction(fn (Action $action): Action => $action->modalHeading('Add '.mb_strtolower($label)));
     }
 
     private static function photos(string $name): FileUpload

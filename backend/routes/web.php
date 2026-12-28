@@ -1,11 +1,15 @@
 <?php
 
+use App\Http\Controllers\WebsiteController;
 use Illuminate\Support\Facades\Route;
 
-// A shortcut for our own computers. On the live domain "/" is the customer
-// website (frontend/dist), so the admin address must never show there.
-Route::get('/', function () {
-    abort_if(app()->isProduction(), 404);
+// The customer website. No session: visitors and Google need no cookie here.
+Route::withoutMiddleware('web')->group(function () {
+    Route::get('/', [WebsiteController::class, 'home']);
+    Route::get('robots.txt', [WebsiteController::class, 'robots']);
+    Route::get('sitemap.xml', [WebsiteController::class, 'sitemap']);
 
-    return redirect(config('app.admin_path'));
+    // Every address nothing else uses
+    Route::fallback([WebsiteController::class, 'page'])
+        ->where('fallbackPlaceholder', '(?!(?:api|storage|livewire[^/]*)(?:/|$)).*');
 });

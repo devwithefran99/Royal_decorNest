@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ContactMessages;
 
+use App\Filament\Resources\SupportTickets\SupportTicketResource;
 use App\Models\ContactMessage;
 use App\Support\Phone;
 use Filament\Actions\Action;
@@ -67,6 +68,15 @@ class ContactMessageActions
                 Notification::make()->title('Moved back to New')->success()->send();
             })
             ->visible(fn (ContactMessage $record): bool => ! $record->isNew());
+    }
+
+    /** For a complaint that must be followed until it is solved. */
+    public static function makeTicket(): Action
+    {
+        return Action::make('makeTicket')
+            ->label('Make a ticket')
+            ->icon(Heroicon::OutlinedLifebuoy)
+            ->url(fn (ContactMessage $record): string => SupportTicketResource::getUrl('create', ['message' => $record->id]));
     }
 
     public static function note(): Action

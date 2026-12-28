@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /** The admin address comes from ADMIN_PATH, read while the app starts. */
 class AdminPathTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         $this->setPath('secret-door-9');
@@ -39,6 +42,8 @@ class AdminPathTest extends TestCase
         $this->get('/')->assertRedirect('/secret-door-9');
 
         $this->app->detectEnvironment(fn (): string => 'production');
-        $this->get('/')->assertNotFound()->assertDontSee('secret-door-9');
+        config(['seo.index_file' => base_path('../frontend/index.html')]);
+        $this->get('/')->assertOk()->assertSee('Royal DecorNest')->assertDontSee('secret-door-9');
+        $this->get('/admin')->assertNotFound()->assertDontSee('secret-door-9');
     }
 }

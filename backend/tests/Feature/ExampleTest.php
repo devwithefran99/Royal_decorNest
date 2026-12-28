@@ -15,6 +15,7 @@ class ExampleTest extends TestCase
     {
         $this->app->detectEnvironment(fn (): string => 'production');
 
+        config(['seo.index_file' => 'not-built']); // no website yet: an error, not the admin
         $this->get('/')->assertNotFound();
     }
 }

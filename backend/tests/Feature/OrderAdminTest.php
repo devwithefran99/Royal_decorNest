@@ -16,6 +16,7 @@ use App\Models\Admin;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductOption;
 use App\Models\ProductVariant;
 use App\Models\SalesChannel;
 use Filament\Facades\Filament;
@@ -193,10 +194,12 @@ class OrderAdminTest extends TestCase
 
     public function test_product_form_creates_variants_with_opening_stock(): void
     {
+        ProductOption::create(['type' => 'color', 'name' => 'Black']);
+        ProductOption::create(['type' => 'color', 'name' => 'White']);
         $undo = Repeater::fake();
         $form = ['name' => 'Lamp', 'price' => 900, 'variants' => [
             ['color' => 'Black', 'size' => '', 'opening_stock' => 4, 'low_stock_at' => 1],
-            ['color' => 'black ', 'size' => null, 'opening_stock' => 0, 'low_stock_at' => 1],
+            ['color' => 'Black', 'size' => null, 'opening_stock' => 0, 'low_stock_at' => 1],
         ]];
         Livewire::test(CreateProduct::class)->fillForm($form)->call('create')->assertHasFormErrors(['variants']);
 
