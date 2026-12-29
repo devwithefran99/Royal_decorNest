@@ -42,7 +42,7 @@ class CreateOrder extends CreateRecord
     protected function getFormActions(): array
     {
         return [
-            $this->getCreateFormAction()->label(fn (): string => $this->isShopSale() ? 'Complete sale' : 'Confirm order'),
+            $this->getCreateFormAction()->label('Confirm order'),
             Action::make('createPending')
                 ->label('Keep pending')
                 ->color('gray')

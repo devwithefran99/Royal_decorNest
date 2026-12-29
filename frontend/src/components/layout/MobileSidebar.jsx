@@ -11,6 +11,7 @@ import {
   LuX as X,
 } from 'react-icons/lu'
 import Logo from '../ui/Logo'
+import { SocialIcons } from '../ui/SocialLinks'
 import { isActive, useNav } from './navConfig'
 import { SHOP } from '../../lib/format'
 import { cartCount, useCart } from '../../store/cartStore'
@@ -179,6 +180,7 @@ export default function MobileSidebar({ open, onClose }) {
               >
                 <MessageCircle size={16} /> Order on WhatsApp
               </a>
+              <SocialIcons className="justify-center pt-1" />
             </motion.div>
           </motion.aside>
         </div>

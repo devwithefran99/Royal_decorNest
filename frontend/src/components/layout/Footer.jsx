@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { LuMail as Mail, LuMapPin as MapPin, LuPhone as Phone } from 'react-icons/lu'
 import Logo from '../ui/Logo'
+import { SocialIcons } from '../ui/SocialLinks'
 import { getCategories } from '../../api/catalog'
 import { SHOP } from '../../lib/format'
 import { useCatalogReady } from '../../lib/shopData'
@@ -65,6 +66,8 @@ export default function Footer() {
               <Mail size={16} className="mt-0.5 shrink-0 text-gold-400" /> Open every day
             </li>
           </ul>
+          <p className="mt-6 text-sm font-medium">Message or follow us</p>
+          <SocialIcons className="mt-3" />
         </div>
         {cols.map((c) => (
           <div key={c.title}>
@@ -83,15 +86,7 @@ export default function Footer() {
       </div>
       <div className="container-x relative flex flex-col items-center justify-between gap-4 border-t border-line py-6 text-xs text-muted sm:flex-row">
         <p>© {new Date().getFullYear()} Royal DecorNest. All rights reserved.</p>
-        <div className="flex items-center gap-5">
-          <a href={SHOP.facebook} target="_blank" rel="noreferrer" className="hover:text-gold-400">
-            Facebook
-          </a>
-          <a href={SHOP.tiktok} target="_blank" rel="noreferrer" className="hover:text-gold-400">
-            TikTok
-          </a>
-          <span>Cash on Delivery across Bangladesh</span>
-        </div>
+        <p>Cash on Delivery across Bangladesh</p>
       </div>
       <p className="relative pb-5 text-center text-[11px] text-muted/70">
         Developed by{' '}

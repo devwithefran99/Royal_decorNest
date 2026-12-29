@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
-import { LuMessageCircle as MessageCircle, LuShoppingBasket as ShoppingBasket } from 'react-icons/lu'
+import { LuShoppingBasket as ShoppingBasket } from 'react-icons/lu'
 import ProductArt from '../../components/ui/ProductArt'
 import { cartCount, cartSubtotal, useCart } from '../../store/cartStore'
 import { MOBILE_CART_ID, useFly } from '../../store/flyStore'
-import { formatPrice, SHOP } from '../../lib/format'
+import { formatPrice } from '../../lib/format'
+import ChatButton from './ChatButton'
 
 const CART_ID = 'floating-cart'
 const ease = [0.22, 1, 0.36, 1]
 
 /**
  * Desktop: tabs fixed to the middle of the right edge: the cart (basket, item
- * count and total) and WhatsApp under it. Phones: only a small round WhatsApp
+ * count and total) and the chat button under it. Phones: only a round chat
  * button above the bottom nav (the nav has its own cart), so nothing covers the
  * page text. Also the layer the "fly to cart" pictures travel on. The cart tab is
  * hidden on the cart and checkout pages, where the cart is already on screen.
@@ -29,30 +30,10 @@ export default function FlyToCart() {
         transition={{ duration: 0.6, ease, delay: 0.3 }}
       >
         {showCart && <CartTab />}
-        <a
-          href={`https://wa.me/${SHOP.phoneIntl}`}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Chat with us on WhatsApp"
-          className="grid h-[4.5rem] w-[4.5rem] place-items-center rounded-l-2xl bg-[#25d366] text-white shadow-[0_10px_30px_-8px_rgb(0_0_0/0.5)] transition-all duration-300 hover:w-20"
-        >
-          <MessageCircle size={30} />
-        </a>
+        <ChatButton tab />
       </motion.div>
 
-      {/* Phones: small WhatsApp bubble above the bottom nav */}
-      <motion.a
-        href={`https://wa.me/${SHOP.phoneIntl}`}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Chat with us on WhatsApp"
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 22, delay: 0.5 }}
-        className="fixed right-3 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-30 grid h-12 w-12 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_10px_25px_-6px_rgb(0_0_0/0.45)] ring-4 ring-bg/70 active:scale-95 lg:hidden"
-      >
-        <MessageCircle size={24} />
-      </motion.a>
+      <ChatButton />
       <Flights />
     </>
   )

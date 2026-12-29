@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Support\Phone;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,7 +21,16 @@ class Order extends Model
             'is_manual' => 'boolean',
             'confirmed_at' => 'datetime',
             'delivered_at' => 'datetime',
+            'advance' => 'integer',
+            'advance_method' => PaymentMethod::class,
+            'advance_at' => 'datetime',
         ];
+    }
+
+    /** What the rider takes from the customer. */
+    public function toCollect(): int
+    {
+        return $this->total - $this->advance;
     }
 
     /** For a visitor: both the order number and the mobile number must be right. */
@@ -63,5 +73,11 @@ class Order extends Model
     public function admin(): BelongsTo
     {
         return $this->belongsTo(Admin::class);
+    }
+
+    /** Who wrote down the advance. */
+    public function advanceAdmin(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'advance_admin_id');
     }
 }

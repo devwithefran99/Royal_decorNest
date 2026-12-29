@@ -412,7 +412,7 @@
 
 .fi-ta-record.rd-order-record {
     & .fi-ta-actions {
-        @apply flex-nowrap gap-2 px-3! pb-3 sm:px-5! md:w-56 md:shrink-0 md:justify-end md:ps-0! md:pb-0;
+        @apply flex-nowrap gap-2 px-3! pb-3 sm:px-5! md:w-68 md:shrink-0 md:justify-end md:ps-0! md:pb-0;
     }
 
     /* Phones: two big buttons side by side */
@@ -420,12 +420,16 @@
         & .fi-ta-actions .fi-btn {
             @apply min-h-11 flex-1;
         }
+
+        & .fi-ta-actions .fi-icon-btn {
+            @apply ms-auto size-11;
+        }
     }
 
     /* No buttons on finished orders: keep the columns in line with the others */
     @media (width >= 48rem) {
-        &:not(:has(.fi-ta-actions .fi-btn)) .fi-ta-record-content-ctn {
-            @apply pe-56;
+        &:not(:has(.fi-ta-actions :is(.fi-btn, .fi-icon-btn))) .fi-ta-record-content-ctn {
+            @apply pe-68;
         }
     }
 }
@@ -527,6 +531,15 @@
 
     & p {
         @apply min-w-0;
+    }
+}
+
+.rd-od-warning {
+    @apply text-danger-700 dark:text-danger-300;
+    border-color: currentColor;
+
+    & strong {
+        color: inherit;
     }
 }
 

@@ -42,6 +42,8 @@ class OrderTrackingController extends Controller
             'delivery_charge' => $order->delivery_charge,
             'discount' => $order->discount,
             'total' => $order->total,
+            'advance' => $order->advance,
+            'to_collect' => $order->toCollect(),
         ]]);
     }
 }

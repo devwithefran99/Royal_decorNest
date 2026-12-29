@@ -46,5 +46,8 @@
         @if ($record->is_manual)
             <x-filament::badge color="gray">Manual</x-filament::badge>
         @endif
+        @if ($record->advance > 0)
+            <x-filament::badge color="success">Advance ৳{{ number_format($record->advance) }}</x-filament::badge>
+        @endif
     </div>
 </div>

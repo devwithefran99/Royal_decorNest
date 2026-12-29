@@ -17,6 +17,23 @@ class ReviewShotTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_staff_drag_the_images_into_order(): void
+    {
+        Storage::fake('public');
+        Filament::setCurrentPanel('admin');
+        $this->actingAs(Admin::factory()->create(), 'admin');
+        [$a, $b, $c] = array_map(fn (string $name) => ReviewShot::create(['image' => "review-shots/{$name}.webp", 'source' => 'facebook']), ['a', 'b', 'c']);
+        $shown = fn (): array => array_map(fn (string $url): string => basename($url, '.webp'), $this->getJson('/api/catalog')->json('review_shots.*.image'));
+        $this->assertSame(['c', 'b', 'a'], $shown());
+
+        Livewire::test(ManageReviewShots::class)->call('reorderTable', [$b->id, $a->id, $c->id]);
+        $this->assertSame(['b', 'a', 'c'], $shown());
+
+        // A new one still comes first
+        ReviewShot::create(['image' => 'review-shots/d.webp', 'source' => 'tiktok']);
+        $this->assertSame(['d', 'b', 'a', 'c'], $shown());
+    }
+
     public function test_staff_upload_change_and_delete_images(): void
     {
         Storage::fake('public');

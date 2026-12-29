@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Schemas;
 
+use App\Enums\PaymentMethod;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\ProductVariant;
@@ -67,13 +68,14 @@ class OrderForm
                                 ->numeric()->integer()->minValue(1)->maxValue(10000)
                                 ->default(1)
                                 ->required()
-                                ->live(onBlur: true),
+                                ->live(debounce: 500),
                             TextInput::make('unit_price')
                                 ->label('Price each')
                                 ->numeric()->integer()->minValue(0)->maxValue(10000000)
                                 ->prefix('৳')
                                 ->required()
-                                ->live(onBlur: true),
+                                ->live(debounce: 500)
+                                ->helperText(self::lineTotal(...)),
                         ])
                         ->minItems(1)
                         ->defaultItems(1)
@@ -128,8 +130,38 @@ class OrderForm
                         ->prefix('৳')
                         ->default(OrderService::DELIVERY['inside'])
                         ->required()
-                        ->live(onBlur: true)
+                        ->live(debounce: 500)
                         ->hidden(self::isShop(...)),
+                ]),
+
+            Section::make('Advance')
+                ->compact()
+                ->description('Only if the customer already paid something.')
+                ->columns(['default' => 1, 'md' => 2])
+                ->hidden(self::isShop(...))
+                ->schema([
+                    TextInput::make('advance')
+                        ->label('Advance received')
+                        ->numeric()->integer()->minValue(0)
+                        ->maxValue(self::total(...))
+                        ->validationMessages(['max' => 'The advance cannot be more than the total.'])
+                        ->prefix('৳')
+                        ->live(debounce: 500)
+                        ->columnSpanFull(),
+                    ToggleButtons::make('advance_method')
+                        ->label('How did it come?')
+                        ->options(PaymentMethod::class)
+                        ->inline()
+                        ->live()
+                        ->required()
+                        ->visible(self::hasAdvance(...)),
+                    TextInput::make('advance_trx')
+                        ->label('Transaction number')
+                        ->helperText('Optional')
+                        ->maxLength(50)
+                        ->autocomplete(false)
+                        ->visible(fn (Get $get): bool => self::hasAdvance($get)
+                            && ! in_array($get('advance_method'), [PaymentMethod::Cash, PaymentMethod::Cash->value], true)),
                 ]),
 
             Section::make('Discount or note')
@@ -140,7 +172,7 @@ class OrderForm
                     TextInput::make('discount')
                         ->numeric()->integer()->minValue(0)
                         ->prefix('৳')
-                        ->live(onBlur: true),
+                        ->live(debounce: 500),
                     TextInput::make('note')->maxLength(500),
                 ]),
 
@@ -149,7 +181,10 @@ class OrderForm
                 ->schema([
                     TextEntry::make('total_preview')
                         ->label('Total to collect')
-                        ->state(fn (Get $get): string => '৳'.number_format(self::total($get)))
+                        ->state(fn (Get $get): string => '৳'.number_format(max(0, self::total($get) - self::advance($get))))
+                        ->helperText(fn (Get $get): ?string => self::hasAdvance($get)
+                            ? 'Total ৳'.number_format(self::total($get)).' − advance ৳'.number_format(self::advance($get))
+                            : null)
                         ->size(TextSize::Large)
                         ->weight(FontWeight::Bold),
                 ]),
@@ -227,6 +262,27 @@ class OrderForm
             $customer->isBlocked() => '⚠ Blocked customer'.($customer->block_reason ? ": {$customer->block_reason}" : ''),
             default => 'Known customer · '.$customer->orders()->count().' orders before',
         };
+    }
+
+    private static function advance(Get $get): int
+    {
+        return self::isShop($get) ? 0 : (int) $get('advance');
+    }
+
+    private static function hasAdvance(Get $get): bool
+    {
+        return self::advance($get) > 0;
+    }
+
+    /** Shown under the price when more than one is sold: "2 × ৳1,500 = ৳3,000". */
+    private static function lineTotal(Get $get): ?string
+    {
+        $quantity = (int) $get('quantity');
+        $price = (int) $get('unit_price');
+
+        return $quantity > 1 && $price > 0
+            ? "{$quantity} × ৳".number_format($price).' = ৳'.number_format($quantity * $price)
+            : null;
     }
 
     private static function total(Get $get): int

@@ -2,11 +2,11 @@ import { useState } from 'react'
 import {
   LuClock as Clock,
   LuMapPin as MapPin,
-  LuMessageCircle as MessageCircle,
   LuPhone as Phone,
 } from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import Button from '../components/ui/Button'
+import { SocialCards } from '../components/ui/SocialLinks'
 import { api } from '../api/client'
 import { useAuth } from '../store/authStore'
 import { isValidBdPhone, SHOP } from '../lib/format'
@@ -54,7 +54,6 @@ export default function Contact() {
 
   const cards = [
     [Phone, 'Call us', SHOP.phone, `tel:+${SHOP.phoneIntl}`],
-    [MessageCircle, 'WhatsApp', 'Chat with our team', `https://wa.me/${SHOP.phoneIntl}`],
     [MapPin, 'Visit', SHOP.address, null],
     [Clock, 'Hours', 'Open every day', null],
   ]
@@ -62,6 +61,9 @@ export default function Contact() {
   return (
     <>
       <PageHeader eyebrow="Contact" title="We’d love to hear from you" subtitle="Questions about a product, an order or a bulk gift? Send a message and we’ll reply quickly." />
+      <div className="container-x mb-8 sm:mb-12">
+        <SocialCards />
+      </div>
       <section className="container-x grid gap-12 lg:grid-cols-[1fr_1.2fr]">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
           {cards.map(([Icon, title, text, href]) => (

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SalesChannel;
@@ -54,7 +55,21 @@ class OrderTrackingTest extends TestCase
             'delivery_charge' => 80,
             'discount' => 50,
             'total' => 1830,
+            'advance' => 0,
+            'to_collect' => 1830,
         ]]);
+    }
+
+    public function test_an_advance_is_taken_off_but_its_transaction_number_stays_private(): void
+    {
+        app(OrderService::class)->recordAdvance($this->order, 500, PaymentMethod::Bkash, 'TRX9SECRET');
+
+        $this->track()->assertOk()
+            ->assertJsonPath('order.total', 1830)
+            ->assertJsonPath('order.advance', 500)
+            ->assertJsonPath('order.to_collect', 1330)
+            ->assertDontSee('TRX9SECRET')
+            ->assertDontSee('bkash');
     }
 
     public function test_numbers_can_be_typed_in_different_ways(): void

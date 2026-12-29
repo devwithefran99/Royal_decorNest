@@ -142,6 +142,17 @@ function OrderView({ order }) {
           <dt className="font-semibold">মোট</dt>
           <dd className="font-display text-2xl text-gold-500 dark:text-gold-400">{formatPriceBn(order.total)}</dd>
         </div>
+        {order.advance > 0 && (
+          <>
+            <Row label="অগ্রিম পেয়েছি" value={`−${formatPriceBn(order.advance)}`} />
+            {!ended && order.status !== 'delivered' && (
+              <div className="flex justify-between gap-4 text-base font-semibold">
+                <dt>ডেলিভারির সময় দিতে হবে</dt>
+                <dd>{formatPriceBn(order.to_collect)}</dd>
+              </div>
+            )}
+          </>
+        )}
       </dl>
     </section>
   )

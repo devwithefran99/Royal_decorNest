@@ -12,7 +12,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-/** A short line per order, with Confirm and Cancel. Everything else is on the order's page. Also used on a customer's own page. */
+/** A short line per order, with Confirm, Cancel and Delete. Everything else is on the order's page. Also used on a customer's own page. */
 class OrdersTable
 {
     public static function configure(Table $table): Table

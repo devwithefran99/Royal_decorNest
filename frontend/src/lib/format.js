@@ -33,5 +33,6 @@ export const SHOP = {
   phoneIntl: '8801335688855',
   address: 'South Mugda, Ananda Dhara, Mugda, Dhaka 1214',
   facebook: 'https://www.facebook.com/RoyalDecorNest69',
-  tiktok: 'https://www.tiktok.com/@royal_decornest',
+  instagram: 'https://www.instagram.com/royaldecornest',
+  tiktok: 'https://www.tiktok.com/@royaldecornest.com',
 }

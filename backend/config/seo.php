@@ -18,7 +18,8 @@ return [
         'postcode' => '1214',
         'links' => [
             'https://www.facebook.com/RoyalDecorNest69',
-            'https://www.tiktok.com/@royal_decornest',
+            'https://www.instagram.com/royaldecornest',
+            'https://www.tiktok.com/@royaldecornest.com',
         ],
     ],
 

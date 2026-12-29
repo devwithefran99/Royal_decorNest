@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\StockReason;
 use App\Exceptions\CheckoutException;
 use App\Exceptions\ShopRuleException;
@@ -11,6 +12,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
 use App\Models\SalesChannel;
+use App\Models\StockMovement;
 use App\Support\Phone;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
@@ -31,13 +33,16 @@ class OrderService
     /** Thanas in Dhaka district, but outside the city. The website has the same list (frontend/src/lib/thanas.js). */
     public const SUBURBS = ['Savar', 'Ashulia', 'Keraniganj', 'Dhamrai', 'Dohar', 'Nawabganj'];
 
+    /** Above this total we ask for an advance. The website's terms say the same (frontend/src/data/legal.js). */
+    public const ADVANCE_OVER = 5000;
+
     public function __construct(private StockService $stock) {}
 
     /**
-     * An order typed in by staff. A shop sale is finished at once: the customer
-     * pays and leaves with the product.
+     * An order typed in by staff. A shop sale is always confirmed at once, and
+     * like any other order it is Delivered only when staff say so.
      *
-     * @param  array{sales_channel_id: int|string, items: array<array{product_variant_id: int|string, quantity: int|string, unit_price: int|string}>, customer_name?: ?string, customer_phone?: ?string, address?: ?string, zone?: ?string, delivery_charge?: int|string|null, discount?: int|string|null, note?: ?string}  $data
+     * @param  array{sales_channel_id: int|string, items: array<array{product_variant_id: int|string, quantity: int|string, unit_price: int|string}>, customer_name?: ?string, customer_phone?: ?string, address?: ?string, zone?: ?string, delivery_charge?: int|string|null, discount?: int|string|null, advance?: int|string|null, advance_method?: PaymentMethod|string|null, advance_trx?: ?string, note?: ?string}  $data
      */
     public function createManual(array $data, bool $confirm = true): Order
     {
@@ -88,11 +93,13 @@ class OrderService
                 'note' => $data['note'] ?? null,
             ], $items);
 
+            if (! $isShop && ($advance = (int) ($data['advance'] ?? 0)) !== 0) {
+                $method = $data['advance_method'] ?? null;
+                $this->recordAdvance($order, $advance, is_string($method) ? PaymentMethod::from($method) : $method, $data['advance_trx'] ?? null);
+            }
+
             if ($isShop || $confirm) {
                 $this->confirm($order);
-            }
-            if ($isShop) {
-                $this->deliver($order);
             }
 
             return $order;
@@ -178,6 +185,48 @@ class OrderService
         });
     }
 
+    /** Writes down the advance, or corrects it. An amount of 0 removes it. */
+    public function recordAdvance(Order $order, int $amount, ?PaymentMethod $method = null, ?string $trx = null): void
+    {
+        DB::transaction(function () use ($order, $amount, $method, $trx): void {
+            $locked = Order::whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+
+            if (! in_array($locked->status, OrderStatus::open(), true)) {
+                throw new ShopRuleException("Order {$locked->number} is already {$locked->status->getLabel()}.");
+            }
+            if ($amount < 0 || $amount > $locked->total) {
+                throw new ShopRuleException('The advance cannot be more than the total, ৳'.number_format($locked->total).'.');
+            }
+            if ($amount > 0 && ! $method) {
+                throw new ShopRuleException('Choose how the money came.');
+            }
+
+            // People copy it with spaces and in small letters
+            $trx = mb_strtoupper(preg_replace('/\s+/u', '', (string) $trx));
+            $trx = $amount === 0 || $method === PaymentMethod::Cash || $trx === '' ? null : $trx;
+
+            // One payment cannot pay for two orders. After a cancel or return it may move to a new one.
+            $used = $trx === null ? null : Order::whereKeyNot($locked->id)
+                ->where('advance_trx', $trx)
+                ->whereNotIn('status', [OrderStatus::Cancelled, OrderStatus::Returned])
+                ->value('number');
+
+            if ($used) {
+                throw new ShopRuleException("This transaction number is already on order {$used}.");
+            }
+
+            $locked->update([
+                'advance' => $amount,
+                'advance_method' => $amount ? $method : null,
+                'advance_trx' => $trx,
+                'advance_at' => $amount ? now() : null,
+                'advance_admin_id' => $amount ? auth('admin')->id() : null,
+            ]);
+
+            $order->setRawAttributes($locked->getAttributes(), true);
+        });
+    }
+
     /** Before it leaves the shop. A shipped parcel that comes back is a return. */
     public function cancel(Order $order): void
     {
@@ -199,6 +248,27 @@ class OrderService
         $this->move($order, [OrderStatus::Shipped, OrderStatus::Delivered], OrderStatus::Returned, function (Order $order) use ($damagedItemIds): void {
             $this->moveStock($order, 1, StockReason::Return);
             $this->moveStock($order, -1, StockReason::Damage, array_map(intval(...), $damagedItemIds));
+        });
+    }
+
+    /**
+     * Removes a false order for good, so no report counts it. Stock it still holds
+     * goes back. The stock history stays, with the order number in its note.
+     */
+    public function delete(Order $order): void
+    {
+        DB::transaction(function () use ($order): void {
+            $locked = Order::whereKey($order->getKey())->lockForUpdate()->first();
+
+            if (! $locked) {
+                throw new ShopRuleException("Order {$order->number} is already deleted.");
+            }
+            if (in_array($locked->status, OrderStatus::sold(), true)) {
+                $this->moveStock($locked, 1, StockReason::Cancel);
+            }
+
+            StockMovement::where('order_id', $locked->id)->update(['note' => "{$locked->number} (deleted order)"]);
+            $locked->delete();
         });
     }
 

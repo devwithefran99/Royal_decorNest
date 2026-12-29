@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ReviewShots;
 
 use App\Filament\Resources\ReviewShots\Pages\ManageReviewShots;
 use App\Models\ReviewShot;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
@@ -68,7 +69,11 @@ class ReviewShotResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->defaultSort('id', 'desc')
+            ->defaultSort('sort')
+            ->reorderable('sort')
+            ->reorderRecordsTriggerAction(fn (Action $action, bool $isReordering): Action => $action
+                ->button()
+                ->label($isReordering ? 'Done' : 'Change order'))
             ->contentGrid(['default' => 2, 'md' => 4, 'xl' => 5])
             ->columns([
                 Stack::make([

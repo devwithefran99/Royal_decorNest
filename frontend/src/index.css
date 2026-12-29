@@ -55,6 +55,13 @@
   --animate-marquee: marquee 40s linear infinite;
   --animate-shimmer: shimmer 4s linear infinite;
   --animate-blob: blob 10s ease-in-out infinite;
+  --animate-chat-blink: chat-blink 1.6s ease-out infinite;
+
+  /* The chat button at the side of the screen: a flash and a ring that spreads out */
+  @keyframes chat-blink {
+    0% { background-color: rgb(255 255 255 / 0.45); box-shadow: 0 0 0 0 rgb(229 181 46 / 0.9); }
+    70%, 100% { background-color: transparent; box-shadow: 0 0 0 18px rgb(229 181 46 / 0); }
+  }
 
   @keyframes blob {
     0%, 100% { border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%; transform: rotate(0deg); }

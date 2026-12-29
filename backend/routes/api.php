@@ -16,23 +16,24 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 
-Route::get('catalog', [CatalogController::class, 'index'])->middleware('throttle:60,1');
-Route::get('seo', [WebsiteController::class, 'seo'])->middleware('throttle:120,1');
-Route::post('orders', [CheckoutController::class, 'store'])->middleware('throttle:5,1');
+// Every limit has a name at the end, so each is counted alone. Without one, Laravel counts them
+// together, and looking at a few pages would use up the tries for sending an order.
+Route::get('catalog', [CatalogController::class, 'index'])->middleware('throttle:60,1,catalog');
+Route::get('seo', [WebsiteController::class, 'seo'])->middleware('throttle:120,1,seo');
+Route::post('orders', [CheckoutController::class, 'store'])->middleware('throttle:5,1,orders');
 // POST, so the mobile number stays out of addresses and server logs
-Route::post('orders/track', [OrderTrackingController::class, 'show'])->middleware('throttle:10,1');
+Route::post('orders/track', [OrderTrackingController::class, 'show'])->middleware('throttle:10,1,order-tracking');
 
 // Reviews of a product: only the approved ones; a new one waits for staff.
-// Each has its own count: without a name, looking at pages uses up the tries for sending
 Route::get('products/{slug}/reviews', [ReviewController::class, 'index'])->middleware('throttle:60,1,reviews-read');
 Route::post('products/{slug}/reviews', [ReviewController::class, 'store'])->middleware('throttle:5,1,reviews-write');
 
 // Contact page form: a few messages a minute per visitor is plenty
-Route::post('contact', [ContactMessageController::class, 'store'])->middleware('throttle:5,1');
-Route::post('newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1');
+Route::post('contact', [ContactMessageController::class, 'store'])->middleware('throttle:5,1,contact');
+Route::post('newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1,newsletter');
 
 Route::prefix('customer')->group(function () {
-    Route::middleware('throttle:10,1')->group(function () {
+    Route::middleware('throttle:10,1,sign-in')->group(function () {
         Route::post('register', [CustomerAuthController::class, 'register']);
         Route::post('login', [CustomerAuthController::class, 'login']);
         Route::post('password/code', [CustomerPasswordResetController::class, 'sendCode']);
@@ -44,7 +45,7 @@ Route::prefix('customer')->group(function () {
     Route::prefix('social')->group(function () {
         Route::get('providers', [CustomerSocialAuthController::class, 'providers']);
 
-        Route::middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, 'throttle:30,1'])->group(function () {
+        Route::middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, 'throttle:30,1,social-sign-in'])->group(function () {
             Route::post('finish', [CustomerSocialAuthController::class, 'finish']);
             Route::get('{provider}', [CustomerSocialAuthController::class, 'redirect'])->whereIn('provider', ['google', 'facebook']);
             Route::get('{provider}/callback', [CustomerSocialAuthController::class, 'callback'])->whereIn('provider', ['google', 'facebook']);
@@ -55,7 +56,7 @@ Route::prefix('customer')->group(function () {
         Route::get('me', [CustomerAuthController::class, 'me']);
         Route::post('logout', [CustomerAuthController::class, 'logout']);
 
-        Route::middleware('throttle:10,1')->group(function () {
+        Route::middleware('throttle:10,1,profile')->group(function () {
             Route::patch('profile', [CustomerProfileController::class, 'update']);
             Route::put('address', [CustomerProfileController::class, 'updateAddress']);
             Route::put('password', [CustomerProfileController::class, 'updatePassword']);

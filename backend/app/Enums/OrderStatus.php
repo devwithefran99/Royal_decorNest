@@ -30,6 +30,12 @@ enum OrderStatus: string implements HasColor, HasLabel
         };
     }
 
+    /** Still on its way to the customer, so an advance can be written down. @return array<self> */
+    public static function open(): array
+    {
+        return [self::Pending, self::Confirmed, self::Shipped];
+    }
+
     /** Orders that count as a sale. @return array<self> */
     public static function sold(): array
     {

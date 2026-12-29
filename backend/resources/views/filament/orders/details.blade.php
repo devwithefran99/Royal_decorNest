@@ -7,7 +7,7 @@
     use Illuminate\Support\Facades\Storage;
 
     /** @var \App\Models\Order $record */
-    $record->loadMissing(['items.variant.product', 'channel', 'customer', 'admin']);
+    $record->loadMissing(['items.variant.product', 'channel', 'customer', 'admin', 'advanceAdmin']);
     $taka = fn (int $amount): string => '৳' . number_format($amount);
     $time = fn ($date, string $format = 'j M, g:i A'): string => $date->timezone(FilamentTimezone::get())->format($format);
     $pieces = (int) $record->items->sum('quantity');
@@ -51,6 +51,13 @@
             </ol>
         @endif
     </section>
+
+    @if ($record->advance > 0 && in_array($record->status, [OrderStatus::Cancelled, OrderStatus::Returned], true))
+        <section class="rd-od-note rd-od-warning">
+            <x-filament::icon icon="heroicon-m-exclamation-triangle" />
+            <p><strong>Advance {{ $taka($record->advance) }} was received.</strong> Check if it must be given back.</p>
+        </section>
+    @endif
 
     @if (filled($record->note))
         <section class="rd-od-note">
@@ -98,7 +105,19 @@
                 <div><dt>Discount</dt><dd>−{{ $taka($record->discount) }}</dd></div>
             @endif
             <div class="rd-od-sum-total"><dt>Total</dt><dd>{{ $taka($record->total) }}</dd></div>
+            @if ($record->advance > 0)
+                <div><dt>Advance</dt><dd>−{{ $taka($record->advance) }}</dd></div>
+                @if ($now !== false)
+                    <div class="rd-od-sum-total"><dt>{{ $record->status === OrderStatus::Delivered ? 'Collected on delivery' : 'Collect on delivery' }}</dt><dd>{{ $taka($record->toCollect()) }}</dd></div>
+                @endif
+            @endif
         </dl>
+
+        @if ($record->advance > 0)
+            <p class="rd-od-by">
+                Advance: {{ implode(' · ', array_filter([$record->advance_method?->getLabel(), $record->advance_trx, $record->advance_at ? $time($record->advance_at) : null, $record->advanceAdmin?->name])) }}
+            </p>
+        @endif
     </section>
 
     <section class="rd-od-card rd-od-customer">

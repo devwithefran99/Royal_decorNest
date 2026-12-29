@@ -16,7 +16,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
-/** All sales: Facebook pages, shop and website. Orders move by steps; they are not edited or deleted. */
+/** All sales: Facebook pages, shop and website. Orders move by steps and are not edited. Only a super admin can delete a false one. */
 class OrderResource extends Resource
 {
     protected static ?string $model = Order::class;
@@ -64,7 +64,7 @@ class OrderResource extends Resource
 
     public static function canDelete(Model $record): bool
     {
-        return false;
+        return (bool) auth('admin')->user()?->isSuperAdmin();
     }
 
     public static function canDeleteAny(): bool

@@ -5,6 +5,7 @@ import PageHeader from '../components/ui/PageHeader'
 import ProductArt from '../components/ui/ProductArt'
 import ThanaSelect from '../components/ui/ThanaSelect'
 import Button from '../components/ui/Button'
+import QtyStepper from '../features/cart/QtyStepper'
 import { useAuth } from '../store/authStore'
 import { cartSubtotal, isShort, optionText, useCart } from '../store/cartStore'
 import { finalPrice } from '../api/catalog'
@@ -25,7 +26,7 @@ const ZONE_BN = {
 
 export default function Checkout() {
   const navigate = useNavigate()
-  const { items, clear } = useCart()
+  const { items, setQty, clear } = useCart()
   // Signed-in customers start with their saved details; they can still change them for this order.
   const customer = useAuth((s) => s.customer)
   const [form, setForm] = useState({
@@ -210,15 +211,29 @@ export default function Checkout() {
           <ul className="mt-6 space-y-4">
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-4">
-                <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl">
+                <div className="h-16 w-14 shrink-0 overflow-hidden rounded-xl">
                   <ProductArt image={i.product.image} art={i.product.art} className="h-full w-full" />
-                  <span className="absolute top-0.5 right-0.5 grid h-5 w-5 place-items-center rounded-full bg-gold-400 text-[10px] font-bold text-ink">{toBnDigits(i.qty)}</span>
                 </div>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{i.product.name}</p>
                   <p className="text-xs text-muted">{optionText(i)}</p>
                   {isShort(i) && (
                     <p className="text-xs font-medium text-red-500">{i.available === 0 ? 'স্টক শেষ' : `আর মাত্র ${toBnDigits(i.available)}টি আছে`}</p>
+                  )}
+                  {i.available > 0 && (
+                    <div className="mt-2">
+                      <QtyStepper
+                        small
+                        bn
+                        value={i.qty}
+                        max={i.available}
+                        disabled={placing}
+                        onChange={(q) => {
+                          setQty(i.id, q)
+                          setProblem('')
+                        }}
+                      />
+                    </div>
                   )}
                 </div>
                 <p className="text-sm font-semibold">{formatPriceBn(finalPrice(i.product) * i.qty)}</p>
@@ -235,7 +250,7 @@ export default function Checkout() {
           </dl>
           {(problem || hasShort) && (
             <div role="alert" className="mt-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-sm">
-              {hasShort ? 'কিছু পণ্য যথেষ্ট স্টকে নেই। কার্টে গিয়ে সংখ্যা কমান অথবা পণ্যটি বাদ দিন।' : problem}
+              {hasShort ? 'কিছু পণ্য যথেষ্ট স্টকে নেই। সংখ্যা কমান, অথবা কার্টে গিয়ে পণ্যটি বাদ দিন।' : problem}
               {hasShort && <Link to="/cart" className="mt-2 block font-semibold underline">কার্ট ঠিক করুন</Link>}
             </div>
           )}
