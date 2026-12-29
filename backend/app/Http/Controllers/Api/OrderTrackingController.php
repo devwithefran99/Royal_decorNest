@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -22,11 +21,7 @@ class OrderTrackingController extends Controller
             'phone' => ['required', 'string', 'max:30'],
         ]);
 
-        $number = $this->number($data['number']);
-        $phone = Phone::normalize($data['phone']);
-        $order = $number && $phone
-            ? Order::with('items')->where('number', $number)->where('customer_phone', $phone)->first()
-            : null;
+        $order = Order::findForCustomer($data['number'], $data['phone'])?->load('items');
 
         // The same answer for a wrong number and a wrong phone, so nobody learns which one was right
         abort_unless($order !== null, 404, 'No order found with this number and mobile.');
@@ -48,13 +43,5 @@ class OrderTrackingController extends Controller
             'discount' => $order->discount,
             'total' => $order->total,
         ]]);
-    }
-
-    /** "#rd ১০০০১" or "10001" → "RD10001", or null when it cannot be an order number. */
-    private function number(string $value): ?string
-    {
-        $value = strtr($value, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
-
-        return preg_match('/^(?:RD)?(\d+)$/', strtoupper(preg_replace('/[\s#\-]/', '', $value)), $found) ? "RD{$found[1]}" : null;
     }
 }

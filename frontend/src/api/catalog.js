@@ -7,6 +7,7 @@ let products = []
 let categories = []
 let numbers = {}
 let heroSlides = []
+let reviewShots = []
 let loaded = false
 
 export async function loadCatalog() {
@@ -15,6 +16,7 @@ export async function loadCatalog() {
   products = data.products.map(toProduct)
   numbers = data.numbers ?? {}
   heroSlides = (data.hero ?? []).map(({ image, ...slide }) => ({ ...slide, src: image }))
+  reviewShots = (data.review_shots ?? []).map(({ image, source }) => ({ src: image, source }))
   loaded = true
 }
 
@@ -32,6 +34,11 @@ export function getHeroSlides() {
   return heroSlides
 }
 
+/** Review images from the admin, newest first: { src, source }. */
+export function getReviewShots() {
+  return reviewShots
+}
+
 function toProduct(p) {
   return {
     slug: p.slug,
@@ -46,6 +53,8 @@ function toProduct(p) {
     salePrice: p.selling_price < p.price ? p.selling_price : null,
     isFeatured: p.is_featured,
     isNew: p.is_new,
+    rating: p.rating, // average of the approved reviews, null without any
+    reviewsCount: p.reviews_count ?? 0,
     variants: p.variants, // { id, color, size, available }
     inStock: p.variants.some((v) => v.available > 0),
   }

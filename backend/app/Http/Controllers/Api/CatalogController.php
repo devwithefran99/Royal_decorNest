@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\HeroSlide;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\ReviewShot;
 use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 
@@ -18,6 +19,8 @@ class CatalogController extends Controller
         $products = Product::where('is_active', true)
             ->has('variants')
             ->with(['variants' => fn ($query) => $query->orderBy('id')])
+            ->withCount(['reviews' => fn ($query) => $query->approved()])
+            ->withAvg(['reviews' => fn ($query) => $query->approved()], 'rating')
             ->latest('id')
             ->get();
 
@@ -30,6 +33,7 @@ class CatalogController extends Controller
             ]),
             'products' => $products->map($this->product(...)),
             'hero' => HeroSlide::forWebsite(),
+            'review_shots' => ReviewShot::forWebsite(),
             // Followers, products and rating, as staff typed them; {} when all are empty
             'numbers' => (object) array_filter(Setting::numbers(), filled(...)),
         ]);
@@ -49,6 +53,8 @@ class CatalogController extends Controller
             'selling_price' => $product->sellingPrice(),
             'is_featured' => $product->home_section === Product::BEST_SELLER,
             'is_new' => $product->home_section === Product::NEW_ARRIVAL,
+            'reviews_count' => $product->reviews_count,
+            'rating' => $product->reviews_count ? round((float) $product->reviews_avg_rating, 1) : null,
             'variants' => $product->variants->map(fn (ProductVariant $variant): array => [
                 'id' => $variant->id,
                 'color' => $variant->color,

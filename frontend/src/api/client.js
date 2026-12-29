@@ -23,19 +23,20 @@ export function setAuthToken(token) {
 
 /**
  * @param {string} path  e.g. '/customer/login'
- * @param {{method?: string, body?: object, timeout?: number}} [opts]  timeout in milliseconds
+ * @param {{method?: string, body?: object | FormData, timeout?: number}} [opts]  timeout in milliseconds
  */
 export async function api(path, { method = 'GET', body, timeout } = {}) {
+  const isForm = body instanceof FormData // with photos; the browser sets its content type
   let res
   try {
     res = await fetch(`/api${path}`, {
       method,
       headers: {
         Accept: 'application/json',
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}),
         ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       },
-      body: body ? JSON.stringify(body) : undefined,
+      body: isForm ? body : body ? JSON.stringify(body) : undefined,
       signal: timeout ? AbortSignal.timeout(timeout) : undefined,
     })
   } catch {

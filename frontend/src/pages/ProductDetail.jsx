@@ -16,6 +16,8 @@ import ProductCard from '../features/catalog/ProductCard'
 import OptionPicker from '../features/catalog/OptionPicker'
 import CatalogError from '../features/catalog/CatalogError'
 import { useVariant } from '../features/catalog/useVariant'
+import ProductReviews from '../features/reviews/ProductReviews'
+import Stars from '../features/reviews/Stars'
 import { SectionHeading } from '../features/home/HomeSections'
 import { finalPrice, getCategory, getProduct, getRelated } from '../api/catalog'
 import { DEFAULT_FEES } from '../lib/delivery'
@@ -104,6 +106,16 @@ function ProductView({ product }) {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
             {category && <p className="eyebrow">{category.name}</p>}
             <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">{product.name}</h1>
+            {product.reviewsCount > 0 && (
+              <button
+                type="button"
+                onClick={() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' })}
+                className="mt-4 flex items-center gap-2 text-sm text-muted hover:text-gold-400"
+              >
+                <Stars value={product.rating} />
+                <span>{product.rating} ({product.reviewsCount} {product.reviewsCount === 1 ? 'review' : 'reviews'})</span>
+              </button>
+            )}
             <div className="mt-6 flex items-baseline gap-3">
               <span className="font-display text-4xl text-gold-400">{formatPrice(finalPrice(product))}</span>
               {onSale && <span className="text-lg text-muted line-through">{formatPrice(product.price)}</span>}
@@ -137,6 +149,8 @@ function ProductView({ product }) {
           </motion.div>
         </div>
       </div>
+
+      <ProductReviews product={product} />
 
       {related.length > 0 && (
         <section className="container-x mt-12 sm:mt-16 lg:mt-24">

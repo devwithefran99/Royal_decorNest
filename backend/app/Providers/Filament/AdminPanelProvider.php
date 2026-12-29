@@ -55,6 +55,7 @@ class AdminPanelProvider extends PanelProvider
                     'Sales' => Heroicon::OutlinedShoppingCart,
                     'Delivery' => Heroicon::OutlinedTruck,
                     'Catalog' => Heroicon::OutlinedTag,
+                    'Reviews' => Heroicon::OutlinedStar,
                     'Inventory' => Heroicon::OutlinedArchiveBox,
                     'Customers' => Heroicon::OutlinedUsers,
                     'Marketing' => Heroicon::OutlinedMegaphone,

@@ -68,6 +68,11 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
     /** From the name, with the code added when the name gives nothing or is already used. */
     private function newSlug(): string
     {
