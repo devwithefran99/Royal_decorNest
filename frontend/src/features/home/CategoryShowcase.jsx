@@ -21,8 +21,8 @@ export default function CategoryShowcase() {
   if (!cats.length) return null
 
   return (
-    <section className="pt-8 pb-4 sm:py-16 lg:py-24">
-      <div className="container-x hidden justify-center text-center [&>div]:justify-center [&>div]:mb-6 sm:flex sm:[&>div]:mb-12">
+    <section className="pt-3 sm:pt-10 sm:pb-2 lg:pt-12">
+      <div className="container-x hidden justify-center text-center [&>div]:justify-center sm:flex sm:[&>div]:mb-5">
         <SectionHeading eyebrow="Collections" title={<>Shop by <span className="text-gold-shine">category</span></>} />
       </div>
 

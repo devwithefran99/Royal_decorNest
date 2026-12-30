@@ -6,6 +6,7 @@ import { api } from './client'
 let products = []
 let categories = []
 let numbers = {}
+let sectionPhotos = {}
 let heroSlides = []
 let reviewShots = []
 let loaded = false
@@ -15,6 +16,7 @@ export async function loadCatalog() {
   categories = data.categories // { slug, name, tagline, icon, subcategories }; before the products, which use them
   products = data.products.map(toProduct)
   numbers = data.numbers ?? {}
+  sectionPhotos = data.photos ?? {}
   heroSlides = (data.hero ?? []).map(({ image, ...slide }) => ({ ...slide, src: image }))
   reviewShots = (data.review_shots ?? []).map(({ image, source }) => ({ src: image, source }))
   loaded = true
@@ -27,6 +29,11 @@ export function catalogLoaded() {
 /** { followers, products, rating }: texts like "230K+" from the admin. A missing one is not shown. */
 export function getShopNumbers() {
   return numbers
+}
+
+/** Photos staff uploaded: { kitchen_1, kitchen_2, about_hero, about_story_1, about_story_2 }. For a missing one, show the built-in photo. */
+export function getSectionPhotos() {
+  return sectionPhotos
 }
 
 /** The home page's big slides from the admin, in the same shape as builtInSlides (HeroSlider.jsx). */

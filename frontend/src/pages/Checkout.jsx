@@ -5,11 +5,13 @@ import PageHeader from '../components/ui/PageHeader'
 import ProductArt from '../components/ui/ProductArt'
 import ThanaSelect from '../components/ui/ThanaSelect'
 import Button from '../components/ui/Button'
+import CouponBox from '../features/cart/CouponBox'
 import QtyStepper from '../features/cart/QtyStepper'
 import { useAuth } from '../store/authStore'
 import { cartSubtotal, isShort, optionText, useCart } from '../store/cartStore'
 import { finalPrice } from '../api/catalog'
 import { api } from '../api/client'
+import { couponDiscount, couponRefusal } from '../lib/coupon'
 import { DEFAULT_FEES, ZONES } from '../lib/delivery'
 import { newKey } from '../lib/newKey'
 import { refreshShop } from '../lib/shopData'
@@ -43,12 +45,14 @@ export default function Checkout() {
   const [errors, setErrors] = useState({})
   const [placing, setPlacing] = useState(false)
   const [problem, setProblem] = useState('') // why the order was not placed
+  const [coupon, setCoupon] = useState(null)
   // Same key for every try from this page, so a double tap or a lost reply never makes two orders
   const [checkoutKey] = useState(newKey)
 
   const subtotal = cartSubtotal(items)
   const delivery = DEFAULT_FEES[zone]
-  const total = subtotal + delivery
+  const discount = couponDiscount(coupon, subtotal)
+  const total = subtotal + delivery - discount
   const hasShort = items.some(isShort)
 
   if (items.length === 0) {
@@ -99,6 +103,7 @@ export default function Checkout() {
           zone,
           checkout_key: checkoutKey,
           expected_total: total,
+          coupon_code: discount > 0 ? coupon.code : null,
           items: items.map((i) => ({ variant_id: i.id, quantity: i.qty })),
         },
       })
@@ -112,9 +117,15 @@ export default function Checkout() {
 
   /** Bangla text for a failed order. When the shop changed, the cart is brought up to date first. */
   async function explain(err) {
+    if (err.data?.code === 'coupon') {
+      setCoupon(null)
+      return `${couponRefusal(err.data.why)} কুপন ছাড়া মোট ${formatPriceBn(subtotal + delivery)}। ঠিক থাকলে আবার অর্ডার করুন।`
+    }
     if (err.data?.code) {
       try {
         await refreshShop()
+        // The coupon may be what changed
+        if (coupon) setCoupon((await api('/coupons/check', { method: 'POST', body: { code: coupon.code } })).coupon)
       } catch {
         return 'দাম বা স্টক বদলেছে। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।'
       }
@@ -240,9 +251,19 @@ export default function Checkout() {
               </li>
             ))}
           </ul>
+          <CouponBox
+            coupon={coupon}
+            onChange={(c) => {
+              setCoupon(c)
+              setProblem('')
+            }}
+            subtotal={subtotal}
+            disabled={placing}
+          />
           <dl className="mt-6 space-y-3 border-t border-line pt-6 text-sm">
             <div className="flex justify-between"><dt className="text-muted">সাবটোটাল</dt><dd>{formatPriceBn(subtotal)}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">ডেলিভারি চার্জ</dt><dd>{formatPriceBn(delivery)}</dd></div>
+            {discount > 0 && <div className="flex justify-between"><dt className="text-muted">কুপন ছাড়</dt><dd>−{formatPriceBn(discount)}</dd></div>}
             <div className="flex justify-between border-t border-line pt-4 text-base">
               <dt className="font-semibold">মোট (ডেলিভারির সময় পরিশোধ)</dt>
               <dd className="font-display text-2xl text-gold-400">{formatPriceBn(total)}</dd>

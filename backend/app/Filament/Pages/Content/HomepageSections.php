@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Content;
 
 use App\Models\Setting;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -14,14 +15,14 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use UnitEnum;
 
-/** The shop's numbers on the website's home and About pages. */
+/** The shop's numbers and some photos on the website's home and About pages. */
 class HomepageSections extends Page
 {
     protected static string|UnitEnum|null $navigationGroup = 'Content';
 
-    protected static ?string $navigationLabel = 'Homepage Sections';
+    protected static ?string $navigationLabel = 'Homepage & About';
 
-    protected static ?string $title = 'Homepage Sections';
+    protected static ?string $title = 'Homepage & About';
 
     protected static ?string $slug = 'homepage-sections';
 
@@ -32,7 +33,7 @@ class HomepageSections extends Page
 
     public function mount(): void
     {
-        $this->form->fill(Setting::numbers());
+        $this->form->fill([...Setting::numbers(), ...Setting::photos()]);
     }
 
     public function form(Schema $schema): Schema
@@ -45,6 +46,21 @@ class HomepageSections extends Page
                     self::number('followers', 'Facebook followers', '230K+')->helperText('Facebook does not update this by itself.'),
                     self::number('products', 'Products', '1000+'),
                     self::number('rating', 'Rating', '4.8★')->helperText('Home page only. Use the real rating of the Facebook page.'),
+                ]),
+            Section::make('Kitchen Delights photos')
+                ->description('On the home page. Upright photos look best. Empty = the original photo is shown.')
+                ->columns(['default' => 1, 'md' => 2])
+                ->schema([
+                    self::photo('kitchen_1', 'Left photo'),
+                    self::photo('kitchen_2', 'Right photo'),
+                ]),
+            Section::make('About Us photos')
+                ->description('Empty = the original photo is shown.')
+                ->columns(['default' => 1, 'md' => 3])
+                ->schema([
+                    self::photo('about_hero', 'Top photo')->helperText('Best with no background (transparent PNG or WebP).'),
+                    self::photo('about_story_1', 'Who we are: big photo')->helperText('An upright photo looks best. The edges may be cut.'),
+                    self::photo('about_story_2', 'Who we are: small photo')->helperText('An upright photo looks best. The edges may be cut.'),
                 ]),
         ]);
     }
@@ -61,11 +77,31 @@ class HomepageSections extends Page
 
     public function save(): void
     {
-        foreach ($this->form->getState() as $name => $value) {
-            Setting::put("numbers.{$name}", $value);
+        $data = $this->form->getState();
+
+        foreach (Setting::NUMBERS as $name) {
+            Setting::put("numbers.{$name}", $data[$name]);
+        }
+        foreach (Setting::PHOTOS as $name) {
+            Setting::putPhoto($name, $data[$name]);
         }
 
         Notification::make()->title('Saved. The website shows it now.')->success()->send();
+    }
+
+    private static function photo(string $name, string $label): FileUpload
+    {
+        return FileUpload::make($name)
+            ->label($label)
+            ->image()
+            ->disk('public')
+            ->directory('sections')
+            ->visibility('public')
+            ->maxSize(5120)
+            ->automaticallyResizeImagesMode('contain')
+            ->automaticallyResizeImagesToWidth('1200')
+            ->automaticallyResizeImagesToHeight('1200')
+            ->automaticallyUpscaleImagesWhenResizing(false);
     }
 
     private static function number(string $name, string $label, string $example): TextInput

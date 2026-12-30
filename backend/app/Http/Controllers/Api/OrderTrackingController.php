@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\OrderItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -26,24 +25,6 @@ class OrderTrackingController extends Controller
         // The same answer for a wrong number and a wrong phone, so nobody learns which one was right
         abort_unless($order !== null, 404, 'No order found with this number and mobile.');
 
-        return response()->json(['order' => [
-            'number' => $order->number,
-            'status' => $order->status->value,
-            'placed_at' => $order->created_at?->toIso8601String(),
-            'confirmed_at' => $order->confirmed_at?->toIso8601String(),
-            'delivered_at' => $order->delivered_at?->toIso8601String(),
-            'items' => $order->items->map(fn (OrderItem $item): array => [
-                'name' => $item->product_name,
-                'option' => $item->variant_name,
-                'quantity' => $item->quantity,
-                'total' => $item->lineTotal(),
-            ]),
-            'subtotal' => $order->subtotal,
-            'delivery_charge' => $order->delivery_charge,
-            'discount' => $order->discount,
-            'total' => $order->total,
-            'advance' => $order->advance,
-            'to_collect' => $order->toCollect(),
-        ]]);
+        return response()->json(['order' => $order->toCustomerArray()]);
     }
 }

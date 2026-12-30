@@ -22,6 +22,15 @@ export function formatPriceBn(amount) {
   return toBnDigits(formatPrice(amount))
 }
 
+const dayBn = new Intl.DateTimeFormat('bn-BD', { day: 'numeric', month: 'long', timeZone: 'Asia/Dhaka' })
+const timeBn = new Intl.DateTimeFormat('bn-BD', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' })
+
+/** "২৮ ডিসেম্বর, ১০:৩৭ AM", always the time in Dhaka */
+export function formatTimeBn(value) {
+  const date = new Date(value)
+  return `${dayBn.format(date)}, ${timeBn.format(date)}`
+}
+
 /** Bangladeshi mobile number: 01XXXXXXXXX (11 digits), optional +88 prefix. */
 export function isValidBdPhone(value) {
   return /^(?:\+?88)?01[3-9]\d{8}$/.test(toEnDigits(value).replace(/[\s-]/g, ''))

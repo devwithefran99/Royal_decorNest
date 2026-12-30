@@ -7,6 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\StockReason;
 use App\Exceptions\CheckoutException;
 use App\Exceptions\ShopRuleException;
+use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -111,7 +112,7 @@ class OrderService
      * confirm it, and only then takes stock. Prices always come from the shop,
      * never from the browser.
      *
-     * @param  array{checkout_key: string, items: array<array{variant_id: int|string, quantity: int|string}>, expected_total: int|string, name: string, phone: string, district: string, area: string, address: string, zone: string, note?: ?string}  $data
+     * @param  array{checkout_key: string, items: array<array{variant_id: int|string, quantity: int|string}>, expected_total: int|string, name: string, phone: string, district: string, area: string, address: string, zone: string, note?: ?string, coupon_code?: ?string}  $data
      */
     public function createFromWebsite(array $data, ?Customer $customer = null): Order
     {
@@ -133,33 +134,58 @@ class OrderService
             default => 'suburb',
         };
         $delivery = self::DELIVERY[$zone];
-        $total = $subtotal + $delivery;
 
-        if ($total !== (int) $data['expected_total']) {
-            throw CheckoutException::total($total);
-        }
+        // Read before the line below links a guest: only orders placed signed in are listed in the account
+        $signedIn = $customer !== null;
 
         // A guest is linked to the customer with this number, but never changes their details:
         // anyone can type someone else's number.
         $customer ??= Customer::where('phone', $data['phone'])->first();
 
         try {
-            return DB::transaction(fn (): Order => $this->save([
-                'checkout_key' => $data['checkout_key'],
-                'sales_channel_id' => SalesChannel::website()->id,
-                'customer_id' => $customer?->id,
-                'is_manual' => false,
-                'status' => OrderStatus::Pending,
-                'customer_name' => $data['name'],
-                'customer_phone' => $data['phone'],
-                'address' => "{$data['address']}, {$data['area']}, {$data['district']}",
-                'zone' => $zone,
-                'subtotal' => $subtotal,
-                'delivery_charge' => $delivery,
-                'discount' => 0,
-                'total' => $total,
-                'note' => $data['note'] ?? null,
-            ], $items));
+            return DB::transaction(function () use ($data, $customer, $signedIn, $items, $subtotal, $delivery, $zone, $sent): Order {
+                $coupon = null;
+
+                if ($code = Coupon::cleanCode($data['coupon_code'] ?? null)) {
+                    // Locked until the order is saved, so two orders cannot both take the last use
+                    $coupon = Coupon::where('code', $code)->lockForUpdate()->first() ?? throw CheckoutException::coupon('invalid');
+
+                    // The same checkout may have been saved while this one waited; its own use must not refuse it
+                    if ($order = $sent()) {
+                        return $order;
+                    }
+
+                    $coupon->assertUsable();
+                    $coupon->assertFits($subtotal, $data['phone'], $customer);
+                }
+
+                $discount = $coupon?->discountFor($subtotal) ?? 0;
+                $total = $subtotal + $delivery - $discount;
+
+                if ($total !== (int) $data['expected_total']) {
+                    throw CheckoutException::total($total);
+                }
+
+                return $this->save([
+                    'checkout_key' => $data['checkout_key'],
+                    'sales_channel_id' => SalesChannel::website()->id,
+                    'customer_id' => $customer?->id,
+                    'placed_signed_in' => $signedIn,
+                    'is_manual' => false,
+                    'status' => OrderStatus::Pending,
+                    'customer_name' => $data['name'],
+                    'customer_phone' => $data['phone'],
+                    'address' => "{$data['address']}, {$data['area']}, {$data['district']}",
+                    'zone' => $zone,
+                    'subtotal' => $subtotal,
+                    'delivery_charge' => $delivery,
+                    'discount' => $discount,
+                    'coupon_id' => $coupon?->id,
+                    'coupon_code' => $coupon?->code,
+                    'total' => $total,
+                    'note' => $data['note'] ?? null,
+                ], $items);
+            });
         } catch (UniqueConstraintViolationException $e) {
             return $sent() ?? throw $e;
         }

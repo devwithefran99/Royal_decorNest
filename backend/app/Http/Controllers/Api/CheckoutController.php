@@ -29,6 +29,7 @@ class CheckoutController extends Controller
             'address' => ['required', 'string', 'min:6', 'max:500'],
             'zone' => ['required', Rule::in(array_keys(OrderService::DELIVERY))],
             'note' => ['nullable', 'string', 'max:500'],
+            'coupon_code' => ['nullable', 'string', 'max:50'],
         ]);
 
         $data['phone'] = Phone::normalize($data['phone'])

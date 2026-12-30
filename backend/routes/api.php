@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\ContactMessageController;
+use App\Http\Controllers\Api\CouponController;
 use App\Http\Controllers\Api\CustomerAuthController;
+use App\Http\Controllers\Api\CustomerOrderController;
 use App\Http\Controllers\Api\CustomerPasswordResetController;
 use App\Http\Controllers\Api\CustomerProfileController;
 use App\Http\Controllers\Api\CustomerSocialAuthController;
@@ -21,6 +23,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('catalog', [CatalogController::class, 'index'])->middleware('throttle:60,1,catalog');
 Route::get('seo', [WebsiteController::class, 'seo'])->middleware('throttle:120,1,seo');
 Route::post('orders', [CheckoutController::class, 'store'])->middleware('throttle:5,1,orders');
+Route::post('coupons/check', [CouponController::class, 'check'])->middleware('throttle:10,1,coupons');
 // POST, so the mobile number stays out of addresses and server logs
 Route::post('orders/track', [OrderTrackingController::class, 'show'])->middleware('throttle:10,1,order-tracking');
 
@@ -55,6 +58,7 @@ Route::prefix('customer')->group(function () {
     Route::middleware('auth:customer')->group(function () {
         Route::get('me', [CustomerAuthController::class, 'me']);
         Route::post('logout', [CustomerAuthController::class, 'logout']);
+        Route::get('orders', [CustomerOrderController::class, 'index'])->middleware('throttle:60,1,order-history');
 
         Route::middleware('throttle:10,1,profile')->group(function () {
             Route::patch('profile', [CustomerProfileController::class, 'update']);

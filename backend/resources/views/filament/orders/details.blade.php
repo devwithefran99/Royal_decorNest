@@ -102,7 +102,7 @@
                 <div><dt>Delivery{{ isset(\App\Services\OrderService::ZONES[$record->zone]) ? ' (' . \App\Services\OrderService::ZONES[$record->zone] . ')' : '' }}</dt><dd>{{ $taka($record->delivery_charge) }}</dd></div>
             @endif
             @if ($record->discount > 0)
-                <div><dt>Discount</dt><dd>−{{ $taka($record->discount) }}</dd></div>
+                <div><dt>{{ $record->coupon_code ? "Coupon {$record->coupon_code}" : 'Discount' }}</dt><dd>−{{ $taka($record->discount) }}</dd></div>
             @endif
             <div class="rd-od-sum-total"><dt>Total</dt><dd>{{ $taka($record->total) }}</dd></div>
             @if ($record->advance > 0)

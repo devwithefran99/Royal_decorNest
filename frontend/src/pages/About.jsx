@@ -14,7 +14,7 @@ import {
 import Reveal from '../components/ui/Reveal'
 import Button from '../components/ui/Button'
 import { builtInSlides } from '../features/home/HeroSlider'
-import { getShopNumbers } from '../api/catalog'
+import { getSectionPhotos, getShopNumbers } from '../api/catalog'
 import { SHOP } from '../lib/format'
 import { useCatalogReady } from '../lib/shopData'
 
@@ -35,7 +35,7 @@ const STEPS = [
 ]
 
 export default function About() {
-  useCatalogReady() // the shop's numbers appear after a retry
+  useCatalogReady() // the shop's numbers and photos appear after a retry
   return (
     <>
       <Intro />
@@ -50,6 +50,7 @@ export default function About() {
 
 function Intro() {
   const reduce = useReducedMotion()
+  const { about_hero: uploaded } = getSectionPhotos()
   return (
     <section className="grain relative overflow-hidden pt-24 pb-10 sm:pt-32 sm:pb-16">
       <div aria-hidden className="absolute -top-20 right-[max(-10%,calc(50%-60rem))] h-[34rem] w-[34rem] rounded-full bg-gold-400/15 blur-[120px]" />
@@ -76,7 +77,7 @@ function Intro() {
         >
           <div aria-hidden className="absolute inset-0 rounded-full border border-gold-400/30" />
           <div aria-hidden className="absolute inset-[9%] rounded-full bg-[radial-gradient(circle_at_35%_30%,#f3dc9b,#c09640_45%,#5c4418_85%)] shadow-[0_40px_120px_-20px_rgb(229_181_46/0.5)]" />
-          <img src={lanterns.src} alt={lanterns.name} className="absolute inset-[4%] h-[92%] w-[92%] object-contain drop-shadow-[0_30px_40px_rgb(0_0_0/0.45)]" />
+          <img src={uploaded ?? lanterns.src} alt={uploaded ? 'Home decor from Royal DecorNest' : lanterns.name} className="absolute inset-[4%] h-[92%] w-[92%] object-contain drop-shadow-[0_30px_40px_rgb(0_0_0/0.45)]" />
         </motion.div>
       </div>
     </section>
@@ -110,12 +111,13 @@ function Stats() {
 
 function Story() {
   const { followers, products } = getShopNumbers()
+  const photos = getSectionPhotos()
   return (
     <section className="container-x grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-2 lg:gap-16">
       <Reveal className="grid grid-cols-5 gap-3 sm:gap-4">
-        <Photo slide={trio} className="col-span-3 aspect-[3/4]" />
+        <Photo uploaded={photos.about_story_1} slide={trio} className="col-span-3 aspect-[3/4]" />
         <div className="col-span-2 flex flex-col gap-3 sm:gap-4">
-          <Photo slide={crystalSet} className="flex-1" />
+          <Photo uploaded={photos.about_story_2} slide={crystalSet} className="flex-1" />
           <div className="rounded-3xl bg-gold-400 p-4 text-ink sm:p-6">
             <MapPin size={22} />
             <p className="mt-3 font-display text-lg leading-tight sm:text-2xl">Based in Mugda, Dhaka</p>
@@ -138,14 +140,15 @@ function Story() {
   )
 }
 
-function Photo({ slide, className }) {
+/** An uploaded photo fills the box; the built-in ones have no background and keep space around them. */
+function Photo({ uploaded, slide, className }) {
   return (
     <div className={`group relative min-h-0 overflow-hidden rounded-3xl border border-line bg-[radial-gradient(circle_at_50%_40%,rgb(229_181_46/0.35),transparent_70%)] bg-surface ${className}`}>
       <img
-        src={slide.src}
-        alt={slide.name}
+        src={uploaded ?? slide.src}
+        alt={uploaded ? 'Royal DecorNest home decor' : slide.name}
         loading="lazy"
-        className="absolute inset-0 h-full w-full object-contain p-3 transition-transform duration-700 group-hover:scale-105 sm:p-5"
+        className={`absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105 ${uploaded ? 'object-cover' : 'object-contain p-3 sm:p-5'}`}
       />
     </div>
   )

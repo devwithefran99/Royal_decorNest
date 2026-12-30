@@ -36,6 +36,8 @@ class CatalogController extends Controller
             'review_shots' => ReviewShot::forWebsite(),
             // Followers, products and rating, as staff typed them; {} when all are empty
             'numbers' => (object) array_filter(Setting::numbers(), filled(...)),
+            // Only the ones staff uploaded; the website has its own for the rest
+            'photos' => (object) array_map(fn (string $path): string => "/storage/{$path}", array_filter(Setting::photos(), filled(...))),
         ]);
     }
 

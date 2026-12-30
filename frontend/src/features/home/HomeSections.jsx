@@ -11,7 +11,7 @@ import Button from '../../components/ui/Button'
 import CatalogError from '../catalog/CatalogError'
 import ProductCard from '../catalog/ProductCard'
 import ProductSlider from '../catalog/ProductSlider'
-import { getFeatured, getNewArrivals, getShopNumbers } from '../../api/catalog'
+import { getFeatured, getNewArrivals, getSectionPhotos, getShopNumbers } from '../../api/catalog'
 import { api } from '../../api/client'
 import { useCatalogReady } from '../../lib/shopData'
 
@@ -81,25 +81,26 @@ export function NewArrivals() {
   return <ProductRow eyebrow="Just in" title="New arrivals" products={getNewArrivals(8)} to="/shop?sort=newest" reverse />
 }
 
-// Stock photos (Unsplash) for now; replace them with the shop's own kitchen photos later.
+// Stock photos (Unsplash), shown until staff upload the shop's own in the admin (Homepage & About).
 const kitchenPhotos = [
-  { src: '/Image/kitchen/cooking-pot.webp', alt: 'Orange cooking pot on a white kitchen counter' },
-  { src: '/Image/kitchen/ceramic-cups.webp', alt: 'Cream ceramic cups and a jar on a shelf' },
+  { key: 'kitchen_1', src: '/Image/kitchen/cooking-pot.webp', alt: 'Orange cooking pot on a white kitchen counter' },
+  { key: 'kitchen_2', src: '/Image/kitchen/ceramic-cups.webp', alt: 'Cream ceramic cups and a jar on a shelf' },
 ]
 
 export function StorySplit() {
-  useCatalogReady() // the numbers appear after a retry
+  useCatalogReady() // the numbers and photos appear after a retry
   const numbers = getShopNumbers()
+  const uploaded = getSectionPhotos()
   return (
     <section className="container-x grid items-center gap-8 py-12 sm:gap-10 sm:py-16 lg:grid-cols-2 lg:gap-16 lg:py-20">
       {/* The second photo sits a little lower than the first */}
       <div className="grid grid-cols-2 gap-3 sm:gap-5">
         {kitchenPhotos.map((photo, i) => (
-          <Reveal key={photo.src} delay={i * 0.1} className={i === 0 ? 'pb-8 sm:pb-12' : 'pt-8 sm:pt-12'}>
+          <Reveal key={photo.key} delay={i * 0.1} className={i === 0 ? 'pb-8 sm:pb-12' : 'pt-8 sm:pt-12'}>
             <div className="group overflow-hidden rounded-2xl bg-surface-2 sm:rounded-3xl">
               <img
-                src={photo.src}
-                alt={photo.alt}
+                src={uploaded[photo.key] ?? photo.src}
+                alt={uploaded[photo.key] ? 'Kitchen products from Royal DecorNest' : photo.alt}
                 width="900"
                 height="1125"
                 loading="lazy"

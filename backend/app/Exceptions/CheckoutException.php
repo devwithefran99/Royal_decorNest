@@ -25,6 +25,12 @@ class CheckoutException extends Exception
         return new self('The price has changed.', 'total', ['total' => $total]);
     }
 
+    /** @param string $why invalid, expired, used_up, min or already_used */
+    public static function coupon(string $why): self
+    {
+        return new self('This coupon cannot be used.', 'coupon', ['why' => $why]);
+    }
+
     public function render(): JsonResponse
     {
         return response()->json(['message' => $this->getMessage(), 'code' => $this->reason, ...$this->details], 422);

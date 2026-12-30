@@ -54,7 +54,7 @@ Repeat step 3 after every change to the website. New products need nothing: they
 ## Notes
 
 - Product photos are uploaded in the admin. A product without one shows a drawing.
-- Followers, products and rating on the home page: admin → Content → Homepage Sections.
+- Followers, products and rating, and the Kitchen Delights and About Us photos: admin → Content → Homepage & About.
 - Newsletter emails are saved in admin → Marketing → Newsletter. Nothing sends emails to them yet.
 - The 3D scene loads after the page appears, pauses when scrolled away, and is skipped on
   slow phones, data-saver mode or "reduce motion", so the site stays fast.

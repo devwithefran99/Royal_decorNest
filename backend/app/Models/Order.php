@@ -19,6 +19,7 @@ class Order extends Model
         return [
             'status' => OrderStatus::class,
             'is_manual' => 'boolean',
+            'placed_signed_in' => 'boolean',
             'confirmed_at' => 'datetime',
             'delivered_at' => 'datetime',
             'advance' => 'integer',
@@ -31,6 +32,30 @@ class Order extends Model
     public function toCollect(): int
     {
         return $this->total - $this->advance;
+    }
+
+    /** What the website may show about an order. Never a name, address, phone, note or transaction number. */
+    public function toCustomerArray(): array
+    {
+        return [
+            'number' => $this->number,
+            'status' => $this->status->value,
+            'placed_at' => $this->created_at?->toIso8601String(),
+            'confirmed_at' => $this->confirmed_at?->toIso8601String(),
+            'delivered_at' => $this->delivered_at?->toIso8601String(),
+            'items' => $this->items->map(fn (OrderItem $item): array => [
+                'name' => $item->product_name,
+                'option' => $item->variant_name,
+                'quantity' => $item->quantity,
+                'total' => $item->lineTotal(),
+            ]),
+            'subtotal' => $this->subtotal,
+            'delivery_charge' => $this->delivery_charge,
+            'discount' => $this->discount,
+            'total' => $this->total,
+            'advance' => $this->advance,
+            'to_collect' => $this->toCollect(),
+        ];
     }
 
     /** For a visitor: both the order number and the mobile number must be right. */
@@ -73,6 +98,11 @@ class Order extends Model
     public function admin(): BelongsTo
     {
         return $this->belongsTo(Admin::class);
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     /** Who wrote down the advance. */
