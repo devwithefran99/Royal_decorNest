@@ -15,7 +15,7 @@ import CatalogError from '../features/catalog/CatalogError'
 import ProductCard from '../features/catalog/ProductCard'
 import PageHeader from '../components/ui/PageHeader'
 import Reveal from '../components/ui/Reveal'
-import { countProducts, finalPrice, getCategories, getCategory, listProducts } from '../api/catalog'
+import { countProducts, getCategories, getCategory, listProducts } from '../api/catalog'
 import { DEFAULT_FEES, ZONES } from '../lib/delivery'
 import { formatPrice, SHOP } from '../lib/format'
 import { useCatalogReady } from '../lib/shopData'
@@ -54,8 +54,6 @@ export default function Shop() {
   )
   // Everything in the current category/search, before the price and offer filters.
   const scope = useMemo(() => listProducts({ category: slug, sub: sub?.slug, q }), [slug, sub, q, ready]) // eslint-disable-line react-hooks/exhaustive-deps
-  const lowest = scope.length ? Math.min(...scope.map(finalPrice)) : 0
-  const saleCount = scope.filter((p) => p.salePrice && p.salePrice < p.price).length
 
   function withParam(key, value) {
     const next = new URLSearchParams(params)
@@ -97,15 +95,6 @@ export default function Shop() {
       />
 
       <div className="container-x">
-        {/* At-a-glance numbers */}
-        <Reveal className="-mt-6 mb-8 flex flex-wrap gap-x-8 gap-y-3 border-y border-line py-4 sm:mb-10 sm:gap-x-10 sm:py-5">
-          <Stat value={scope.length} label={scope.length === 1 ? 'piece' : 'pieces'} />
-          {!slug && !q && <Stat value={getCategories().length} label="collections" />}
-          {category?.subcategories.length > 0 && <Stat value={category.subcategories.length} label="styles" />}
-          {scope.length > 0 && <Stat value={formatPrice(lowest)} label="starting price" />}
-          {saleCount > 0 && <Stat value={saleCount} label={saleCount === 1 ? 'on sale' : 'on sale now'} accent />}
-        </Reveal>
-
         {/* Category + filters bar */}
         <div className="sticky top-16 z-20 -mx-5 mb-6 border-b border-line bg-bg/80 py-3 backdrop-blur-xl sm:-mx-8 lg:px-8 lg:py-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
@@ -266,14 +255,5 @@ export default function Shop() {
         </Reveal>
       </div>
     </>
-  )
-}
-
-function Stat({ value, label, accent = false }) {
-  return (
-    <div className="flex items-baseline gap-2">
-      <span className={`font-display text-2xl tabular-nums ${accent ? 'text-gold-500 dark:text-gold-300' : ''}`}>{value}</span>
-      <span className="text-xs tracking-wide text-muted uppercase">{label}</span>
-    </div>
   )
 }

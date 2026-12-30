@@ -61,9 +61,6 @@ export default function Contact() {
   return (
     <>
       <PageHeader eyebrow="Contact" title="We’d love to hear from you" subtitle="Questions about a product, an order or a bulk gift? Send a message and we’ll reply quickly." />
-      <div className="container-x mb-8 sm:mb-12">
-        <SocialCards />
-      </div>
       <section className="container-x grid gap-12 lg:grid-cols-[1fr_1.2fr]">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
           {cards.map(([Icon, title, text, href]) => (
@@ -111,6 +108,9 @@ export default function Contact() {
           )}
         </div>
       </section>
+      <div className="container-x mt-8 sm:mt-12">
+        <SocialCards />
+      </div>
     </>
   )
 }
