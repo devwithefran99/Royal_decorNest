@@ -77,7 +77,7 @@ export default function Checkout() {
 
   function validate() {
     const e = {}
-    if (form.name.trim().length < 2) e.name = 'আপনার পুরো নাম লিখুন'
+    if (form.name.trim().length < 2) e.name = 'আপনার সম্পূর্ণ নাম লিখুন'
     if (!isValidBdPhone(form.phone)) e.phone = 'সঠিক মোবাইল নম্বর দিন, যেমন ০১৭১২৩৪৫৬৭৮'
     if (!form.district) e.district = 'আপনার জেলা বেছে নিন'
     if (form.area.trim().length < 2) e.area = 'আপনার থানা বেছে নিন'
@@ -144,13 +144,13 @@ export default function Checkout() {
 
   return (
     <div lang="bn">
-      <PageHeader eyebrow="চেকআউট" title="আর এক ধাপ বাকি" subtitle="অ্যাকাউন্ট লাগবে না। পণ্য হাতে পেয়ে নগদ টাকা দিন।" />
+      <PageHeader eyebrow="চেকআউট" title="আপনার অর্ডার সম্পন্ন করুন" subtitle=" পণ্য হাতে পেয়ে নগদ টাকা দিন।" />
       <form onSubmit={placeOrder} noValidate className="container-x grid gap-12 lg:grid-cols-[1fr_26rem]">
         <div className="space-y-10">
           <fieldset>
             <legend className="font-display text-2xl">যোগাযোগ</legend>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Field label="পুরো নাম" error={errors.name}>
+              <Field label="সম্পূর্ণ নাম" error={errors.name}>
                 <input className="input" value={form.name} onChange={set('name')} autoComplete="name" maxLength={100} placeholder="যেমন: রহিম আহমেদ" />
               </Field>
               <Field label="মোবাইল নম্বর" error={errors.phone}>
@@ -171,7 +171,7 @@ export default function Checkout() {
               <Field label="থানা / উপজেলা" error={errors.area}>
                 <ThanaSelect lang="bn" district={form.district} value={form.area} onChange={(area) => change({ area })} invalid={!!errors.area} />
               </Field>
-              <Field label="পুরো ঠিকানা" error={errors.address} className="sm:col-span-2">
+              <Field label="সম্পূর্ণ ঠিকানা" error={errors.address} className="sm:col-span-2">
                 <textarea className="input min-h-24" value={form.address} onChange={set('address')} maxLength={500} placeholder="বাসা নং, রোড, কাছের পরিচিত জায়গা" />
               </Field>
               <Field label="অর্ডার নোট (ঐচ্ছিক)" className="sm:col-span-2">
