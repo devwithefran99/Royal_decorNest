@@ -56,11 +56,18 @@
   --animate-shimmer: shimmer 4s linear infinite;
   --animate-blob: blob 10s ease-in-out infinite;
   --animate-chat-blink: chat-blink 1.6s ease-out infinite;
+  --animate-buy-blink: buy-blink 1.6s ease-out infinite;
 
   /* The chat button at the side of the screen: a flash and a ring that spreads out */
   @keyframes chat-blink {
     0% { background-color: rgb(255 255 255 / 0.45); box-shadow: 0 0 0 0 rgb(229 181 46 / 0.9); }
     70%, 100% { background-color: transparent; box-shadow: 0 0 0 18px rgb(229 181 46 / 0); }
+  }
+
+  /* "Buy now" on the product page: a flash and a ring that spreads out */
+  @keyframes buy-blink {
+    0% { filter: brightness(1.2); box-shadow: 0 0 0 0 rgb(229 181 46 / 0.8); }
+    70%, 100% { filter: brightness(1); box-shadow: 0 0 0 12px rgb(229 181 46 / 0); }
   }
 
   @keyframes blob {

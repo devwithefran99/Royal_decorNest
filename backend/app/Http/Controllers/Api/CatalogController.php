@@ -49,6 +49,7 @@ class CatalogController extends Controller
             'name' => $product->name,
             'category' => $product->category,
             'subcategory' => $product->subcategory,
+            'short_description' => $product->short_description,
             'description' => $product->description,
             'images' => $product->photoUrls(),
             'price' => $product->price,

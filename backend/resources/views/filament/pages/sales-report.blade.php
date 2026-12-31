@@ -1,4 +1,5 @@
 @php
+    use App\Filament\Pages\Finance\FinancialReports;
     use App\Filament\Pages\Reports\SalesReport;
     use App\Filament\Resources\Orders\OrderResource;
     use App\Filament\Resources\Products\ProductResource;
@@ -162,6 +163,7 @@
                     @if ($seesProfit)
                         <p class="rd-text mt-3 text-xs leading-relaxed">
                             Profit is products minus discounts and buy prices. Delivery charges and other costs are not in it.
+                            <a class="underline underline-offset-4" href="{{ FinancialReports::getUrl(['period' => $this->period, 'from' => $range[0], 'to' => $range[1]]) }}">See the profit after expenses</a>
                             @if ($totals['uncosted'])
                                 <strong class="text-amber-800 dark:text-amber-300">
                                     {{ $count($totals['uncosted'], 'piece') }} had no buy price when sold, so {{ $totals['uncosted'] === 1 ? 'it is' : 'they are' }} left out of the profit.

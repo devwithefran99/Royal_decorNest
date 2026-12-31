@@ -29,7 +29,7 @@ class CatalogApiTest extends TestCase
     public function test_shows_products_for_sale_with_todays_price(): void
     {
         $this->product([
-            'category' => 'home-decor', 'subcategory' => 'vase', 'description' => 'Shiny.', 'home_section' => 'best_seller',
+            'category' => 'home-decor', 'subcategory' => 'vase', 'short_description' => 'Shiny.', 'description' => 'Made of brass.', 'home_section' => 'best_seller',
             'image' => 'products/a.webp', 'gallery' => ['products/b.webp'],
             'discount_type' => 'percent', 'discount_value' => 10,
         ])->variants()->create(['color' => 'Black']);
@@ -39,7 +39,7 @@ class CatalogApiTest extends TestCase
         $this->getJson('/api/catalog')->assertOk()
             ->assertJsonCount(1, 'products')
             ->assertJson(['products' => [[
-                'slug' => 'gold-vase', 'category' => 'home-decor', 'subcategory' => 'vase', 'description' => 'Shiny.',
+                'slug' => 'gold-vase', 'category' => 'home-decor', 'subcategory' => 'vase', 'short_description' => 'Shiny.', 'description' => 'Made of brass.',
                 'images' => ['/storage/products/a.webp', '/storage/products/b.webp'],
                 'price' => 1000, 'selling_price' => 900, 'is_featured' => true, 'is_new' => false,
                 'variants' => [['color' => 'Gold', 'available' => 5], ['color' => 'Black', 'available' => 0]],
@@ -92,7 +92,7 @@ class CatalogApiTest extends TestCase
         Livewire::test(CreateProduct::class)
             ->fillForm(['name' => 'Lamp', 'price' => 1000, 'category' => 'home-decor'])
             ->fillForm([
-                'subcategory' => 'table-lamp', 'description' => 'Warm light.', 'home_section' => 'new_arrival',
+                'subcategory' => 'table-lamp', 'short_description' => 'Warm light.', 'description' => "Brass base.\nLinen shade.", 'home_section' => 'new_arrival',
                 'gallery' => [UploadedFile::fake()->image('1.jpg'), UploadedFile::fake()->image('2.jpg')],
                 'variants' => [['color' => '', 'size' => '', 'opening_stock' => 1, 'low_stock_at' => 1]],
             ])
@@ -100,7 +100,7 @@ class CatalogApiTest extends TestCase
         $undo();
 
         $lamp = Product::sole();
-        $this->assertSame(['table-lamp', 'Warm light.', 'new_arrival'], [$lamp->subcategory, $lamp->description, $lamp->home_section]);
+        $this->assertSame(['table-lamp', 'Warm light.', "Brass base.\nLinen shade.", 'new_arrival'], [$lamp->subcategory, $lamp->short_description, $lamp->description, $lamp->home_section]);
         $this->assertCount(2, $lamp->gallery);
 
         Livewire::test(EditProduct::class, ['record' => $lamp->id])

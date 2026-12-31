@@ -52,7 +52,8 @@ function toProduct(p) {
     name: p.name,
     category: p.category,
     subcategory: p.subcategory,
-    short: p.description ?? '',
+    short: p.short_description ?? '', // under the price
+    description: p.description ?? '', // the Description tab
     images: p.images,
     image: p.images[0] ?? null,
     art: categoryArt(getCategory(p.category)?.icon),
@@ -110,7 +111,7 @@ export function listProducts({ category, sub, q, sort = 'featured', maxPrice, on
   if (sub) list = list.filter((p) => p.subcategory === sub)
   if (q) {
     const term = q.toLowerCase()
-    list = list.filter((p) => `${p.name} ${p.short}`.toLowerCase().includes(term))
+    list = list.filter((p) => `${p.name} ${p.short} ${p.description}`.toLowerCase().includes(term))
   }
   if (maxPrice) list = list.filter((p) => finalPrice(p) <= maxPrice)
   if (onSale) list = list.filter((p) => p.salePrice && p.salePrice < p.price)

@@ -16,7 +16,7 @@ import ProductCard from '../features/catalog/ProductCard'
 import OptionPicker from '../features/catalog/OptionPicker'
 import CatalogError from '../features/catalog/CatalogError'
 import { useVariant } from '../features/catalog/useVariant'
-import ProductReviews from '../features/reviews/ProductReviews'
+import ProductTabs from '../features/catalog/ProductTabs'
 import Stars from '../features/reviews/Stars'
 import { SectionHeading } from '../features/home/HomeSections'
 import { finalPrice, getCategory, getProduct, getRelated } from '../api/catalog'
@@ -45,6 +45,8 @@ function ProductView({ product }) {
   const soldOut = variant.available === 0
   const [added, setAdded] = useState(false)
   const gallery = useRef(null)
+  const tabs = useRef(null)
+  const [tab, setTab] = useState(product.description ? 'description' : 'reviews')
   const category = getCategory(product.category)
   const related = getRelated(product)
   const onSale = product.salePrice && product.salePrice < product.price
@@ -59,8 +61,14 @@ function ProductView({ product }) {
     setTimeout(() => setAdded(false), 1800)
   }
 
+  function openReviews() {
+    setTab('reviews')
+    tabs.current?.scrollIntoView({ behavior: 'smooth' })
+  }
+
   const buyNow = () => ensure(product, { variant, qty }) // the button's link opens the checkout
   const addLabel = added ? (<><Check size={16} /> Added to cart</>) : soldOut ? 'Out of stock' : 'Add to cart'
+  const buyBlink = soldOut ? '' : 'animate-buy-blink'
   const buyLink = soldOut ? { disabled: true } : { to: '/checkout', onClick: buyNow } // a link cannot be disabled
 
   return (
@@ -109,7 +117,7 @@ function ProductView({ product }) {
             {product.reviewsCount > 0 && (
               <button
                 type="button"
-                onClick={() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={openReviews}
                 className="mt-4 flex items-center gap-2 text-sm text-muted hover:text-gold-400"
               >
                 <Stars value={product.rating} />
@@ -120,7 +128,7 @@ function ProductView({ product }) {
               <span className="font-display text-4xl text-gold-400">{formatPrice(finalPrice(product))}</span>
               {onSale && <span className="text-lg text-muted line-through">{formatPrice(product.price)}</span>}
             </div>
-            <p className="mt-6 leading-relaxed whitespace-pre-line text-muted">{product.short}</p>
+            {product.short && <p className="mt-6 leading-relaxed break-words whitespace-pre-line text-muted">{product.short}</p>}
 
             <OptionPicker label="Colour" value={variant.color} options={colors} onChange={setColor} />
             <OptionPicker label="Size" value={variant.size} options={sizes} onChange={setSize} />
@@ -128,9 +136,9 @@ function ProductView({ product }) {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <QtyStepper value={qty} onChange={(q) => setQty(Math.max(1, q))} />
               {/* On phones these two buttons are in the bar at the bottom of the screen */}
-              <Button onClick={addToCart} disabled={soldOut} className="min-w-52 flex-1 max-lg:hidden">{addLabel}</Button>
+              <Button onClick={addToCart} disabled={soldOut} variant="outline" className="min-w-52 flex-1 max-lg:hidden">{addLabel}</Button>
             </div>
-            <Button {...buyLink} variant="outline" className="mt-3 w-full max-lg:hidden">
+            <Button {...buyLink} className={`mt-3 w-full max-lg:hidden ${buyBlink}`}>
               Buy now · Cash on Delivery
             </Button>
 
@@ -150,7 +158,7 @@ function ProductView({ product }) {
         </div>
       </div>
 
-      <ProductReviews product={product} />
+      <ProductTabs ref={tabs} product={product} tab={tab} onChange={setTab} />
 
       {related.length > 0 && (
         <section className="container-x mt-12 sm:mt-16 lg:mt-24">
@@ -164,8 +172,8 @@ function ProductView({ product }) {
       {/* Phones: always on screen, in place of the bottom nav */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/90 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-2 gap-3">
-          <Button {...buyLink} variant="outline" className="px-3! whitespace-nowrap">Buy now</Button>
-          <Button onClick={addToCart} disabled={soldOut} className="px-3! whitespace-nowrap">{addLabel}</Button>
+          <Button onClick={addToCart} disabled={soldOut} variant="outline" className="px-3! whitespace-nowrap">{addLabel}</Button>
+          <Button {...buyLink} className={`px-3! whitespace-nowrap ${buyBlink}`}>Buy now</Button>
         </div>
       </div>
     </>

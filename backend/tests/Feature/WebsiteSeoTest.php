@@ -66,6 +66,16 @@ class WebsiteSeoTest extends TestCase
         $this->assertSame(['Home', 'Home Decor', 'Gold Vase'], array_column($schema['BreadcrumbList']['itemListElement'], 'name'));
     }
 
+    public function test_google_gets_the_short_text_in_the_result_and_both_on_the_page(): void
+    {
+        $this->vase(['short_description' => 'A tall golden vase.', 'description' => 'Brass, 40 cm high.']);
+        $page = $this->get('/products/gold-vase')->assertOk()
+            ->assertSee('content="A tall golden vase. Price ৳1,500. Cash on Delivery across Bangladesh."', false)
+            ->assertSeeInOrder(['<p>A tall golden vase.', 'Brass, 40 cm high.</p>'], false);
+
+        $this->assertSame('Brass, 40 cm high.', $this->schema($page)['Product']['description']);
+    }
+
     public function test_a_sold_out_product_without_description_or_photo_still_works(): void
     {
         $this->vase(['image' => null, 'category' => null, 'subcategory' => null], stock: 0);

@@ -59,10 +59,16 @@ class ProductForm
                         ->maxFiles(5)
                         ->reorderable()
                         ->appendFiles(),
+                    Textarea::make('short_description')
+                        ->helperText('One or two lines. Shown beside the photos, under the price.')
+                        ->rows(3)
+                        ->maxLength(300)
+                        ->columnSpanFull(),
                     Textarea::make('description')
-                        ->helperText('Shown on the product page of the website.')
-                        ->rows(4)
-                        ->maxLength(3000)
+                        ->label('Full description')
+                        ->helperText('All the details: size, material, how to use it. Shown lower on the page, in the Description tab.')
+                        ->rows(8)
+                        ->maxLength(5000)
                         ->columnSpanFull(),
                     Toggle::make('is_active')
                         ->label('For sale')

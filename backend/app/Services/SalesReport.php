@@ -22,7 +22,7 @@ use Illuminate\Support\Collection;
  */
 class SalesReport
 {
-    /** @var Collection<int, array{day: string, channel: int, products: int, delivery: int, discount: int, sales: int, pieces: int, profit: int, uncosted: int}> */
+    /** @var Collection<int, array{day: string, channel: int, products: int, delivery: int, discount: int, sales: int, pieces: int, profit: int, cost: int, uncosted: int}> */
     private Collection $sold;
 
     public function __construct(
@@ -42,6 +42,12 @@ class SalesReport
             ->all();
 
         return ['orders' => $orders, ...$sums, 'average' => $orders ? (int) round($sums['sales'] / $orders) : 0];
+    }
+
+    /** What the sold pieces cost to buy, for the super admin only. Not in totals(): that goes to a page all staff see. */
+    public function cost(): int
+    {
+        return (int) $this->sold->sum('cost');
     }
 
     /**
@@ -187,6 +193,7 @@ class SalesReport
                     'sales' => $sales,
                     'pieces' => $kept('pieces'),
                     'profit' => (int) round($costed - $discount) - $kept('cost'),
+                    'cost' => $kept('cost'),
                     'uncosted' => $kept('uncosted'),
                 ];
             });

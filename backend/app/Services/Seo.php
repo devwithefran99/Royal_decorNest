@@ -160,7 +160,9 @@ class Seo
         }
 
         $name = Str::squish($product->name);
-        $about = Str::squish((string) $product->description);
+        $short = Str::squish((string) $product->short_description);
+        $long = Str::squish((string) $product->description);
+        $about = $short ?: $long;
         $price = $product->sellingPrice();
         $facts = "Price {$this->taka($price)}. Cash on Delivery across Bangladesh.";
         $category = $this->categories()->firstWhere('slug', $product->category);
@@ -177,7 +179,7 @@ class Seo
             'image' => $photos[0] ?? null,
             'type' => 'product',
             'heading' => $name,
-            'text' => $product->description,
+            'text' => implode("\n\n", array_filter([$product->short_description, $product->description], filled(...))),
             'photos' => $photos,
             'price' => $price,
             'in_stock' => $inStock,
@@ -185,7 +187,7 @@ class Seo
                 array_filter([
                     '@type' => 'Product',
                     'name' => $name,
-                    'description' => $about ?: null,
+                    'description' => $long ?: $short ?: null,
                     'image' => $photos,
                     'category' => $category?->name,
                     'offers' => array_filter([

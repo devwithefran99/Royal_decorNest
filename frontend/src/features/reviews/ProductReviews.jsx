@@ -3,13 +3,12 @@ import { LuCircleCheck as CircleCheck, LuPenLine as Pen } from 'react-icons/lu'
 import { api } from '../../api/client'
 import Button from '../../components/ui/Button'
 import Lightbox from '../../components/ui/Lightbox'
-import { SectionHeading } from '../home/HomeSections'
 import ReviewForm from './ReviewForm'
 import Stars from './Stars'
 
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka' })
 
-/** The approved reviews of a product, and the form to write one. */
+/** The approved reviews of a product, and the form to write one. Shown in a tab of the product page. */
 export default function ProductReviews({ product }) {
   const [summary, setSummary] = useState(null)
   const [reviews, setReviews] = useState([])
@@ -42,9 +41,7 @@ export default function ProductReviews({ product }) {
   }
 
   return (
-    <section id="reviews" className="container-x mt-12 scroll-mt-24 sm:mt-16 lg:mt-24">
-      <SectionHeading eyebrow="From our customers" title="Customer reviews" />
-
+    <>
       <div className="grid items-start gap-8 lg:grid-cols-[20rem_1fr] lg:gap-12">
         <div className="rounded-3xl border border-line bg-surface p-5 sm:p-7">
           {summary?.count > 0 && (
@@ -111,7 +108,7 @@ export default function ProductReviews({ product }) {
       </div>
 
       <Lightbox shots={viewer.shots} index={viewer.index} onChange={(next) => setViewer((v) => ({ ...v, index: typeof next === 'function' ? next(v.index) : next }))} label="Customer photo" />
-    </section>
+    </>
   )
 }
 

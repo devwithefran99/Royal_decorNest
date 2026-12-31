@@ -20,7 +20,7 @@ class Product extends Model
     public const AMOUNT = 'amount';
 
     protected $fillable = [
-        'name', 'code', 'category', 'subcategory', 'description', 'buy_price', 'price',
+        'name', 'code', 'category', 'subcategory', 'short_description', 'description', 'buy_price', 'price',
         'image', 'gallery', 'is_active', 'home_section',
         'discount_type', 'discount_value', 'discount_starts_on', 'discount_ends_on',
     ];
