@@ -11,6 +11,7 @@ use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderReturn;
 use App\Models\ProductVariant;
 use App\Models\SalesChannel;
 use App\Models\StockMovement;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Creates orders and moves them between steps. Confirming takes the stock;
- * cancelling or returning puts it back. Each step locks the order and checks
+ * cancelling puts it back. Returns are in ReturnService. Each step locks the order and checks
  * where it is now, so a double tap never counts stock twice.
  */
 class OrderService
@@ -37,18 +38,27 @@ class OrderService
     /** Above this total we ask for an advance. The website's terms say the same (frontend/src/data/legal.js). */
     public const ADVANCE_OVER = 5000;
 
+    /** The whole address, with area and district. Steadfast takes no more. The website has the same (frontend/src/pages/Checkout.jsx). */
+    public const ADDRESS_MAX = 250;
+
     public function __construct(private StockService $stock) {}
 
     /**
      * An order typed in by staff. A shop sale is always confirmed at once, and
      * like any other order it is Delivered only when staff say so.
      *
+     * A replacement is made for a return: what the customer paid before pays for it first.
+     *
      * @param  array{sales_channel_id: int|string, items: array<array{product_variant_id: int|string, quantity: int|string, unit_price: int|string}>, customer_name?: ?string, customer_phone?: ?string, address?: ?string, zone?: ?string, delivery_charge?: int|string|null, discount?: int|string|null, advance?: int|string|null, advance_method?: PaymentMethod|string|null, advance_trx?: ?string, note?: ?string}  $data
      */
-    public function createManual(array $data, bool $confirm = true): Order
+    public function createManual(array $data, bool $confirm = true, ?OrderReturn $exchange = null): Order
     {
-        return DB::transaction(function () use ($data, $confirm): Order {
-            $channel = SalesChannel::forStaff()->findOrFail($data['sales_channel_id']);
+        return DB::transaction(function () use ($data, $confirm, $exchange): Order {
+            $exchange = $exchange ? $this->lockExchange($exchange) : null;
+            // A replacement may stay on the channel of its first order, also when that is the website
+            $channel = $exchange && $exchange->order->sales_channel_id === (int) $data['sales_channel_id']
+                ? $exchange->order->channel
+                : SalesChannel::forStaff()->findOrFail($data['sales_channel_id']);
             $isShop = $channel->isShop();
             $address = $isShop ? null : ($data['address'] ?? null);
             $phone = Phone::normalize($data['customer_phone'] ?? null);
@@ -91,6 +101,8 @@ class OrderService
                 'delivery_charge' => $delivery,
                 'discount' => $discount,
                 'total' => $subtotal + $delivery - $discount,
+                'exchange_return_id' => $exchange?->id,
+                'exchange_credit' => min($exchange?->creditLeft() ?? 0, $subtotal + $delivery - $discount),
                 'note' => $data['note'] ?? null,
             ], $items);
 
@@ -175,7 +187,7 @@ class OrderService
                     'status' => OrderStatus::Pending,
                     'customer_name' => $data['name'],
                     'customer_phone' => $data['phone'],
-                    'address' => "{$data['address']}, {$data['area']}, {$data['district']}",
+                    'address' => self::fullAddress($data),
                     'zone' => $zone,
                     'subtotal' => $subtotal,
                     'delivery_charge' => $delivery,
@@ -189,6 +201,12 @@ class OrderService
         } catch (UniqueConstraintViolationException $e) {
             return $sent() ?? throw $e;
         }
+    }
+
+    /** @param array{address: string, area: string, district: string} $data */
+    public static function fullAddress(array $data): string
+    {
+        return "{$data['address']}, {$data['area']}, {$data['district']}";
     }
 
     public function confirm(Order $order): void
@@ -220,21 +238,23 @@ class OrderService
             if (! in_array($locked->status, OrderStatus::open(), true)) {
                 throw new ShopRuleException("Order {$locked->number} is already {$locked->status->getLabel()}.");
             }
-            if ($amount < 0 || $amount > $locked->total) {
-                throw new ShopRuleException('The advance cannot be more than the total, ৳'.number_format($locked->total).'.');
+            $this->notWhileSending($locked);
+            if ($amount < 0 || $amount > $locked->total - $locked->exchange_credit) {
+                throw new ShopRuleException('The advance cannot be more than '.($locked->exchange_credit ? 'what is left to pay' : 'the total').', ৳'.number_format($locked->total - $locked->exchange_credit).'.');
             }
             if ($amount > 0 && ! $method) {
                 throw new ShopRuleException('Choose how the money came.');
             }
 
-            // People copy it with spaces and in small letters
-            $trx = mb_strtoupper(preg_replace('/\s+/u', '', (string) $trx));
-            $trx = $amount === 0 || $method === PaymentMethod::Cash || $trx === '' ? null : $trx;
+            $trx = $amount > 0 ? $method->cleanTrx($trx) : null;
 
-            // One payment cannot pay for two orders. After a cancel or return it may move to a new one.
+            // One payment cannot pay for two orders. After a cancel or return it may move to a new one,
+            // unless a replacement already uses it.
             $used = $trx === null ? null : Order::whereKeyNot($locked->id)
                 ->where('advance_trx', $trx)
-                ->whereNotIn('status', [OrderStatus::Cancelled, OrderStatus::Returned])
+                ->where(fn ($query) => $query
+                    ->whereNotIn('status', [OrderStatus::Cancelled, OrderStatus::Returned])
+                    ->orWhereHas('returns.exchangeOrders', fn ($query) => $query->where('status', '!=', OrderStatus::Cancelled)))
                 ->value('number');
 
             if ($used) {
@@ -264,20 +284,6 @@ class OrderService
     }
 
     /**
-     * The whole order came back. Damaged lines are written as returned and then
-     * damaged, so the history shows both and they are not sold again.
-     *
-     * @param  array<int|string>  $damagedItemIds
-     */
-    public function return(Order $order, array $damagedItemIds = []): void
-    {
-        $this->move($order, [OrderStatus::Shipped, OrderStatus::Delivered], OrderStatus::Returned, function (Order $order) use ($damagedItemIds): void {
-            $this->moveStock($order, 1, StockReason::Return);
-            $this->moveStock($order, -1, StockReason::Damage, array_map(intval(...), $damagedItemIds));
-        });
-    }
-
-    /**
      * Removes a false order for good, so no report counts it. Stock it still holds
      * goes back. The stock history stays, with the order number in its note.
      */
@@ -289,6 +295,13 @@ class OrderService
             if (! $locked) {
                 throw new ShopRuleException("Order {$order->number} is already deleted.");
             }
+            $this->notWhileSending($locked);
+            foreach ($locked->returns as $return) {
+                if ($replacement = $return->replacement()) {
+                    throw new ShopRuleException("{$replacement->number} was sent as a replacement for {$locked->number}. Delete that one first.");
+                }
+            }
+
             if (in_array($locked->status, OrderStatus::sold(), true)) {
                 $this->moveStock($locked, 1, StockReason::Cancel);
             }
@@ -358,6 +371,8 @@ class OrderService
                 throw new ShopRuleException("Order {$locked->number} is already {$locked->status->getLabel()}.");
             }
 
+            $this->notWhileSending($locked);
+
             if ($work) {
                 $work($locked);
             }
@@ -368,19 +383,40 @@ class OrderService
         });
     }
 
+    /** Steadfast may have it already with the old amount, so it stays as it is until that is clear. */
+    private function notWhileSending(Order $order): void
+    {
+        if ($order->isBeingSent()) {
+            throw new ShopRuleException("{$order->number} is being sent to Steadfast. Wait until that is clear.");
+        }
+    }
+
+    /** The first order is locked, so two staff cannot send two replacements. */
+    private function lockExchange(OrderReturn $return): OrderReturn
+    {
+        Order::whereKey($return->order_id)->lockForUpdate()->firstOrFail();
+        $return = OrderReturn::findOrFail($return->id);
+
+        if ($replacement = $return->replacement()) {
+            throw new ShopRuleException("A replacement was already made: {$replacement->number}.");
+        }
+
+        return $return;
+    }
+
     /**
+     * Pieces that already came back are not moved again.
+     *
      * @param  int  $direction  1 = back in, -1 = out
-     * @param  array<int>|null  $onlyItemIds
      */
-    private function moveStock(Order $order, int $direction, StockReason $reason, ?array $onlyItemIds = null): void
+    private function moveStock(Order $order, int $direction, StockReason $reason): void
     {
         $order->items()
-            ->when($onlyItemIds !== null, fn ($query) => $query->whereKey($onlyItemIds))
-            ->with('variant')
+            ->with(['variant', 'returnItems'])
             ->get()
             // Always lock variants in the same order, so two orders cannot wait on each other
             ->sortBy('product_variant_id')
-            ->each(fn (OrderItem $item) => $this->stock->change($item->variant, $direction * $item->quantity, $reason, $order));
+            ->each(fn (OrderItem $item) => $this->stock->change($item->variant, $direction * $item->notReturned(), $reason, $order));
     }
 
     /** Finds the customer by mobile number, or adds them as a "Manual" one. */

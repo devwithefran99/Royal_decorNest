@@ -16,6 +16,14 @@
     --rd-radius: 0.625rem;
     --rd-heading: #3b3428;
     --rd-text: #6f6656;
+
+    /* Graphs. Checked for colour blindness next to each other in this order, in both modes. */
+    --rd-chart-taken: #0f9d6b;
+    --rd-chart-way: #3b7ddd;
+    --rd-chart-hold: #e0a100;
+    --rd-chart-part: #7c4dcc;
+    --rd-chart-back: #dc3f4d;
+    --rd-chart-gold: #b08212;
 }
 
 .dark {
@@ -25,6 +33,12 @@
     --rd-shadow-lg: 0 0.375rem 1rem 0 rgb(0 0 0 / 0.45);
     --rd-heading: #f5efe4;
     --rd-text: #a39b8c;
+    --rd-chart-taken: #1a9f70;
+    --rd-chart-way: #3f86e0;
+    --rd-chart-hold: #c78a00;
+    --rd-chart-part: #9a7be6;
+    --rd-chart-back: #e35d6a;
+    --rd-chart-gold: #c4932a;
 }
 
 /* ---------- Canvas ---------- */
@@ -769,6 +783,72 @@
     & > span {
         @apply block h-full rounded-full;
         background: #b08212;
+    }
+}
+
+/* Tall enough to read on a phone */
+.rd-graph .fi-wi-chart-frame {
+    height: 280px;
+}
+
+/* One whole split into parts, with a line for each part below it */
+.rd-split {
+    @apply my-5 flex h-9 gap-0.5 overflow-hidden rounded-lg;
+    background: color-mix(in oklab, var(--rd-text) 12%, transparent);
+
+    &:not(:empty):has(span) {
+        background: none;
+    }
+
+    & > span {
+        @apply min-w-1 basis-0 rounded-xs transition-opacity duration-200;
+    }
+
+    & > .is-dim {
+        @apply opacity-30;
+    }
+}
+
+.rd-split-row {
+    @apply -mx-2 flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm transition-colors duration-150;
+
+    & svg {
+        @apply h-5 w-5 shrink-0;
+    }
+
+    &:hover,
+    &.is-on {
+        background: color-mix(in oklab, var(--primary-500) 14%, transparent);
+    }
+}
+
+/* A percentage as a ring */
+.rd-ring {
+    @apply relative h-28 w-28 shrink-0;
+
+    & svg {
+        @apply h-full w-full -rotate-90;
+    }
+
+    & circle {
+        fill: none;
+        stroke: color-mix(in oklab, var(--rd-chart-taken) 18%, transparent);
+        stroke-width: 10;
+    }
+
+    & .is-value {
+        stroke: var(--rd-chart-taken);
+        stroke-linecap: round;
+    }
+
+    & p {
+        @apply absolute inset-0 grid place-content-center text-center text-xs;
+        color: var(--rd-text);
+    }
+
+    & strong {
+        @apply block text-2xl leading-7 font-semibold;
+        color: var(--rd-heading);
     }
 }
 

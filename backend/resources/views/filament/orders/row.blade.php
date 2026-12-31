@@ -43,6 +43,19 @@
 
     <div class="rd-order-status">
         <x-filament::badge :color="$record->status->getColor()">{{ $record->status->getLabel() }}</x-filament::badge>
+        @if ($record->isPartReturned())
+            <x-filament::badge color="danger">Part returned</x-filament::badge>
+        @endif
+        @if ($record->status === \App\Enums\OrderStatus::Pending && ($past = $record->pastDeliveries()))
+            <x-filament::badge :color="$past['risky'] ? 'danger' : 'gray'">{{ $past['text'] }}</x-filament::badge>
+        @endif
+        @if ($record->status === \App\Enums\OrderStatus::Shipped && $record->isWithCourier())
+            <x-filament::badge :color="$record->courierState()?->getColor() ?? 'gray'">{{ $record->courierLabel() }}</x-filament::badge>
+        @elseif ($record->isBeingSent())
+            <x-filament::badge color="warning">Not sure if sent</x-filament::badge>
+        @elseif ($record->courier_error && $record->status === \App\Enums\OrderStatus::Confirmed)
+            <x-filament::badge color="danger">Not sent</x-filament::badge>
+        @endif
         @if ($record->is_manual)
             <x-filament::badge color="gray">Manual</x-filament::badge>
         @endif

@@ -39,7 +39,9 @@ class OrderResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return OrdersTable::configure($table);
+        return OrdersTable::configure($table)
+            ->toolbarActions([CourierActions::sendMany()])
+            ->checkIfRecordIsSelectableUsing(CourierActions::canBeSent(...));
     }
 
     public static function getNavigationBadge(): ?string

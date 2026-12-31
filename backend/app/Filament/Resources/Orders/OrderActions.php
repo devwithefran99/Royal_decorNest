@@ -4,16 +4,20 @@ namespace App\Filament\Resources\Orders;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\ReturnReason;
+use App\Enums\ReturnWish;
 use App\Exceptions\ShopRuleException;
+use App\Filament\Resources\Returns\ReturnResource;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\OrderService;
+use App\Services\ReturnService;
 use Closure;
 use Filament\Actions\Action;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 
@@ -25,30 +29,26 @@ class OrderActions
     {
         return [
             self::confirm(),
-            self::step('ship', 'Mark shipped', Heroicon::OutlinedTruck, 'primary', [OrderStatus::Confirmed], fn (Order $o) => app(OrderService::class)->ship($o))
+            CourierActions::send(),
+            CourierActions::check(),
+            // For parcels carried by hand
+            self::step('ship', 'Mark shipped', Heroicon::OutlinedTruck, 'gray', [OrderStatus::Confirmed], fn (Order $o) => app(OrderService::class)->ship($o))
+                ->visible(fn (Order $record): bool => $record->status === OrderStatus::Confirmed && ! $record->isBeingSent())
                 ->requiresConfirmation()
                 ->modalHeading(fn (Order $record): string => "Is {$record->number} on its way?")
                 ->modalDescription(fn (Order $record): string => self::advanceWarning($record).'After this it can only be delivered or returned.')
                 ->modalSubmitActionLabel('Yes, shipped')
                 ->modalCancelActionLabel('Go back'),
             self::step('deliver', 'Mark delivered', Heroicon::OutlinedCheckCircle, 'success', [OrderStatus::Shipped], fn (Order $o) => app(OrderService::class)->deliver($o))
+                // Steadfast says it for its own parcels; a super admin can correct that
+                ->visible(fn (Order $record): bool => $record->status === OrderStatus::Shipped
+                    && (! $record->isWithCourier() || (bool) auth('admin')->user()?->isSuperAdmin()))
                 ->requiresConfirmation()
                 ->modalHeading(fn (Order $record): string => "Did the customer get {$record->number}?")
-                ->modalDescription(null)
+                ->modalDescription('After this nothing can be returned or exchanged. If the customer gave something back to the rider, use “Return / exchange” instead.')
                 ->modalSubmitActionLabel('Yes, delivered')
                 ->modalCancelActionLabel('Go back'),
-            self::step('return', 'Returned', Heroicon::OutlinedArrowUturnLeft, 'danger', [OrderStatus::Shipped, OrderStatus::Delivered],
-                fn (Order $o, array $data) => app(OrderService::class)->return($o, $data['damaged'] ?? []))
-                ->outlined()
-                ->modalHeading('Whole order came back?')
-                ->modalDescription('Good products go back into stock.')
-                ->modalSubmitActionLabel('Yes, returned')
-                ->schema([
-                    CheckboxList::make('damaged')
-                        ->label('Tick anything damaged. It will not go back into stock.')
-                        ->options(fn (Order $record): array => $record->items
-                            ->mapWithKeys(fn (OrderItem $i): array => [$i->id => "{$i->product_name} ({$i->variant_name}) × {$i->quantity}"])->all()),
-                ]),
+            self::return(),
             self::advance(),
             self::cancel(),
         ];
@@ -79,6 +79,8 @@ class OrderActions
             ->modalHeading(fn (Order $record): string => "Delete {$record->number} for good?")
             ->modalDescription(fn (Order $record): string => '৳'.number_format($record->total).' · '.($record->customer_name ?: 'Walk-in customer').'. '
                 .($record->advance ? '⚠ An advance of ৳'.number_format($record->advance).' is written on it. ' : '')
+                .($record->returns->isNotEmpty() ? '⚠ Its returns are deleted too. ' : '')
+                .($record->isWithCourier() ? '⚠ Its parcel stays at Steadfast. ' : '')
                 .(in_array($record->status, OrderStatus::sold(), true) ? 'Its products go back into stock. ' : '')
                 .'It also leaves the sales report. This cannot be undone.')
             ->modalSubmitActionLabel('Yes, delete it')
@@ -101,17 +103,83 @@ class OrderActions
         return self::step('confirm', 'Confirm', Heroicon::OutlinedCheck, 'success', [OrderStatus::Pending], fn (Order $o) => app(OrderService::class)->confirm($o))
             ->requiresConfirmation()
             ->modalHeading(fn (Order $record): string => "Confirm {$record->number}?")
-            ->modalDescription('Its products come out of stock.')
+            ->modalDescription(function (Order $record): string {
+                $past = $record->pastDeliveries();
+
+                return ($past ? ($past['risky'] ? "⚠ {$past['text']}. Think about asking for the delivery charge in advance. " : "{$past['text']}. ") : '').'Its products come out of stock.';
+            })
             ->modalSubmitActionLabel('Yes, confirm')
             ->modalCancelActionLabel('Go back');
     }
 
     /** A reminder only: staff may have agreed something else with the customer. */
-    private static function advanceWarning(Order $order): string
+    public static function advanceWarning(Order $order): string
     {
-        return $order->total > OrderService::ADVANCE_OVER && $order->advance === 0
+        return $order->total > OrderService::ADVANCE_OVER && $order->advance === 0 && $order->exchange_credit === 0
             ? '⚠ No advance is written down, and this order is over ৳'.number_format(OrderService::ADVANCE_OVER).'. '
             : '';
+    }
+
+    /** What the rider took back. An exchange is made on the return's own page, in the next step. */
+    private static function return(): Action
+    {
+        return Action::make('return')
+            ->label('Return / exchange')
+            ->icon(Heroicon::OutlinedArrowUturnLeft)
+            ->color('danger')
+            ->outlined()
+            ->visible(fn (Order $record): bool => $record->status === OrderStatus::Shipped)
+            ->modalHeading(fn (Order $record): string => "What came back from {$record->number}?")
+            ->modalDescription(fn (Order $record): string => ($record->isWithCourier() ? 'Save this when the parcel is back in the shop. ' : '').'Only what the customer gave to the rider. Write 0 for what they kept and paid for.')
+            ->modalSubmitActionLabel('Save return')
+            ->modalCancelActionLabel('Go back')
+            // The whole parcel, until staff write less
+            ->fillForm(fn (Order $record): array => [
+                'items' => $record->items->mapWithKeys(fn (OrderItem $item): array => [$item->id => ['quantity' => $item->quantity, 'damaged' => 0]])->all(),
+            ])
+            ->schema(fn (Order $record): array => [
+                ...$record->items->map(fn (OrderItem $item): Fieldset => Fieldset::make(
+                    $item->product_name.($item->variant_name === 'Standard' ? '' : " ({$item->variant_name})"))
+                    ->columns(['default' => 2])
+                    ->schema([
+                        TextInput::make("items.{$item->id}.quantity")
+                            ->label("Came back (of {$item->quantity})")
+                            ->validationAttribute('quantity')
+                            ->numeric()->integer()->minValue(0)->maxValue($item->quantity)
+                            ->required(),
+                        TextInput::make("items.{$item->id}.damaged")
+                            ->label('Damaged')
+                            ->validationAttribute('damaged')
+                            ->numeric()->integer()->minValue(0)
+                            ->maxValue(fn (Get $get): int => (int) $get("items.{$item->id}.quantity"))
+                            ->required(),
+                    ]))->all(),
+                ToggleButtons::make('reason')
+                    ->label('Why?')
+                    ->options(ReturnReason::class)
+                    ->inline()
+                    ->required(),
+                ToggleButtons::make('wants')
+                    ->label('What does the customer want?')
+                    ->options(ReturnWish::class)
+                    ->inline()
+                    ->required(),
+                TextInput::make('note')->placeholder('Optional')->maxLength(500),
+            ])
+            ->action(function (Order $record, array $data, Action $action): void {
+                $reason = $data['reason'] instanceof ReturnReason ? $data['reason'] : ReturnReason::from($data['reason']);
+                $wants = $data['wants'] instanceof ReturnWish ? $data['wants'] : ReturnWish::from($data['wants']);
+
+                try {
+                    $return = app(ReturnService::class)->create($record, $data['items'] ?? [], $reason, $wants, $data['note'] ?? null);
+                } catch (ShopRuleException $e) {
+                    Notification::make()->title($e->getMessage())->danger()->persistent()->send();
+                    $action->halt();
+                }
+
+                Notification::make()->title("Return of {$record->number} saved")->success()->send();
+                $action->redirect(ReturnResource::getUrl('view', ['record' => $return]));
+            });
     }
 
     private static function advance(): Action
@@ -121,7 +189,7 @@ class OrderActions
             ->icon(Heroicon::OutlinedBanknotes)
             ->color('gray')
             // A shop sale is paid in the shop, so it has no advance
-            ->visible(fn (Order $record): bool => in_array($record->status, OrderStatus::open(), true) && ! $record->channel->isShop())
+            ->visible(fn (Order $record): bool => in_array($record->status, OrderStatus::open(), true) && ! $record->channel->isShop() && ! $record->isBeingSent())
             ->modalHeading(fn (Order $record): string => "Advance for {$record->number}")
             ->modalDescription(fn (Order $record): string => 'Order total ৳'.number_format($record->total).'. The rider collects the rest.')
             ->modalSubmitActionLabel('Save')
@@ -135,7 +203,7 @@ class OrderActions
                 TextInput::make('amount')
                     ->numeric()->integer()
                     ->minValue(fn (Order $record): int => $record->advance ? 0 : 1)
-                    ->maxValue(fn (Order $record): int => $record->total)
+                    ->maxValue(fn (Order $record): int => $record->total - $record->exchange_credit)
                     ->prefix('৳')
                     ->helperText(fn (Order $record): ?string => $record->advance ? 'Write 0 to remove the advance.' : null)
                     ->required(),
@@ -172,6 +240,7 @@ class OrderActions
     private static function cancel(): Action
     {
         return self::step('cancel', 'Cancel order', Heroicon::OutlinedXMark, 'danger', [OrderStatus::Pending, OrderStatus::Confirmed], fn (Order $o) => app(OrderService::class)->cancel($o))
+            ->visible(fn (Order $record): bool => in_array($record->status, [OrderStatus::Pending, OrderStatus::Confirmed], true) && ! $record->isBeingSent())
             ->outlined()
             ->requiresConfirmation()
             ->modalDescription('Any stock this order took goes back.')

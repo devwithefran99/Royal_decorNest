@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   LuCheck as Check,
   LuCircleX as CircleX,
@@ -16,6 +17,14 @@ const STEPS = [
   { status: 'shipped', label: 'ডেলিভারির পথে', text: 'পণ্য আপনার ঠিকানায় যাচ্ছে।', Icon: Truck },
   { status: 'delivered', label: 'ডেলিভারি হয়েছে', text: 'আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ।', Icon: House, date: 'delivered_at' },
 ]
+
+// What the courier says while the parcel is on its way (App\Enums\CourierStatus::forCustomer)
+const COURIER = {
+  waiting: 'কুরিয়ারের পিকআপের অপেক্ষায় আছে।',
+  moving: 'পণ্য আপনার ঠিকানায় যাচ্ছে।',
+  held: 'ডেলিভারি সাময়িকভাবে আটকে আছে। কুরিয়ার আবার চেষ্টা করবে।',
+  call: 'ডেলিভারি নিয়ে জানতে আমাদের কল করুন।',
+}
 
 // These end the order, so the steps are not shown
 const ENDED = {
@@ -37,6 +46,7 @@ export default function OrderView({ order }) {
 /** Where the order is, its products and the money. */
 export function OrderDetails({ order }) {
   const ended = ENDED[order.status]
+  const partReturned = !ended && order.returned > 0
 
   return (
     <>
@@ -64,12 +74,16 @@ export function OrderDetails({ order }) {
           <dt className="font-semibold">মোট</dt>
           <dd className="font-display text-2xl text-gold-500 dark:text-gold-400">{formatPriceBn(order.total)}</dd>
         </div>
-        {order.advance > 0 && (
+        {(order.advance > 0 || order.exchange_credit > 0 || partReturned) && (
           <>
-            <Row label="অগ্রিম পেয়েছি" value={`−${formatPriceBn(order.advance)}`} />
-            {!ended && order.status !== 'delivered' && (
+            {partReturned && <Row label="ফেরত দেওয়া পণ্য" value={`−${formatPriceBn(order.returned)}`} />}
+            {order.exchange_credit > 0 && (
+              <Row label="আগের অর্ডারে দেওয়া টাকা" value={`−${formatPriceBn(order.exchange_credit)}`} />
+            )}
+            {order.advance > 0 && <Row label="অগ্রিম পেয়েছি" value={`−${formatPriceBn(order.advance)}`} />}
+            {!ended && (partReturned || order.status !== 'delivered') && (
               <div className="flex justify-between gap-4 text-base font-semibold">
-                <dt>ডেলিভারির সময় দিতে হবে</dt>
+                <dt>{partReturned ? 'রাইডারকে দেওয়ার কথা' : 'ডেলিভারির সময় দিতে হবে'}</dt>
                 <dd>{formatPriceBn(order.to_collect)}</dd>
               </div>
             )}
@@ -97,12 +111,38 @@ function Steps({ order }) {
             <div className="pt-1.5">
               <p className={done ? 'font-semibold' : 'text-muted'}>{label}</p>
               {done && time && <p className="mt-0.5 text-xs text-muted">{formatTimeBn(time)}</p>}
-              {i === now && <p className="mt-1 text-sm text-muted">{text}</p>}
+              {i === now && <p className="mt-1 text-sm text-muted">{COURIER[order.courier?.state] ?? text}</p>}
+              {i === now && order.courier?.code && <TrackingCode code={order.courier.code} />}
             </div>
           </li>
         )
       })}
     </ol>
+  )
+}
+
+function TrackingCode({ code }) {
+  const [copied, setCopied] = useState(false)
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      // Not allowed by the browser: the code can still be selected
+    }
+  }
+
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
+      <span>Steadfast ট্র্যাকিং কোড: <strong className="break-all select-all">{code}</strong></span>
+      {navigator.clipboard && (
+        <button type="button" onClick={copy} className="min-h-11 font-semibold text-gold-600 underline underline-offset-4 dark:text-gold-400">
+          {copied ? 'কপি হয়েছে' : 'কপি করুন'}
+        </button>
+      )}
+    </p>
   )
 }
 

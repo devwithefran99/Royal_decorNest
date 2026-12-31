@@ -2,12 +2,13 @@
 @php
     use App\Enums\OrderStatus;
     use App\Filament\Resources\Customers\CustomerResource;
+    use App\Filament\Resources\Returns\ReturnResource;
     use App\Support\Phone;
     use Filament\Support\Facades\FilamentTimezone;
     use Illuminate\Support\Facades\Storage;
 
     /** @var \App\Models\Order $record */
-    $record->loadMissing(['items.variant.product', 'channel', 'customer', 'admin', 'advanceAdmin']);
+    $record->loadMissing(['items.variant.product', 'channel', 'customer', 'admin', 'advanceAdmin', 'items.returnItems', 'returns.exchangeOrders', 'exchangeReturn.order']);
     $taka = fn (int $amount): string => '৳' . number_format($amount);
     $time = fn ($date, string $format = 'j M, g:i A'): string => $date->timezone(FilamentTimezone::get())->format($format);
     $pieces = (int) $record->items->sum('quantity');
@@ -30,6 +31,9 @@
             </div>
             <div class="flex shrink-0 flex-col items-end gap-1">
                 <x-filament::badge size="lg" :color="$record->status->getColor()">{{ $record->status->getLabel() }}</x-filament::badge>
+                @if ($record->isPartReturned())
+                    <x-filament::badge color="danger">Part returned</x-filament::badge>
+                @endif
                 @if ($record->is_manual)
                     <x-filament::badge color="gray">Manual</x-filament::badge>
                 @endif
@@ -52,10 +56,36 @@
         @endif
     </section>
 
-    @if ($record->advance > 0 && in_array($record->status, [OrderStatus::Cancelled, OrderStatus::Returned], true))
+    @if ($record->returns->isEmpty() && $record->advance > 0 && in_array($record->status, [OrderStatus::Cancelled, OrderStatus::Returned], true))
         <section class="rd-od-note rd-od-warning">
             <x-filament::icon icon="heroicon-m-exclamation-triangle" />
             <p><strong>Advance {{ $taka($record->advance) }} was received.</strong> Check if it must be given back.</p>
+        </section>
+    @endif
+
+    @if ($record->status === OrderStatus::Pending && ($past = $record->pastDeliveries()))
+        <section @class(['rd-od-note', 'rd-od-warning' => $past['risky']])>
+            <x-filament::icon :icon="$past['risky'] ? 'heroicon-m-exclamation-triangle' : 'heroicon-m-clock'" />
+            <p><strong>{{ $past['text'] }}.</strong> {{ $past['risky'] ? 'Think about asking for the delivery charge in advance.' : '' }}</p>
+        </section>
+    @endif
+
+    @include('filament.orders.courier')
+
+    @if ($record->returns->isNotEmpty() || $record->exchangeReturn)
+        <section class="rd-od-card">
+            <h2 class="rd-od-heading">Returns</h2>
+            @if ($record->exchangeReturn)
+                <a href="{{ ReturnResource::getUrl('view', ['record' => $record->exchangeReturn]) }}" class="rd-tk-order mb-2">
+                    <span>Exchange for <strong>{{ $record->exchangeReturn->order->number }}</strong></span>
+                </a>
+            @endif
+            @foreach ($record->returns as $return)
+                <a href="{{ ReturnResource::getUrl('view', ['record' => $return]) }}" class="rd-tk-order mb-2">
+                    <span>{{ $return->reason->getLabel() }} · {{ $time($return->created_at, 'j M') }}</span>
+                    <x-filament::badge :color="$return->waitsForReplacement() ? 'warning' : 'success'">{{ $return->waitsForReplacement() ? 'Send exchange' : 'Done' }}</x-filament::badge>
+                </a>
+            @endforeach
         </section>
     @endif
 
@@ -91,6 +121,9 @@
                             <p><span class="rd-od-qty">× {{ $item->quantity }}</span> <span class="rd-od-muted">{{ $taka($item->unit_price) }} each</span></p>
                             <strong>{{ $taka($item->lineTotal()) }}</strong>
                         </div>
+                        @if ($back = $item->quantity - $item->notReturned())
+                            <p class="rd-od-muted">{{ $back }} came back</p>
+                        @endif
                     </div>
                 </li>
             @endforeach
@@ -105,8 +138,16 @@
                 <div><dt>{{ $record->coupon_code ? "Coupon {$record->coupon_code}" : 'Discount' }}</dt><dd>−{{ $taka($record->discount) }}</dd></div>
             @endif
             <div class="rd-od-sum-total"><dt>Total</dt><dd>{{ $taka($record->total) }}</dd></div>
+            @if ($record->isPartReturned())
+                <div><dt>Came back</dt><dd>−{{ $taka($record->returnedValue()) }}</dd></div>
+            @endif
+            @if ($record->exchange_credit > 0)
+                <div><dt>Paid on the first order</dt><dd>−{{ $taka($record->exchange_credit) }}</dd></div>
+            @endif
             @if ($record->advance > 0)
                 <div><dt>Advance</dt><dd>−{{ $taka($record->advance) }}</dd></div>
+            @endif
+            @if ($record->advance > 0 || $record->exchange_credit > 0 || $record->isPartReturned())
                 @if ($now !== false)
                     <div class="rd-od-sum-total"><dt>{{ $record->status === OrderStatus::Delivered ? 'Collected on delivery' : 'Collect on delivery' }}</dt><dd>{{ $taka($record->toCollect()) }}</dd></div>
                 @endif

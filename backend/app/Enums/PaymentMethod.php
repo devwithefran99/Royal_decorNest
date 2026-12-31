@@ -17,4 +17,12 @@ enum PaymentMethod: string implements HasLabel
     {
         return $this === self::Bkash ? 'bKash' : ucfirst($this->value);
     }
+
+    /** People copy a transaction number with spaces and in small letters. Cash has none. */
+    public function cleanTrx(?string $trx): ?string
+    {
+        $trx = mb_strtoupper(preg_replace('/\s+/u', '', (string) $trx));
+
+        return $this === self::Cash || $trx === '' ? null : $trx;
+    }
 }

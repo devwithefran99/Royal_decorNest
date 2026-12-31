@@ -75,6 +75,9 @@ export default function Checkout() {
 
   const set = (k) => (e) => change({ [k]: e.target.value })
 
+  // The courier takes 250 letters for the whole address (OrderService::ADDRESS_MAX): "address, area, district"
+  const addressMax = 250 - form.area.trim().length - form.district.length - 4
+
   function validate() {
     const e = {}
     if (form.name.trim().length < 2) e.name = 'আপনার সম্পূর্ণ নাম লিখুন'
@@ -82,6 +85,7 @@ export default function Checkout() {
     if (!form.district) e.district = 'আপনার জেলা বেছে নিন'
     if (form.area.trim().length < 2) e.area = 'আপনার থানা বেছে নিন'
     if (form.address.trim().length < 6) e.address = 'বাসা, রোড ও কাছের কোনো চিহ্ন লিখুন'
+    else if (form.address.trim().length > addressMax) e.address = `ঠিকানাটি একটু ছোট করে লিখুন, সর্বোচ্চ ${toBnDigits(addressMax)} অক্ষর`
     setErrors(e)
     return Object.keys(e).length === 0
   }

@@ -17,7 +17,7 @@ class CustomerOrderController extends Controller
     {
         $orders = $request->user('customer')->orders()
             ->where('placed_signed_in', true)
-            ->with('items')
+            ->with(Order::FOR_CUSTOMER)
             ->orderByDesc('id')
             ->cursorPaginate(10);
 

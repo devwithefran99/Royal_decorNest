@@ -20,7 +20,7 @@ class OrderTrackingController extends Controller
             'phone' => ['required', 'string', 'max:30'],
         ]);
 
-        $order = Order::findForCustomer($data['number'], $data['phone'])?->load('items');
+        $order = Order::findForCustomer($data['number'], $data['phone'])?->load(Order::FOR_CUSTOMER);
 
         // The same answer for a wrong number and a wrong phone, so nobody learns which one was right
         abort_unless($order !== null, 404, 'No order found with this number and mobile.');

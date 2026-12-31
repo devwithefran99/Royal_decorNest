@@ -21,30 +21,10 @@
 <x-filament-panels::page>
     {{-- Filters --}}
     <div class="grid gap-3">
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Period">
-            @foreach (SalesReport::PERIODS as $key => $label)
-                <button
-                    type="button"
-                    wire:click="choosePeriod('{{ $key }}')"
-                    aria-pressed="{{ $period === $key ? 'true' : 'false' }}"
-                    @class(['rd-chip', 'rd-chip-on' => $period === $key])
-                >
-                    {{ $label }}
-                </button>
-            @endforeach
-        </div>
+        @include('filament.pages.period')
 
         <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
-            @if ($period === 'custom')
-                <label class="rd-text grid gap-1 text-xs font-medium">
-                    From
-                    <input type="date" class="rd-input" wire:model.live.debounce.600ms="from" max="{{ $today }}" />
-                </label>
-                <label class="rd-text grid gap-1 text-xs font-medium">
-                    To
-                    <input type="date" class="rd-input" wire:model.live.debounce.600ms="to" max="{{ $today }}" />
-                </label>
-            @endif
+            @include('filament.pages.period-dates')
 
             <label class="rd-text col-span-2 grid gap-1 text-xs font-medium sm:w-56">
                 Sold from

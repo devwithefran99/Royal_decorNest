@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Enums\PaymentMethod;
+use App\Filament\Resources\Orders\Pages\CreateOrder;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\ProductVariant;
@@ -38,7 +39,7 @@ class OrderForm
                     ToggleButtons::make('sales_channel_id')
                         ->hiddenLabel()
                         ->validationAttribute('page or shop')
-                        ->options(fn (): array => SalesChannel::forStaff()->orderBy('id')->pluck('name', 'id')->all())
+                        ->options(self::channels(...))
                         ->default(fn (): ?int => self::lastChannel())
                         ->inline()
                         ->live()
@@ -111,7 +112,7 @@ class OrderForm
                         ->label('Full address')
                         ->placeholder('House, road, area, district')
                         ->rows(2)
-                        ->maxLength(500)
+                        ->maxLength(OrderService::ADDRESS_MAX)
                         ->required()
                         ->hidden(self::isShop(...))
                         ->columnSpanFull(),
@@ -143,7 +144,7 @@ class OrderForm
                     TextInput::make('advance')
                         ->label('Advance received')
                         ->numeric()->integer()->minValue(0)
-                        ->maxValue(self::total(...))
+                        ->maxValue(fn (Get $get, $livewire): int => self::total($get) - self::credit($get, $livewire))
                         ->validationMessages(['max' => 'The advance cannot be more than the total.'])
                         ->prefix('৳')
                         ->live(debounce: 500)
@@ -181,10 +182,12 @@ class OrderForm
                 ->schema([
                     TextEntry::make('total_preview')
                         ->label('Total to collect')
-                        ->state(fn (Get $get): string => '৳'.number_format(max(0, self::total($get) - self::advance($get))))
-                        ->helperText(fn (Get $get): ?string => self::hasAdvance($get)
-                            ? 'Total ৳'.number_format(self::total($get)).' − advance ৳'.number_format(self::advance($get))
-                            : null)
+                        ->state(fn (Get $get, $livewire): string => '৳'.number_format(max(0, self::total($get) - self::credit($get, $livewire) - self::advance($get))))
+                        ->helperText(function (Get $get, $livewire): ?string {
+                            $paid = array_filter(['paid before' => self::credit($get, $livewire), 'advance' => self::advance($get)]);
+
+                            return $paid ? 'Total ৳'.number_format(self::total($get)).collect($paid)->map(fn (int $amount, string $name): string => " − {$name} ৳".number_format($amount))->implode('') : null;
+                        })
                         ->size(TextSize::Large)
                         ->weight(FontWeight::Bold),
                 ]),
@@ -196,6 +199,20 @@ class OrderForm
         $id = $get('sales_channel_id');
 
         return filled($id) && (bool) SalesChannel::find($id)?->isShop();
+    }
+
+    /** A replacement may stay on the channel of its first order, also when that is the website. @return array<int, string> */
+    private static function channels(mixed $livewire): array
+    {
+        $first = $livewire instanceof CreateOrder ? $livewire->exchangeReturn()?->order->sales_channel_id : null;
+
+        return SalesChannel::forStaff()->when($first, fn ($query) => $query->orWhere('id', $first))->orderBy('id')->pluck('name', 'id')->all();
+    }
+
+    /** What the customer paid on the first order, when this one replaces it. */
+    private static function credit(Get $get, mixed $livewire): int
+    {
+        return $livewire instanceof CreateOrder ? min($livewire->exchangeReturn()?->creditLeft() ?? 0, self::total($get)) : 0;
     }
 
     /** The one this admin used last, so repeat orders need one tap less. */

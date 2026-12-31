@@ -7,6 +7,7 @@ use App\Filament\Pages\Reports\SalesReport;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Stock\StockResource;
 use App\Models\Order;
+use App\Models\OrderReturn;
 use App\Models\ProductVariant;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -23,6 +24,8 @@ class ShopStats extends StatsOverviewWidget
     protected function getStats(): array
     {
         $today = Order::where('created_at', '>=', now('Asia/Dhaka')->startOfDay()->utc());
+        $soldToday = (clone $today)->whereIn('status', OrderStatus::sold());
+        $returnedToday = OrderReturn::whereIn('order_id', (clone $soldToday)->select('id'))->sum('goods_value');
         $low = ProductVariant::ofActiveProducts()->lowStock()->count();
         $out = ProductVariant::ofActiveProducts()->outOfStock()->count();
         $pending = Order::where('status', OrderStatus::Pending)->count();
@@ -30,7 +33,7 @@ class ShopStats extends StatsOverviewWidget
         return [
             Stat::make('Orders today', (clone $today)->count())
                 ->url(OrderResource::getUrl()),
-            Stat::make('Sold today', '৳'.number_format((clone $today)->whereIn('status', OrderStatus::sold())->sum('total')))
+            Stat::make('Sold today', '৳'.number_format($soldToday->sum('total') - $returnedToday))
                 ->url(SalesReport::getUrl(['period' => 'today'])),
             Stat::make('Pending orders', $pending)
                 ->color($pending ? 'warning' : 'gray')

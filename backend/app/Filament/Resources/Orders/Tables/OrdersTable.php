@@ -18,7 +18,7 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['channel', 'items.variant.product']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['channel', 'items.variant.product', 'returns'])->withPastDeliveries())
             ->defaultSort('id', 'desc')
             ->searchPlaceholder('Search order, name or phone')
             ->columns([

@@ -110,7 +110,9 @@ class OrderAdminTest extends TestCase
         $view()->assertActionHidden('ship')->callAction('confirm');
         $this->assertSame(2, $this->vase->fresh()->stock);
         $view()->callAction('ship');
-        $view()->assertActionHidden('cancel')->callAction('return', data: ['damaged' => [$order->items->first()->id]]);
+        $view()->assertActionHidden('cancel')->callAction('return', data: [
+            'items' => [$order->items->first()->id => ['quantity' => 1, 'damaged' => 1]], 'reason' => 'damaged', 'wants' => 'return',
+        ])->assertHasNoActionErrors();
         $this->assertSame(OrderStatus::Returned, $order->fresh()->status);
         $this->assertSame(2, $this->vase->fresh()->stock);
     }

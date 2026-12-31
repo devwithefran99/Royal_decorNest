@@ -83,7 +83,10 @@ class CustomerOrderHistoryTest extends TestCase
             'discount' => 0,
             'total' => 1880,
             'advance' => 0,
+            'exchange_credit' => 0,
+            'returned' => 0,
             'to_collect' => 1880,
+            'courier' => null,
         ]]]);
     }
 

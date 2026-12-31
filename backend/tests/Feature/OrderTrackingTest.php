@@ -56,7 +56,10 @@ class OrderTrackingTest extends TestCase
             'discount' => 50,
             'total' => 1830,
             'advance' => 0,
+            'exchange_credit' => 0,
+            'returned' => 0,
             'to_collect' => 1830,
+            'courier' => null,
         ]]);
     }
 
@@ -111,7 +114,8 @@ class OrderTrackingTest extends TestCase
         $this->track()->assertJsonPath('order.status', 'shipped');
         $orders->deliver($this->order);
         $this->assertNotNull($this->track()->assertJsonPath('order.status', 'delivered')->json('order.delivered_at'));
-        $orders->return($this->order);
+
+        $this->order->update(['status' => OrderStatus::Returned]);
         $this->track()->assertJsonPath('order.status', 'returned');
 
         $this->order->update(['status' => OrderStatus::Cancelled]);

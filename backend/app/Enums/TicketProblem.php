@@ -19,7 +19,7 @@ enum TicketProblem: string implements HasColor, HasLabel
             self::Damaged => 'Damaged',
             self::WrongItem => 'Wrong product',
             self::Late => 'Late delivery',
-            self::Refund => 'Return or refund',
+            self::Refund => 'Return or exchange',
             self::Other => 'Other',
         };
     }

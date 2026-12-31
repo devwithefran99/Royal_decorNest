@@ -8,7 +8,7 @@ import { DEFAULT_FEES, ZONES } from '../lib/delivery'
 import { formatPrice, SHOP } from '../lib/format'
 
 const BRAND = 'Royal DecorNest'
-const UPDATED = '28 December 2026'
+const UPDATED = '31 December 2026'
 
 export const LEGAL = {
   privacy: {
@@ -178,7 +178,7 @@ export const LEGAL = {
       'You pay Cash on Delivery, including the delivery charge.',
       'Orders over ৳5,000 and fragile items, such as table lamps and glass pieces, need a part payment in advance.',
       'Check your parcel in front of the rider. Once the rider has left, we cannot replace or exchange a damaged or wrong item.',
-      'Unused items in original packaging can be returned within 3 days.',
+      'Returns and exchanges are only possible while the rider is with you. We do not give refunds.',
     ],
     sections: [
       {
@@ -279,15 +279,15 @@ export const LEGAL = {
         title: 'Receiving your parcel and damaged items',
         body: [
           'You must open and check your parcel in front of the delivery rider before you pay.',
-          'If an item is broken, damaged or wrong, show it to the rider and contact us by phone or WhatsApp right then, while the rider is still with you. We will replace it at no extra cost, or refund it if a replacement is not available.',
+          'If an item is broken, damaged or wrong, show it to the rider and contact us by phone or WhatsApp right then, while the rider is still with you. We will replace it at no extra cost.',
           { note: 'Once the rider has left, we cannot accept a claim for a damaged or wrong item, and we cannot replace or exchange it.' },
         ],
       },
       {
         id: 'returns',
-        title: 'Returns and refunds',
+        title: 'Returns and exchanges',
         body: [
-          'You can return an item within 3 days of delivery if it is unused and in its original packaging. Contact us first so we can arrange the return.',
+          'You can return or exchange an item only while the delivery rider is with you. Give the item back to the rider, and call us right then. You pay the rider only for the items you keep.',
           'Items that cannot be returned:',
           {
             list: [
@@ -296,7 +296,7 @@ export const LEGAL = {
               'Personalised or custom-made products.',
             ],
           },
-          'Delivery charges are not refundable, except when we sent a damaged or wrong item. Once we receive and check a returned item, we will refund you through a method we agree with you, such as mobile banking.',
+          'We send the exchange after the returned item comes back to us. We do not give refunds.',
         ],
       },
       {
@@ -326,7 +326,7 @@ export const LEGAL = {
         id: 'liability',
         title: 'Our responsibility to you',
         body: [
-          'If something goes wrong with your order, our responsibility is limited to replacing the product or refunding the amount you paid for it.',
+          'If something goes wrong with your order, our responsibility is limited to replacing the product.',
           'We are not responsible for delays or problems caused by events outside our control, such as natural disasters, strikes, internet outages or courier service disruptions.',
           'Nothing in these terms takes away your rights as a consumer under the laws of Bangladesh, including the Consumer Rights Protection Act, 2009.',
         ],

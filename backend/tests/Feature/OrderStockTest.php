@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\ReturnReason;
+use App\Enums\ReturnWish;
 use App\Enums\StockReason;
 use App\Exceptions\ShopRuleException;
 use App\Models\Admin;
@@ -14,6 +16,7 @@ use App\Models\ProductVariant;
 use App\Models\SalesChannel;
 use App\Models\StockMovement;
 use App\Services\OrderService;
+use App\Services\ReturnService;
 use App\Services\StockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -53,6 +56,12 @@ class OrderStockTest extends TestCase
             'zone' => 'inside',
             'delivery_charge' => 80,
         ], ...$changes], $confirm);
+    }
+
+    private function returnAll(Order $order, bool $damaged = false): void
+    {
+        $lines = $order->items->mapWithKeys(fn ($item): array => [$item->id => ['quantity' => $item->quantity, 'damaged' => $damaged ? $item->quantity : 0]])->all();
+        app(ReturnService::class)->create($order, $lines, ReturnReason::Other, ReturnWish::ReturnOnly);
     }
 
     private function assertStock(int $expected): void
@@ -140,7 +149,7 @@ class OrderStockTest extends TestCase
         $this->orders->cancel($cancelled);
         $returned = $this->order();
         $this->orders->ship($returned);
-        $this->orders->return($returned);
+        $this->returnAll($returned);
         foreach ([$pending, $cancelled, $returned] as $order) {
             $this->orders->delete($order);
             $this->assertStock(5);
@@ -168,13 +177,12 @@ class OrderStockTest extends TestCase
     {
         $good = $this->order();
         $this->orders->ship($good);
-        $this->orders->return($good);
+        $this->returnAll($good);
         $this->assertStock(5);
 
         $broken = $this->order();
         $this->orders->ship($broken);
-        $this->orders->deliver($broken);
-        $this->orders->return($broken, [$broken->items->first()->id]);
+        $this->returnAll($broken, damaged: true);
         $this->assertStock(3);
         $this->assertSame(StockReason::Damage, $this->vase->movements()->latest('id')->first()->type);
     }

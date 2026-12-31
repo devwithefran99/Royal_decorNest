@@ -42,6 +42,13 @@ return [
         'redirect' => rtrim(env('FRONTEND_URL', 'http://localhost:5173'), '/').'/api/customer/social/facebook/callback',
     ],
 
+    // The shop's courier. Its keys are only in .env. Parcels are sent only from the live website (APP_ENV=production).
+    'steadfast' => [
+        'url' => env('STEADFAST_URL', 'https://portal.packzy.com/api/v1'),
+        'key' => env('STEADFAST_API_KEY'),
+        'secret' => env('STEADFAST_SECRET_KEY'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

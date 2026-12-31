@@ -35,6 +35,10 @@ class CheckoutController extends Controller
         $data['phone'] = Phone::normalize($data['phone'])
             ?? throw ValidationException::withMessages(['phone' => ['Enter a valid mobile number, like 01712345678.']]);
 
+        if (mb_strlen(OrderService::fullAddress($data)) > OrderService::ADDRESS_MAX) {
+            throw ValidationException::withMessages(['address' => ['The address is too long.']]);
+        }
+
         $order = $orders->createFromWebsite($data, $request->user('customer'));
 
         return response()->json(['order' => ['number' => $order->number, 'total' => $order->total]], 201);
