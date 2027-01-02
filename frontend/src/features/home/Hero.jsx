@@ -7,6 +7,7 @@ import { useCatalogReady } from '../../lib/shopData'
 import HeroSlider, { builtInSlides } from './HeroSlider'
 
 const ease = [0.22, 1, 0.36, 1]
+const TONES = 5 // background colours, .hero-tone in index.css
 
 export default function Hero() {
   const ref = useRef(null)
@@ -30,7 +31,7 @@ export default function Hero() {
 
   // From md up, sizes follow the screen height (svh) so the moving text strip below is also on the first screen.
   return (
-    <section ref={ref} className="grain relative flex items-center overflow-hidden pt-20 pb-6 sm:pt-24 sm:pb-16 md:min-h-[min(calc(100svh-4.5rem),60rem)] md:pb-8">
+    <section ref={ref} data-tone={index % TONES} className="hero-tone grain relative flex items-center overflow-hidden pt-20 pb-6 sm:pt-24 sm:pb-16 md:min-h-[min(calc(100svh-4.5rem),60rem)] md:pb-8">
       {/* Background glow; stays near the content on very wide (zoomed-out) screens */}
       <div aria-hidden className="absolute inset-0 mx-auto max-w-[100rem]">
         <div className="absolute top-1/4 right-[-10%] h-[38rem] w-[38rem] rounded-full bg-gold-400/15 blur-[120px]" />

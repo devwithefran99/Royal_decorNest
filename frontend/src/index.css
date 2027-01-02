@@ -175,6 +175,41 @@
   /* Sideways-scrolling rows on phones, without a visible scrollbar */
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
+  /* Homepage hero: each slide has its own ivory tone and the colour melts into the next one.
+     A 6th slide starts again with the first tone. */
+  .hero-tone {
+    --tone: #ecd8ae; /* champagne */
+    --shape: #c09640; /* behind the product */
+    --muted: #5a5040; /* a little darker, to stay readable on the tones */
+    background-color: var(--tone);
+    background-image: linear-gradient(115deg, rgb(255 253 248 / 0.45), rgb(255 253 248 / 0) 65%);
+    transition: background-color 1.2s ease-in-out;
+  }
+  .hero-tone[data-tone='1'] { --tone: #ecccba; --shape: #b8705c; } /* rose ivory */
+  .hero-tone[data-tone='2'] { --tone: #d6d8b6; --shape: #7f8c50; } /* sage ivory */
+  .hero-tone[data-tone='3'] { --tone: #e2cdb0; --shape: #a06c42; } /* almond */
+  .hero-tone[data-tone='4'] { --tone: #dccfd0; --shape: #8f6b7a; } /* pearl */
+  .hero-shape {
+    background-color: var(--shape);
+    background-image: radial-gradient(circle at 35% 30%, rgb(255 250 235 / 0.55), rgb(255 250 235 / 0) 48%, rgb(20 12 4 / 0.55) 88%);
+    box-shadow: 0 40px 120px -20px color-mix(in oklab, var(--shape) 60%, transparent);
+    transition: background-color 1.2s ease-in-out, box-shadow 1.2s ease-in-out;
+  }
+  .hero-tone .eyebrow { color: #7a540a; }
+  /* The gold words: a deeper shine, the pale one fades into the tones */
+  html:not(.dark) .hero-tone .text-gold-shine {
+    background-image: linear-gradient(110deg, #8a5c06 10%, #d09a1a 30%, #a8750c 50%, #8a5c06 70%, #d09a1a 90%);
+  }
+  .dark .hero-tone {
+    --tone: #2b2110;
+    --muted: #b5ac9c;
+    background-image: linear-gradient(115deg, rgb(11 11 12 / 0.45), rgb(11 11 12 / 0) 65%);
+  }
+  .dark .hero-tone[data-tone='1'] { --tone: #301b14; }
+  .dark .hero-tone[data-tone='2'] { --tone: #1f2414; }
+  .dark .hero-tone[data-tone='3'] { --tone: #2a1f17; }
+  .dark .hero-tone[data-tone='4'] { --tone: #261d22; }
+  .dark .hero-tone .eyebrow { color: var(--color-gold-400); }
   .grain { position: relative; }
   .grain::after {
     content: '';
