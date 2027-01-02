@@ -67,15 +67,16 @@ export default function Hero() {
                   }}
                 >
                   {sl.eyebrow && <FadeUp reduce={reduce} className="eyebrow block">{sl.eyebrow}</FadeUp>}
-                  <Heading className="mt-2 font-display text-[6.8vw] leading-[1.1] max-sm:text-balance font-semibold tracking-tight sm:mt-6 sm:text-6xl sm:leading-[0.95] md:mt-[min(1.5rem,2.5svh)] md:text-[min(3.75rem,8.2svh)] lg:text-[min(4.5rem,8.2svh)]">
+                  {/* The lines flow together, so a headline typed in 2 or 4 lines takes about the same height */}
+                  <Heading className="mt-2 font-display text-[6.8vw] leading-[1.1] text-balance font-semibold tracking-tight sm:mt-6 sm:text-6xl sm:leading-[1.12] md:mt-[min(1.75rem,3svh)] md:text-[min(3.9rem,4.7vw,8.2svh)]">
                     {sl.headline.map((w, j) => (
-                      <FadeUp key={j} reduce={reduce} className={`mr-[0.25em] inline-block pb-1 sm:mr-0 sm:block ${j === 0 ? 'text-gold-shine' : ''}`}>
+                      <FadeUp key={j} reduce={reduce} className={`mr-[0.25em] inline-block pb-1 ${j === 0 ? 'text-gold-shine' : ''}`}>
                         {w}
                       </FadeUp>
                     ))}
                   </Heading>
                   {sl.text && (
-                    <FadeUp reduce={reduce} className="mt-8 hidden max-w-md text-base leading-relaxed text-muted sm:block sm:text-lg md:mt-[min(2rem,3svh)]">
+                    <FadeUp reduce={reduce} className="mt-8 hidden max-w-md text-base leading-relaxed text-muted sm:block sm:text-lg md:mt-[min(1.75rem,3.5svh)]">
                       {sl.text}
                     </FadeUp>
                   )}
@@ -84,7 +85,7 @@ export default function Hero() {
             })}
           </div>
           <motion.div
-            className="mt-4 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4 md:mt-[min(2.5rem,3.5svh)]"
+            className="mt-4 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4 md:mt-[min(2.75rem,5svh)]"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.8 }}
@@ -102,7 +103,7 @@ export default function Hero() {
             )}
           </motion.div>
           <motion.div
-            className="mt-12 hidden items-center gap-4 text-sm text-muted sm:flex md:mt-[min(3rem,4svh)]"
+            className="mt-12 hidden items-center gap-4 text-sm text-muted sm:flex md:mt-[min(3rem,5svh)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.3 }}

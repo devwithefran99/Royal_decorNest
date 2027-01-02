@@ -81,7 +81,7 @@ class HeroSlideResource extends Resource
                 ->placeholder('e.g. New arrival · Lanterns')
                 ->maxLength(50),
             Textarea::make('headline')
-                ->helperText('Up to 4 short lines. Press Enter for a new line. The first line is gold.')
+                ->helperText('Up to 4 short lines. The first line is gold. The website joins them to fit the screen.')
                 ->placeholder("Golden\nlantern light\nfor every\ncorner")
                 ->rows(4)
                 ->required()
