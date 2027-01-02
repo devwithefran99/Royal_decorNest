@@ -11,10 +11,11 @@ use App\Models\Product;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
-/** Products are switched off instead of deleted, so old orders and stock history stay complete. */
+/** Deleted products are only hidden (ProductActions), so old orders and stock history stay complete. */
 class ProductResource extends Resource
 {
     protected static ?string $model = Product::class;
@@ -40,9 +41,15 @@ class ProductResource extends Resource
         return ['name', 'code'];
     }
 
+    /** Reports link to deleted products too. */
+    public static function getRecordRouteBindingEloquentQuery(): Builder
+    {
+        return parent::getRecordRouteBindingEloquentQuery()->withTrashed();
+    }
+
     public static function canDelete(Model $record): bool
     {
-        return false;
+        return (bool) auth('admin')->user()?->isSuperAdmin();
     }
 
     public static function canDeleteAny(): bool

@@ -19,11 +19,12 @@ import { useVariant } from '../features/catalog/useVariant'
 import ProductTabs from '../features/catalog/ProductTabs'
 import Stars from '../features/reviews/Stars'
 import { SectionHeading } from '../features/home/HomeSections'
-import { finalPrice, getCategory, getProduct, getRelated } from '../api/catalog'
+import { finalPrice, getCategory, getProduct, getRelated, priceLabel } from '../api/catalog'
 import { DEFAULT_FEES } from '../lib/delivery'
 import { formatPrice } from '../lib/format'
 import { useCatalogReady } from '../lib/shopData'
 import { useCart } from '../store/cartStore'
+import { useBuySheet } from '../store/buySheetStore'
 import { flyToCart } from '../store/flyStore'
 import NotFound from './NotFound'
 
@@ -38,8 +39,8 @@ export default function ProductDetail() {
 
 function ProductView({ product }) {
   const add = useCart((s) => s.add)
-  const ensure = useCart((s) => s.ensure)
-  const { variant, colors, sizes, setColor, setSize } = useVariant(product)
+  const openBuySheet = useBuySheet((s) => s.open)
+  const { variant, pickers, pick, sure } = useVariant(product)
   const [wanted, setQty] = useState(1)
   const qty = Math.max(1, Math.min(wanted, variant.available))
   const soldOut = variant.available === 0
@@ -49,14 +50,31 @@ function ProductView({ product }) {
   const [tab, setTab] = useState(product.description ? 'description' : 'reviews')
   const category = getCategory(product.category)
   const related = getRelated(product)
-  const onSale = product.salePrice && product.salePrice < product.price
+  const priced = sure ? variant : product // the cheapest until something is chosen
+  const onSale = priced.salePrice !== null
 
   const images = product.images.length ? product.images : [null] // no photo: the drawing
   const [view, setView] = useState(0)
 
+  /** The photo of the design or colour becomes the big one. */
+  const looks = pickers.filter((p) => p.field !== 'size').map(({ field, ...picker }) => ({
+    ...picker,
+    large: field === 'design',
+    onChange: (value) => {
+      const photo = images.indexOf(pick(field, value).image)
+      if (photo >= 0) setView(photo)
+    },
+  }))
+  const size = pickers.find((p) => p.field === 'size')
+
+  // "Buy now" opens the pop-up to choose designs, sizes and quantities, with what was chosen here
+  const openBuy = () => openBuySheet(product, sure ? { variant, qty } : undefined)
+  const buyButton = { onClick: openBuy, disabled: !product.inStock }
+
   function addToCart() {
+    if (!sure) return openBuy() // never a design the customer did not choose
     add(product, { variant, qty, silent: true })
-    flyToCart(gallery.current, product)
+    flyToCart(gallery.current, product, variant.image ?? product.image)
     setAdded(true)
     setTimeout(() => setAdded(false), 1800)
   }
@@ -66,10 +84,8 @@ function ProductView({ product }) {
     tabs.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const buyNow = () => ensure(product, { variant, qty }) // the button's link opens the checkout
   const addLabel = added ? (<><Check size={16} /> Added to cart</>) : soldOut ? 'Out of stock' : 'Add to cart'
-  const buyBlink = soldOut ? '' : 'animate-buy-blink'
-  const buyLink = soldOut ? { disabled: true } : { to: '/checkout', onClick: buyNow } // a link cannot be disabled
+  const buyBlink = !product.inStock ? '' : 'animate-buy-blink'
 
   return (
     <>
@@ -108,6 +124,8 @@ function ProductView({ product }) {
                 </button>
               ))}
             </div>
+            {/* Phones: here, so the photo is on screen when the design or colour changes */}
+            {looks.map((p) => <OptionPicker key={p.label} {...p} compact className="lg:hidden" />)}
           </div>
 
           {/* Info */}
@@ -125,20 +143,20 @@ function ProductView({ product }) {
               </button>
             )}
             <div className="mt-6 flex items-baseline gap-3">
-              <span className="font-display text-4xl text-gold-400">{formatPrice(finalPrice(product))}</span>
-              {onSale && <span className="text-lg text-muted line-through">{formatPrice(product.price)}</span>}
+              <span className="font-display text-4xl text-gold-400">{sure ? formatPrice(finalPrice(variant)) : priceLabel(product)}</span>
+              {onSale && <span className="text-lg text-muted line-through">{formatPrice(priced.price)}</span>}
             </div>
             {product.short && <p className="mt-6 leading-relaxed break-words whitespace-pre-line text-muted">{product.short}</p>}
 
-            <OptionPicker label="Colour" value={variant.color} options={colors} onChange={setColor} />
-            <OptionPicker label="Size" value={variant.size} options={sizes} onChange={setSize} />
+            {looks.map((p) => <OptionPicker key={p.label} {...p} className="max-lg:hidden" />)}
+            <OptionPicker {...size} onChange={(value) => pick('size', value)} />
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <QtyStepper value={qty} onChange={(q) => setQty(Math.max(1, q))} />
               {/* On phones these two buttons are in the bar at the bottom of the screen */}
               <Button onClick={addToCart} disabled={soldOut} variant="outline" className="min-w-52 flex-1 max-lg:hidden">{addLabel}</Button>
             </div>
-            <Button {...buyLink} className={`mt-3 w-full max-lg:hidden ${buyBlink}`}>
+            <Button {...buyButton} className={`mt-3 w-full max-lg:hidden ${buyBlink}`}>
               Buy now · Cash on Delivery
             </Button>
 
@@ -173,9 +191,10 @@ function ProductView({ product }) {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/90 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-2 gap-3">
           <Button onClick={addToCart} disabled={soldOut} variant="outline" className="px-3! whitespace-nowrap">{addLabel}</Button>
-          <Button {...buyLink} className={`px-3! whitespace-nowrap ${buyBlink}`}>Buy now</Button>
+          <Button {...buyButton} className={`px-3! whitespace-nowrap ${buyBlink}`}>Buy now</Button>
         </div>
       </div>
+
     </>
   )
 }

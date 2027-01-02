@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Tables;
 
+use App\Filament\Resources\Products\ProductActions;
 use App\Models\Category;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Layout\Stack;
@@ -27,7 +28,8 @@ class ProductsTable
                         ->searchable(['name', 'code']),
                 ]),
             ])
-            ->recordClasses('rd-product-record')
+            ->recordClasses('rd-product-record rd-has-delete')
+            ->recordActions([ProductActions::delete()->iconButton(), ProductActions::restore()->button()])
             ->filters([
                 SelectFilter::make('category')->options(fn (): array => Category::options()),
             ])

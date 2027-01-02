@@ -134,7 +134,7 @@ class Seo
             $trail[$type->name] = $path;
         }
 
-        $from = $products->isEmpty() ? '' : ' from '.$this->taka($products->min(fn (Product $product): int => $product->sellingPrice()));
+        $from = $products->isEmpty() ? '' : ' from '.$this->taka($products->min(fn (Product $product): int => $product->lowestPrice()));
         $tagline = $type || blank($category->tagline) ? '' : rtrim($category->tagline, '.').'. ';
 
         return $this->result([
@@ -153,7 +153,7 @@ class Seo
 
     private function product(string $slug): ?array
     {
-        $product = $this->products()->with('variants')->firstWhere('slug', $slug);
+        $product = $this->products()->firstWhere('slug', $slug);
 
         if (! $product) {
             return null;
@@ -163,8 +163,9 @@ class Seo
         $short = Str::squish((string) $product->short_description);
         $long = Str::squish((string) $product->description);
         $about = $short ?: $long;
-        $price = $product->sellingPrice();
-        $facts = "Price {$this->taka($price)}. Cash on Delivery across Bangladesh.";
+        $price = $product->lowestPrice();
+        $highest = $product->highestPrice();
+        $facts = ($highest > $price ? 'Price from ' : 'Price ')."{$this->taka($price)}. Cash on Delivery across Bangladesh.";
         $category = $this->categories()->firstWhere('slug', $product->category);
         $path = "/products/{$product->slug}";
         $photos = array_map($this->url(...), $product->photoUrls());
@@ -191,9 +192,11 @@ class Seo
                     'image' => $photos,
                     'category' => $category?->name,
                     'offers' => array_filter([
-                        '@type' => 'Offer',
+                        '@type' => $highest > $price ? 'AggregateOffer' : 'Offer',
                         'url' => $this->url($path),
-                        'price' => $price,
+                        ...($highest > $price
+                            ? ['lowPrice' => $price, 'highPrice' => $highest, 'offerCount' => $product->variants->count()]
+                            : ['price' => $price]),
                         'priceCurrency' => 'BDT',
                         'priceValidUntil' => $product->hasActiveDiscount() ? $product->discount_ends_on?->toDateString() : null,
                         'availability' => 'https://schema.org/'.($inStock ? 'InStock' : 'OutOfStock'),
@@ -239,7 +242,7 @@ class Seo
     /** The same products as the website's own list (CatalogController). */
     private function products(): Builder
     {
-        return Product::where('is_active', true)->has('variants')->latest('id');
+        return Product::where('is_active', true)->has('variants')->with('variants')->latest('id');
     }
 
     /** @return Collection<int, Category> */
@@ -252,7 +255,7 @@ class Seo
     private function productLinks(Collection $products): array
     {
         return $products->mapWithKeys(fn (Product $product): array => [
-            "/products/{$product->slug}" => Str::squish($product->name).' – '.$this->taka($product->sellingPrice()),
+            "/products/{$product->slug}" => Str::squish($product->name).' – '.$this->taka($product->lowestPrice()),
         ])->all();
     }
 

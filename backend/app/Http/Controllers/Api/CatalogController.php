@@ -44,6 +44,8 @@ class CatalogController extends Controller
     /** @return array<string, mixed> */
     private function product(Product $product): array
     {
+        $cheapest = $product->cheapestVariant();
+
         return [
             'slug' => $product->slug,
             'name' => $product->name,
@@ -52,16 +54,21 @@ class CatalogController extends Controller
             'short_description' => $product->short_description,
             'description' => $product->description,
             'images' => $product->photoUrls(),
-            'price' => $product->price,
-            'selling_price' => $product->sellingPrice(),
+            // Of the cheapest size; each variant has its own below
+            'price' => $cheapest->fullPrice(),
+            'selling_price' => $cheapest->sellingPrice(),
             'is_featured' => $product->home_section === Product::BEST_SELLER,
             'is_new' => $product->home_section === Product::NEW_ARRIVAL,
             'reviews_count' => $product->reviews_count,
             'rating' => $product->reviews_count ? round((float) $product->reviews_avg_rating, 1) : null,
             'variants' => $product->variants->map(fn (ProductVariant $variant): array => [
                 'id' => $variant->id,
+                'design' => $variant->design,
                 'color' => $variant->color,
                 'size' => $variant->size,
+                'image' => $variant->image ? "/storage/{$variant->image}" : null,
+                'price' => $variant->fullPrice(),
+                'selling_price' => $variant->sellingPrice(),
                 'available' => $variant->availableOnline(),
             ]),
         ];

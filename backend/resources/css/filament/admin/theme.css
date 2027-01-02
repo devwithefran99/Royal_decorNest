@@ -190,7 +190,7 @@
 /* Phones: the list reads as tappable cards, header buttons fill the width */
 @media (width < 48rem) {
     /* Tap a row to open it, where the same buttons are big. Orders keep theirs in the list. */
-    .fi-ta-record:not(.rd-order-record) .fi-ta-actions {
+    .fi-ta-record:not(.rd-order-record, .rd-has-delete) .fi-ta-actions {
         display: none;
     }
 
@@ -255,6 +255,25 @@
 }
 
 /* Phones: photo | name and price | stock */
+/* The delete button stays beside the product, also on phones */
+.fi-ta-record.rd-has-delete {
+    & .fi-ta-record-content-ctn {
+        @apply flex flex-row items-center;
+    }
+
+    & .fi-ta-record-content {
+        @apply min-w-0 flex-1 pe-0!;
+    }
+
+    & .fi-ta-actions {
+        @apply shrink-0 px-1! py-0! sm:px-3!;
+    }
+
+    & .fi-ta-actions .fi-icon-btn {
+        @apply size-11;
+    }
+}
+
 .rd-product {
     @apply grid w-full items-center gap-x-3 text-start;
     grid-template: 'photo info status' auto 'photo price price' auto / 4rem minmax(0, 1fr) auto;
@@ -1326,4 +1345,41 @@
 
 .fi-simple-main .fi-input-wrp {
     @apply min-h-11;
+}
+
+/* ---------- Product form: a small card for each colour and size ---------- */
+.rd-kinds .fi-fo-repeater-item {
+    & .fi-fo-repeater-item-header {
+        @apply px-3 py-2;
+    }
+
+    & .fi-fo-repeater-item-content {
+        @apply p-3;
+    }
+}
+
+/* A design or colour: its photo on the left, the pieces of each size beside it */
+.rd-cards > .fi-fo-repeater-items > .fi-fo-repeater-item > .fi-fo-repeater-item-content > .fi-sc:has(.fi-fo-file-upload) {
+    @apply grid grid-cols-[7rem_minmax(0,1fr)] items-start gap-3;
+
+    & > * {
+        grid-column: auto;
+    }
+}
+
+.rd-cards .fi-fo-repeater .fi-fo-repeater-item {
+    @apply bg-transparent shadow-none ring-0;
+
+    & .fi-fo-repeater-item-content {
+        @apply p-0;
+    }
+}
+
+.rd-cards .fi-fo-repeater .fi-fo-repeater-items {
+    @apply gap-2;
+}
+
+/* Too small for the file's name */
+.rd-cards .filepond--file-info {
+    @apply hidden;
 }

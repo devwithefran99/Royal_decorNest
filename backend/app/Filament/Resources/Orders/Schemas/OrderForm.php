@@ -62,7 +62,7 @@ class OrderForm
                                 ->getSearchResultsUsing(fn (string $search): array => self::variants($search))
                                 ->getOptionLabelUsing(fn ($value): ?string => ($v = ProductVariant::with('product')->find($value)) ? self::variantLabel($v) : null)
                                 ->live()
-                                ->afterStateUpdated(fn (?string $state, Set $set) => $set('unit_price', ProductVariant::with('product')->find($state)?->product->sellingPrice()))
+                                ->afterStateUpdated(fn (?string $state, Set $set) => $set('unit_price', ProductVariant::with('product')->find($state)?->sellingPrice()))
                                 ->required()
                                 ->columnSpanFull(),
                             TextInput::make('quantity')

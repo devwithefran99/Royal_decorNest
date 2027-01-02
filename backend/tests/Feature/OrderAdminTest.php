@@ -302,13 +302,13 @@ class OrderAdminTest extends TestCase
         ProductOption::create(['type' => 'color', 'name' => 'Black']);
         ProductOption::create(['type' => 'color', 'name' => 'White']);
         $undo = Repeater::fake();
-        $form = ['name' => 'Lamp', 'price' => 900, 'variants' => [
-            ['color' => 'Black', 'size' => '', 'opening_stock' => 4, 'low_stock_at' => 1],
-            ['color' => 'Black', 'size' => null, 'opening_stock' => 0, 'low_stock_at' => 1],
+        $form = ['name' => 'Lamp', 'price' => 900, 'has_choices' => true, 'cards' => [
+            ['design' => '', 'color' => 'Black', 'sizes' => [['id' => null, 'size' => '', 'pieces' => 4]]],
+            ['design' => '', 'color' => 'Black', 'sizes' => [['id' => null, 'size' => '', 'pieces' => 0]]],
         ]];
-        Livewire::test(CreateProduct::class)->fillForm($form)->call('create')->assertHasFormErrors(['variants']);
+        Livewire::test(CreateProduct::class)->fillForm($form)->call('create')->assertHasFormErrors(['cards']);
 
-        $form['variants'][1]['color'] = 'White';
+        $form['cards'][1]['color'] = 'White';
         Livewire::test(CreateProduct::class)->fillForm($form)->call('create')->assertHasNoFormErrors();
         $undo();
 

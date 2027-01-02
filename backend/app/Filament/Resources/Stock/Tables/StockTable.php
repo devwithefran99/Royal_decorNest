@@ -20,13 +20,13 @@ class StockTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('product'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->notDeleted()->with('product'))
             ->defaultSort('stock')
-            ->searchPlaceholder('Search name, code, colour or size')
+            ->searchPlaceholder('Search name, code, design, colour or size')
             ->searchUsing(fn (Builder $query, string $search) => $query->matching($search))
             ->columns([
                 Split::make([
-                    ImageColumn::make('product.image')->disk('public')->visibility('public')->imageSize(48)->square()->grow(false),
+                    ImageColumn::make('photo')->state(fn (ProductVariant $record): ?string => $record->photo())->disk('public')->visibility('public')->imageSize(48)->square()->grow(false),
                     Stack::make([
                         TextColumn::make('product.name')->weight(FontWeight::SemiBold)->searchable(),
                         TextColumn::make('kind')

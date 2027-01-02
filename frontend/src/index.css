@@ -2,6 +2,8 @@
 
 /* Dark mode is switched by the `dark` class on <html> (see store/themeStore.js). */
 @custom-variant dark (&:where(.dark, .dark *));
+/* Screens with little height: a phone on its side */
+@custom-variant short (@media (max-height: 500px));
 
 /* ---------- Brand colours ----------
    Semantic colours change with the theme; gold stays the same in both. */

@@ -93,15 +93,15 @@ class CatalogApiTest extends TestCase
             ->fillForm(['name' => 'Lamp', 'price' => 1000, 'category' => 'home-decor'])
             ->fillForm([
                 'subcategory' => 'table-lamp', 'short_description' => 'Warm light.', 'description' => "Brass base.\nLinen shade.", 'home_section' => 'new_arrival',
-                'gallery' => [UploadedFile::fake()->image('1.jpg'), UploadedFile::fake()->image('2.jpg')],
-                'variants' => [['color' => '', 'size' => '', 'opening_stock' => 1, 'low_stock_at' => 1]],
+                'photos' => [UploadedFile::fake()->image('1.jpg'), UploadedFile::fake()->image('2.jpg')],
+                'pieces' => 1,
             ])
             ->call('create')->assertHasNoFormErrors();
         $undo();
 
         $lamp = Product::sole();
         $this->assertSame(['table-lamp', 'Warm light.', "Brass base.\nLinen shade.", 'new_arrival'], [$lamp->subcategory, $lamp->short_description, $lamp->description, $lamp->home_section]);
-        $this->assertCount(2, $lamp->gallery);
+        $this->assertCount(1, $lamp->gallery);
 
         Livewire::test(EditProduct::class, ['record' => $lamp->id])
             ->set('data.category', 'kitchen')
@@ -111,6 +111,6 @@ class CatalogApiTest extends TestCase
             ->call('save')->assertHasNoFormErrors();
         $this->assertNull($lamp->fresh()->home_section);
         $this->assertNull($lamp->fresh()->subcategory);
-        $this->assertCount(2, $lamp->fresh()->gallery);
+        $this->assertCount(1, $lamp->fresh()->gallery);
     }
 }

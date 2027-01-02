@@ -3,8 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import { LuArrowRight as ArrowRight, LuSearch as Search, LuX as X } from 'react-icons/lu'
 import ProductArt from '../ui/ProductArt'
-import { finalPrice, getCategories, listProducts } from '../../api/catalog'
-import { formatPrice } from '../../lib/format'
+import { getCategories, listProducts, priceLabel } from '../../api/catalog'
 import { useCatalogReady } from '../../lib/shopData'
 import CatalogError from '../../features/catalog/CatalogError'
 
@@ -124,7 +123,7 @@ export default function SearchOverlay({ open, onClose }) {
                               <span className="block truncate font-medium text-fg group-hover:text-gold-600 dark:group-hover:text-gold-300">{p.name}</span>
                               <span className="mt-0.5 block truncate text-xs text-muted">{p.short}</span>
                             </span>
-                            <span className="shrink-0 text-sm font-semibold tabular-nums">{formatPrice(finalPrice(p))}</span>
+                            <span className="shrink-0 text-sm font-semibold tabular-nums">{priceLabel(p)}</span>
                           </Link>
                         </li>
                       ))}

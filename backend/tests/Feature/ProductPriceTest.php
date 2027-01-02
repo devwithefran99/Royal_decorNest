@@ -39,7 +39,7 @@ class ProductPriceTest extends TestCase
         $undo = Repeater::fake();
         $test = Livewire::test(CreateProduct::class)->fillForm([
             'name' => 'Lamp', 'price' => 1000,
-            'variants' => [['color' => '', 'size' => '', 'opening_stock' => 1, 'low_stock_at' => 1]],
+            'pieces' => 1,
             ...$data,
         ])->call('create');
         $undo();

@@ -43,7 +43,9 @@ class ProductOptionTest extends TestCase
     {
         $undo = Repeater::fake();
         $page = Livewire::test(CreateProduct::class)
-            ->fillForm(['name' => 'Lamp', 'price' => 900, 'variants' => [['opening_stock' => 1, 'low_stock_at' => 1, ...$variant]]])
+            ->fillForm(['name' => 'Lamp', 'price' => 900, 'has_choices' => true, 'cards' => [
+                ['design' => '', 'color' => $variant['color'], 'sizes' => [['id' => null, 'size' => $variant['size'] ?? '', 'pieces' => 1]]],
+            ]])
             ->call('create');
         $undo();
 
@@ -111,7 +113,7 @@ class ProductOptionTest extends TestCase
         $vase = $this->vase();
         $this->gold->update(['is_active' => false]);
 
-        $this->addProduct(['color' => 'Gold'])->assertHasFormErrors(['variants.0.color']);
+        $this->addProduct(['color' => 'Gold'])->assertHasFormErrors(['cards']);
         Livewire::test(EditProduct::class, ['record' => $vase->product_id])
             ->fillForm(['price' => 950])->call('save')->assertHasNoFormErrors();
 
@@ -123,7 +125,7 @@ class ProductOptionTest extends TestCase
     {
         ProductOption::create(['type' => 'size', 'name' => '12']);
 
-        $this->addProduct(['color' => 'Golden'])->assertHasFormErrors(['variants.0.color']);
+        $this->addProduct(['color' => 'Golden'])->assertHasFormErrors(['cards']);
         $this->addProduct(['color' => 'Gold', 'size' => '12'])->assertHasNoFormErrors();
 
         $this->assertSame('Gold / 12', ProductVariant::sole()->label());
@@ -132,9 +134,9 @@ class ProductOptionTest extends TestCase
     public function test_a_missing_colour_is_added_from_the_product_form(): void
     {
         $undo = Repeater::fake();
-        $add = TestAction::make('createOption')->schemaComponent('variants.0.color');
+        $add = TestAction::make('createOption')->schemaComponent('colors');
         Livewire::test(CreateProduct::class)
-            ->fillForm(['name' => 'Lamp', 'price' => 900, 'variants' => [['opening_stock' => 1, 'low_stock_at' => 1]]])
+            ->fillForm(['name' => 'Lamp', 'price' => 900, 'pieces' => 1, 'has_choices' => true])
             ->callAction($add, data: ['name' => 'gold'])->assertHasActionErrors(['name'])
             ->unmountAction()
             ->callAction($add, data: ['name' => 'Rose Gold'])->assertHasNoActionErrors()

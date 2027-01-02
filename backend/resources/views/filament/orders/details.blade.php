@@ -101,7 +101,7 @@
 
         <ul>
             @foreach ($record->items as $item)
-                @php($image = $item->variant?->product?->image)
+                @php($image = $item->photo())
                 <li class="rd-od-item">
                     <div class="rd-order-photo rd-od-photo">
                         @if ($image)

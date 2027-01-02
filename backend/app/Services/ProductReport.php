@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\OrderReturnItem;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -85,7 +86,7 @@ class ProductReport
         return Product::query()
             ->where('created_at', '<', $since->utc())
             ->whereHas('variants', fn ($query) => $query->where('stock', '>', 0))
-            ->withSum('variants as stock', 'stock')
+            ->with('variants')
             ->get()
             ->reject(fn (Product $product): bool => isset($lastSold[$product->id]) && $lastSold[$product->id] >= $since)
             ->map(fn (Product $product): array => [
@@ -93,12 +94,22 @@ class ProductReport
                 'name' => $product->name,
                 'image' => $product->image,
                 'active' => $product->is_active,
-                'stock' => (int) $product->stock,
+                'stock' => $product->variants->sum('stock'),
                 'last_sold' => $lastSold[$product->id] ?? null,
-                'value' => (int) $product->stock * $product->sellingPrice(),
-                'cost' => $product->buy_price === null ? null : (int) $product->stock * $product->buy_price,
+                'value' => $product->variants->sum(fn (ProductVariant $variant): int => $variant->stock * $variant->sellingPrice()),
+                'cost' => self::cost($product),
             ])
             ->sortByDesc('value')
             ->values();
+    }
+
+    /** At the buy price. Null when one in stock has none. */
+    private static function cost(Product $product): ?int
+    {
+        $inStock = $product->variants->where('stock', '>', 0);
+
+        return $inStock->contains(fn (ProductVariant $variant): bool => $variant->cost() === null)
+            ? null
+            : $inStock->sum(fn (ProductVariant $variant): int => $variant->stock * $variant->cost());
     }
 }
