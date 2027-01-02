@@ -35,6 +35,11 @@ export const builtInSlides = [
 
 const ease = [0.22, 1, 0.36, 1]
 
+// Where a product stands; side is -1 (left) or 1 (right)
+const MIDDLE = { x: '0%', y: '0%', scale: 1, opacity: 1, filter: 'blur(0px)' }
+const beside = (side) => ({ x: `${side * 52}%`, y: '8%', scale: 0.42, opacity: 0.75, filter: 'blur(3px)' })
+const outside = (side) => ({ x: `${side * 85}%`, y: '8%', scale: 0.25, opacity: 0, filter: 'blur(6px)' })
+
 /** Controlled by Hero, so the text on the left changes with the image. */
 export default function HeroSlider({ slides, active = true, index, onChange }) {
   const reduce = useReducedMotion()
@@ -65,22 +70,20 @@ export default function HeroSlider({ slides, active = true, index, onChange }) {
 
   const slide = slides[index]
 
-  const imageMotion = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.5 } }
-    : {
-        initial: { opacity: 0, x: '60%', rotate: 10, scale: 0.85 },
-        animate: { opacity: 1, x: 0, rotate: 0, scale: 1 },
-        exit: { opacity: 0, x: '-60%', rotate: -10, scale: 0.85 },
-        transition: { duration: 0.8, ease },
-      }
+  // Counts on past the last slide, so the products always move the same way round.
+  const count = slides.length
+  const [step, setStep] = useState(index)
+  const ahead = (((index - step) % count) + count) % count
+  if (ahead !== 0) setStep(step + (ahead > 1 && ahead === count - 1 ? -1 : ahead))
+  const places = count > 1 ? [-1, 0, 1] : [0]
 
   return (
     <div className="relative mx-auto w-full max-w-[16.5rem] sm:max-w-[32rem] md:max-w-[min(32rem,calc(100svh-16.5rem))]">
       <div className="relative aspect-square w-full">
-        {/* Morphing gold blob */}
+        {/* Morphing blob; its colour follows the slide (--shape in index.css) */}
         <div
           aria-hidden
-          className={`absolute inset-[10%] bg-[radial-gradient(circle_at_35%_30%,#f3dc9b,#c09640_45%,#5c4418_80%)] shadow-[0_40px_120px_-20px_rgb(229_181_46/0.5)] ${
+          className={`hero-shape absolute inset-[10%] ${
             reduce ? 'rounded-[42%_58%_55%_45%/48%_42%_58%_52%]' : 'animate-blob'
           }`}
         />
@@ -125,20 +128,35 @@ export default function HeroSlider({ slides, active = true, index, onChange }) {
           </>
         )}
 
-        {/* Product image */}
-        <div className="absolute inset-[3%] sm:inset-[6%]">
+        {/* The product in the middle, the one before it on the left and the next one on the right */}
+        <div className="absolute inset-[9%] sm:inset-[11%]">
           <AnimatePresence initial={false}>
-            <motion.div key={slide.src} className="absolute inset-0" {...imageMotion}>
-              <motion.img
-                src={slide.src}
-                alt={slide.name}
-                loading="eager"
-                draggable={false}
-                className="block h-full w-full object-contain drop-shadow-[0_30px_40px_rgb(0_0_0/0.45)]"
-                animate={reduce ? undefined : { y: [0, -10, 0] }}
-                transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
-              />
-            </motion.div>
+            {places.map((place) => {
+              const at = step + place
+              const s = slides[((at % count) + count) % count]
+              return (
+                <motion.div
+                  key={at}
+                  aria-hidden={place !== 0}
+                  onClick={place === 0 ? undefined : () => setIndex(slides.indexOf(s))}
+                  className={`absolute inset-0 ${place === 0 ? 'z-10' : 'cursor-pointer'}`}
+                  initial={outside(place || 1)}
+                  animate={place === 0 ? MIDDLE : beside(place)}
+                  exit={outside(place || -1)}
+                  transition={{ duration: reduce ? 0 : 0.9, ease }}
+                >
+                  <motion.img
+                    src={s.src}
+                    alt={place === 0 ? s.name : ''}
+                    loading="eager"
+                    draggable={false}
+                    className="block h-full w-full object-contain drop-shadow-[0_30px_40px_rgb(0_0_0/0.45)]"
+                    animate={reduce ? undefined : { y: [0, -10, 0] }}
+                    transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
+                  />
+                </motion.div>
+              )
+            })}
           </AnimatePresence>
         </div>
       </div>
@@ -158,7 +176,7 @@ export default function HeroSlider({ slides, active = true, index, onChange }) {
               {slide.name}
             </motion.p>
           </AnimatePresence>
-          <Link to={slide.link} className="mt-1 inline-flex items-center gap-1 text-xs text-gold-500 hover:text-gold-400 dark:text-gold-400">
+          <Link to={slide.link} className="mt-1 inline-flex items-center gap-1 text-xs text-[#7a540a] hover:underline dark:text-gold-400">
             Shop now <ArrowRight size={12} />
           </Link>
         </div>
