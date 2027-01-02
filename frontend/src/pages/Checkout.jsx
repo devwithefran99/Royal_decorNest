@@ -1,6 +1,5 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { AnimatePresence } from 'framer-motion'
 import { LuBanknote as Banknote, LuLock as Lock } from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import ProductArt from '../components/ui/ProductArt'
@@ -8,7 +7,6 @@ import ThanaSelect from '../components/ui/ThanaSelect'
 import Button from '../components/ui/Button'
 import CouponBox from '../features/cart/CouponBox'
 import QtyStepper from '../features/cart/QtyStepper'
-import OrderPreview from '../features/checkout/OrderPreview'
 import { useAuth } from '../store/authStore'
 import { cartSubtotal, isShort, lineImage, linePrice, useCart } from '../store/cartStore'
 import { optionText } from '../api/catalog'
@@ -48,8 +46,6 @@ export default function Checkout() {
   const [placing, setPlacing] = useState(false)
   const [problem, setProblem] = useState('') // why the order was not placed
   const [coupon, setCoupon] = useState(null)
-  const [previewing, setPreviewing] = useState(false)
-  const closePreview = useCallback(() => setPreviewing(false), [])
   // Same key for every try from this page, so a double tap or a lost reply never makes two orders
   const [checkoutKey] = useState(newKey)
 
@@ -94,16 +90,9 @@ export default function Checkout() {
     return Object.keys(e).length === 0
   }
 
-  /** The order is only sent after the customer has seen all of it once more. */
-  function showPreview(e) {
+  async function placeOrder(e) {
     e.preventDefault()
-    if (!validate() || placing) return
-    setProblem('')
-    setPreviewing(true)
-  }
-
-  async function placeOrder() {
-    if (placing) return
+    if (placing || !validate()) return
     setPlacing(true)
     setProblem('')
     // Phone is sent with English digits, even if typed with a Bangla keyboard.
@@ -122,12 +111,31 @@ export default function Checkout() {
           items: items.map((i) => ({ variant_id: i.id, quantity: i.qty })),
         },
       })
-      navigate(`/order/${order.number}`, { state: { total: order.total, name: form.name, phone } })
+      // The thank-you page shows what was ordered; the cart is empty by then
+      navigate(`/order/${order.number}`, {
+        state: {
+          name: form.name,
+          phone,
+          address: `${form.address.trim()}, ${form.area}, ${DISTRICTS.find(([value]) => value === form.district)?.[1] ?? form.district}`,
+          subtotal,
+          delivery,
+          discount,
+          total: order.total,
+          items: items.map((i) => ({
+            id: i.id,
+            name: i.product.name,
+            option: optionText(i),
+            image: lineImage(i),
+            art: i.product.art,
+            qty: i.qty,
+            price: linePrice(i),
+          })),
+        },
+      })
       clear()
     } catch (err) {
       setProblem(await explain(err))
       setPlacing(false)
-      setPreviewing(false)
     }
   }
 
@@ -161,7 +169,7 @@ export default function Checkout() {
   return (
     <div lang="bn">
       <PageHeader eyebrow="চেকআউট" title="আপনার অর্ডার সম্পন্ন করুন" subtitle=" পণ্য হাতে পেয়ে নগদ টাকা দিন।" />
-      <form onSubmit={showPreview} noValidate className="container-x grid gap-12 lg:grid-cols-[1fr_26rem]">
+      <form onSubmit={placeOrder} noValidate className="container-x grid gap-12 lg:grid-cols-[1fr_26rem]">
         <div className="space-y-10">
           <fieldset>
             <legend className="font-display text-2xl">যোগাযোগ</legend>
@@ -305,20 +313,6 @@ export default function Checkout() {
           <Link to="/cart" className="mt-3 block text-center text-xs text-muted hover:text-gold-400">কার্টে ফিরে যান</Link>
         </aside>
       </form>
-
-      <AnimatePresence>
-        {previewing && (
-          <OrderPreview
-            items={items}
-            form={form}
-            district={DISTRICTS.find(([value]) => value === form.district)?.[1] ?? form.district}
-            amounts={{ subtotal, delivery, discount, total }}
-            placing={placing}
-            onConfirm={placeOrder}
-            onClose={closePreview}
-          />
-        )}
-      </AnimatePresence>
     </div>
   )
 }

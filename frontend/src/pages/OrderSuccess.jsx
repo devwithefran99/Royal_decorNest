@@ -2,7 +2,8 @@ import { useLocation, useParams } from 'react-router'
 import { motion } from 'framer-motion'
 import { LuCheck as Check } from 'react-icons/lu'
 import Button from '../components/ui/Button'
-import { formatPriceBn, SHOP } from '../lib/format'
+import ProductArt from '../components/ui/ProductArt'
+import { formatPriceBn, SHOP, toBnDigits } from '../lib/format'
 
 export default function OrderSuccess() {
   const { number } = useParams()
@@ -28,14 +29,7 @@ export default function OrderSuccess() {
           খুব শিগগিরই {state?.phone ? <><strong className="text-fg">{state.phone}</strong> নম্বরে</> : 'আপনাকে'} কল করে আমরা অর্ডারটি কনফার্ম করব।
         </p>
       </div>
-      {state?.total && (
-        <div className="mt-6 max-w-md leading-relaxed text-muted">
-          <p className="text-fg">
-            সর্বমোট <strong className="ml-1 font-display text-3xl text-gold-500 dark:text-gold-400">{formatPriceBn(state.total)}</strong>
-          </p>
-          <p className="mt-1">পণ্য হাতে পেয়ে, দেখে তারপর মূল্য পরিশোধ করবেন।</p>
-        </div>
-      )}
+      {state?.items && <Ordered {...state} />}
       <div className="mt-10 flex flex-wrap justify-center gap-4">
         <Button to="/track" state={{ number, phone: state?.phone }}>অর্ডার ট্র্যাক করুন</Button>
         <Button to="/shop" variant="outline">আরও কেনাকাটা করুন</Button>
@@ -44,5 +38,40 @@ export default function OrderSuccess() {
         </Button>
       </div>
     </section>
+  )
+}
+
+/** What was just ordered, with the photo of the chosen design or colour. */
+function Ordered({ items, subtotal, delivery, discount, total, address }) {
+  return (
+    <div className="mt-10 w-full max-w-xl rounded-3xl border border-line bg-surface p-5 text-left sm:p-7">
+      <h2 className="font-display text-2xl">আপনি যা অর্ডার করেছেন</h2>
+      <ul className="mt-5 space-y-4">
+        {items.map((i) => (
+          <li key={i.id} className="flex items-center gap-4">
+            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl">
+              <ProductArt image={i.image} art={i.art} label={i.name} className="h-full w-full" />
+            </div>
+            <div className="min-w-0 flex-1 text-sm">
+              <p className="font-medium break-words">{i.name}</p>
+              {i.option && <p className="font-semibold break-words text-gold-600 dark:text-gold-300">{i.option}</p>}
+              <p className="mt-1 text-muted">{toBnDigits(i.qty)}টি × {formatPriceBn(i.price)}</p>
+            </div>
+            <p className="shrink-0 text-sm font-semibold">{formatPriceBn(i.price * i.qty)}</p>
+          </li>
+        ))}
+      </ul>
+      <dl className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
+        <div className="flex justify-between"><dt className="text-muted">সাবটোটাল</dt><dd>{formatPriceBn(subtotal)}</dd></div>
+        <div className="flex justify-between"><dt className="text-muted">ডেলিভারি চার্জ</dt><dd>{formatPriceBn(delivery)}</dd></div>
+        {discount > 0 && <div className="flex justify-between"><dt className="text-muted">কুপন ছাড়</dt><dd>−{formatPriceBn(discount)}</dd></div>}
+        <div className="flex items-baseline justify-between border-t border-line pt-3 text-base">
+          <dt className="font-semibold">সর্বমোট</dt>
+          <dd className="font-display text-2xl text-gold-500 dark:text-gold-400">{formatPriceBn(total)}</dd>
+        </div>
+      </dl>
+      <p className="mt-2 text-sm text-muted">পণ্য হাতে পেয়ে, দেখে তারপর মূল্য পরিশোধ করবেন।</p>
+      <p className="mt-4 border-t border-line pt-4 text-sm break-words"><span className="text-muted">যেখানে পাঠানো হবে: </span>{address}</p>
+    </div>
   )
 }
