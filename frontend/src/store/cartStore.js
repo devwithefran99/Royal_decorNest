@@ -2,27 +2,40 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { finalPrice, getProduct } from '../api/catalog'
 
+/** A cart line: what the customer sees of the variant today. */
+const toLine = (product, variant, qty) => {
+  const { id, design, color, size, image, available } = variant
+  return { id, product, design, color, size, image, available, price: finalPrice(variant), qty }
+}
+
 const clamp = (qty, available) => Math.max(1, Math.min(qty, available || 1))
 
-// The cart lives in the browser. Each line is one variant (colour + size) of a product.
+// The cart lives in the browser. Each line is one variant (design + colour + size) of a product.
 export const useCart = create(
   persist(
     (set, get) => ({
-      items: [], // { id (variant id), product, color, size, available, qty }
+      items: [], // { id (variant id), product, design, color, size, image, available, price, qty }
       isOpen: false,
 
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
 
       add: (product, { variant, qty = 1, silent = false }) => {
-        const { id, color, size, available } = variant
-        if (available < 1) return
-        const inCart = get().items.find((i) => i.id === id)
-        const line = { id, product, color, size, available, qty: clamp((inCart?.qty ?? 0) + qty, available) }
-        set({
-          isOpen: !silent,
-          items: inCart ? get().items.map((i) => (i.id === id ? line : i)) : [...get().items, line],
-        })
+        const inCart = get().items.find((i) => i.id === variant.id)?.qty ?? 0
+        get().setLines(product, [{ variant, qty: inCart + qty }])
+        if (!silent) set({ isOpen: true })
+      },
+      /** Exactly these quantities, as chosen in the "Buy now" pop-up. Everything else in the cart stays. */
+      setLines: (product, chosen) => {
+        const items = [...get().items]
+        for (const { variant, qty } of chosen) {
+          if (variant.available < 1) continue
+          const line = toLine(product, variant, clamp(qty, variant.available))
+          const at = items.findIndex((i) => i.id === variant.id)
+          if (at < 0) items.push(line)
+          else items[at] = line
+        }
+        set({ items })
       },
       /**
        * For "Buy now": make sure the cart has at least `qty` of it. Unlike `add`,
@@ -45,7 +58,7 @@ export const useCart = create(
           items: get().items.map((i) => {
             const product = getProduct(i.product.slug)
             const variant = product?.variants.find((v) => v.id === i.id)
-            return variant ? { ...i, product, color: variant.color, size: variant.size, available: variant.available } : { ...i, available: 0 }
+            return variant ? toLine(product, variant, i.qty) : { ...i, available: 0 }
           }),
         }),
     }),
@@ -58,9 +71,11 @@ export const useCart = create(
   ),
 )
 
+/** For one piece. A line saved before sizes had prices has none until the products load. */
+export const linePrice = (item) => item.price ?? finalPrice(item.product)
 export const cartCount = (items) => items.reduce((n, i) => n + i.qty, 0)
-export const cartSubtotal = (items) => items.reduce((n, i) => n + finalPrice(i.product) * i.qty, 0)
+export const cartSubtotal = (items) => items.reduce((n, i) => n + linePrice(i) * i.qty, 0)
 /** A line that cannot be ordered as it is: finished, or fewer left than chosen. */
 export const isShort = (item) => item.qty > item.available
-/** "Gold · Small", or nothing when there is only one kind. */
-export const optionText = (item) => [item.color, item.size].filter(Boolean).join(' · ')
+/** The photo of the chosen design or colour, or the product's own. */
+export const lineImage = (item) => item.image ?? item.product.image

@@ -53,6 +53,9 @@
         <h2 class="rd-od-heading">What came back</h2>
         @foreach ($record->items as $item)
             <div class="rd-tk-note">
+                @if ($photo = $item->orderItem->photo())
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($photo) }}" alt="" loading="lazy" class="mb-2 h-16 w-16 rounded-lg object-cover" />
+                @endif
                 <p class="rd-od-name">{{ $item->orderItem->product_name }}</p>
                 @if ($item->orderItem->variant_name !== 'Standard')
                     <p class="rd-od-variant">{{ $item->orderItem->variant_name }}</p>

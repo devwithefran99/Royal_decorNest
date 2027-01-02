@@ -46,7 +46,7 @@ class StockResource extends Resource
                         ->weight(FontWeight::Bold)
                         ->color(fn (ProductVariant $record): string => self::color($record)),
                     TextEntry::make('low_stock_at')->label('Warn at'),
-                    TextEntry::make('kind')->label('Colour / size')->state(fn (ProductVariant $record): string => $record->label()),
+                    TextEntry::make('kind')->label('Design / colour / size')->state(fn (ProductVariant $record): string => $record->label()),
                     TextEntry::make('product.code')->label('Code'),
                 ]),
         ]);

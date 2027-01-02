@@ -9,22 +9,25 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** One colour/size of a product, with its own stock. Change `stock` only through StockService. */
+/** One design/colour/size of a product, with its own stock and maybe its own price. Change `stock` only through StockService. */
 class ProductVariant extends Model
 {
     /** The website never says more than this, so the real count stays private. Also the most in one order line. */
     public const MAX_ONLINE = 20;
 
-    protected $fillable = ['product_id', 'color', 'size', 'low_stock_at', 'opening_stock'];
+    protected $fillable = ['product_id', 'design', 'color', 'size', 'image', 'price', 'buy_price', 'low_stock_at', 'opening_stock'];
 
-    protected $attributes = ['color' => '', 'size' => '', 'stock' => 0, 'low_stock_at' => 2];
+    /** Only the super admin may see it, so it never goes out with the other data. */
+    protected $hidden = ['buy_price'];
+
+    protected $attributes = ['design' => '', 'color' => '', 'size' => '', 'stock' => 0, 'low_stock_at' => 2];
 
     /** Not a column: the first count, written as an "Opening stock" movement after creating. */
     private int $openingStock = 0;
 
     protected function casts(): array
     {
-        return ['stock' => 'integer', 'low_stock_at' => 'integer'];
+        return ['stock' => 'integer', 'low_stock_at' => 'integer', 'price' => 'integer', 'buy_price' => 'integer'];
     }
 
     protected static function booted(): void
@@ -42,6 +45,11 @@ class ProductVariant extends Model
         $this->openingStock = max(0, (int) $value);
     }
 
+    public function setDesignAttribute(?string $value): void
+    {
+        $this->attributes['design'] = trim((string) $value);
+    }
+
     public function setColorAttribute(?string $value): void
     {
         $this->attributes['color'] = trim((string) $value);
@@ -52,9 +60,10 @@ class ProductVariant extends Model
         $this->attributes['size'] = trim((string) $value);
     }
 
+    /** Also a deleted one: old orders still show it. */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
     public function movements(): HasMany
@@ -67,10 +76,33 @@ class ProductVariant extends Model
         return min($this->stock, self::MAX_ONLINE);
     }
 
-    /** "Gold / Small", or "Standard" when there is only one kind. */
+    /** Before any discount. */
+    public function fullPrice(): int
+    {
+        return $this->price ?? (int) $this->product->price;
+    }
+
+    /** What the customer pays today. */
+    public function sellingPrice(): int
+    {
+        return $this->product->hasActiveDiscount() ? $this->product->afterDiscount($this->fullPrice()) : $this->fullPrice();
+    }
+
+    /** What the shop paid. Null when not known. */
+    public function cost(): ?int
+    {
+        return $this->buy_price ?? $this->product->buy_price;
+    }
+
+    public function photo(): ?string
+    {
+        return $this->image ?? $this->product->image;
+    }
+
+    /** "Design 1 / Gold / Small", or "Standard" when there is only one kind. */
     public function label(): string
     {
-        return implode(' / ', array_filter([$this->color, $this->size], filled(...))) ?: 'Standard';
+        return implode(' / ', array_filter([$this->design, $this->color, $this->size], filled(...))) ?: 'Standard';
     }
 
     public function fullName(): string
@@ -90,16 +122,22 @@ class ProductVariant extends Model
 
     public function scopeOfActiveProducts(Builder $query): void
     {
-        $query->whereHas('product', fn (Builder $q) => $q->where('is_active', true));
+        $query->whereHas('product', fn (Builder $q) => $q->where('is_active', true)->whereNull('deleted_at'));
     }
 
-    /** Every word must match the product name, code, colour or size: "vase gold small". */
+    public function scopeNotDeleted(Builder $query): void
+    {
+        $query->whereHas('product', fn (Builder $q) => $q->whereNull('deleted_at'));
+    }
+
+    /** Every word must match the product name, code, design, colour or size: "vase gold small". */
     public function scopeMatching(Builder $query, string $search): void
     {
         foreach (preg_split('/\s+/', trim($search), -1, PREG_SPLIT_NO_EMPTY) as $word) {
             $like = '%'.addcslashes($word, '%_\\').'%';
             $query->where(fn (Builder $q) => $q
-                ->where('color', 'like', $like)
+                ->where('design', 'like', $like)
+                ->orWhere('color', 'like', $like)
                 ->orWhere('size', 'like', $like)
                 ->orWhereHas('product', fn (Builder $p) => $p->where('name', 'like', $like)->orWhere('code', 'like', $like)));
         }

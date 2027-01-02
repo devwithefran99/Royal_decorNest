@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { AnimatePresence } from 'framer-motion'
 import { LuBanknote as Banknote, LuLock as Lock } from 'react-icons/lu'
 import PageHeader from '../components/ui/PageHeader'
 import ProductArt from '../components/ui/ProductArt'
@@ -7,9 +8,10 @@ import ThanaSelect from '../components/ui/ThanaSelect'
 import Button from '../components/ui/Button'
 import CouponBox from '../features/cart/CouponBox'
 import QtyStepper from '../features/cart/QtyStepper'
+import OrderPreview from '../features/checkout/OrderPreview'
 import { useAuth } from '../store/authStore'
-import { cartSubtotal, isShort, optionText, useCart } from '../store/cartStore'
-import { finalPrice } from '../api/catalog'
+import { cartSubtotal, isShort, lineImage, linePrice, useCart } from '../store/cartStore'
+import { optionText } from '../api/catalog'
 import { api } from '../api/client'
 import { couponDiscount, couponRefusal } from '../lib/coupon'
 import { DEFAULT_FEES, ZONES } from '../lib/delivery'
@@ -46,6 +48,8 @@ export default function Checkout() {
   const [placing, setPlacing] = useState(false)
   const [problem, setProblem] = useState('') // why the order was not placed
   const [coupon, setCoupon] = useState(null)
+  const [previewing, setPreviewing] = useState(false)
+  const closePreview = useCallback(() => setPreviewing(false), [])
   // Same key for every try from this page, so a double tap or a lost reply never makes two orders
   const [checkoutKey] = useState(newKey)
 
@@ -90,9 +94,16 @@ export default function Checkout() {
     return Object.keys(e).length === 0
   }
 
-  async function placeOrder(e) {
+  /** The order is only sent after the customer has seen all of it once more. */
+  function showPreview(e) {
     e.preventDefault()
     if (!validate() || placing) return
+    setProblem('')
+    setPreviewing(true)
+  }
+
+  async function placeOrder() {
+    if (placing) return
     setPlacing(true)
     setProblem('')
     // Phone is sent with English digits, even if typed with a Bangla keyboard.
@@ -116,6 +127,7 @@ export default function Checkout() {
     } catch (err) {
       setProblem(await explain(err))
       setPlacing(false)
+      setPreviewing(false)
     }
   }
 
@@ -149,7 +161,7 @@ export default function Checkout() {
   return (
     <div lang="bn">
       <PageHeader eyebrow="চেকআউট" title="আপনার অর্ডার সম্পন্ন করুন" subtitle=" পণ্য হাতে পেয়ে নগদ টাকা দিন।" />
-      <form onSubmit={placeOrder} noValidate className="container-x grid gap-12 lg:grid-cols-[1fr_26rem]">
+      <form onSubmit={showPreview} noValidate className="container-x grid gap-12 lg:grid-cols-[1fr_26rem]">
         <div className="space-y-10">
           <fieldset>
             <legend className="font-display text-2xl">যোগাযোগ</legend>
@@ -227,7 +239,7 @@ export default function Checkout() {
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-4">
                 <div className="h-16 w-14 shrink-0 overflow-hidden rounded-xl">
-                  <ProductArt image={i.product.image} art={i.product.art} className="h-full w-full" />
+                  <ProductArt image={lineImage(i)} art={i.product.art} className="h-full w-full" />
                 </div>
                 <div className="flex-1 text-sm">
                   <p className="font-medium">{i.product.name}</p>
@@ -251,7 +263,7 @@ export default function Checkout() {
                     </div>
                   )}
                 </div>
-                <p className="text-sm font-semibold">{formatPriceBn(finalPrice(i.product) * i.qty)}</p>
+                <p className="text-sm font-semibold">{formatPriceBn(linePrice(i) * i.qty)}</p>
               </li>
             ))}
           </ul>
@@ -293,6 +305,20 @@ export default function Checkout() {
           <Link to="/cart" className="mt-3 block text-center text-xs text-muted hover:text-gold-400">কার্টে ফিরে যান</Link>
         </aside>
       </form>
+
+      <AnimatePresence>
+        {previewing && (
+          <OrderPreview
+            items={items}
+            form={form}
+            district={DISTRICTS.find(([value]) => value === form.district)?.[1] ?? form.district}
+            amounts={{ subtotal, delivery, discount, total }}
+            placing={placing}
+            onConfirm={placeOrder}
+            onClose={closePreview}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }

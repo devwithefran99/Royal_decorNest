@@ -5,8 +5,8 @@ import ProductArt from '../components/ui/ProductArt'
 import Button from '../components/ui/Button'
 import QtyStepper from '../features/cart/QtyStepper'
 import StockWarning from '../features/cart/StockWarning'
-import { cartSubtotal, optionText, useCart } from '../store/cartStore'
-import { finalPrice } from '../api/catalog'
+import { cartSubtotal, lineImage, linePrice, useCart } from '../store/cartStore'
+import { optionText } from '../api/catalog'
 import { formatPrice } from '../lib/format'
 import { DEFAULT_FEES } from '../lib/delivery'
 
@@ -32,7 +32,7 @@ export default function Cart() {
           {items.map((i) => (
             <li key={i.id} className="flex gap-5 py-6">
               <Link to={`/products/${i.product.slug}`} className="h-32 w-28 shrink-0 overflow-hidden rounded-2xl">
-                <ProductArt image={i.product.image} art={i.product.art} label={i.product.name} className="h-full w-full" />
+                <ProductArt image={lineImage(i)} art={i.product.art} label={i.product.name} className="h-full w-full" />
               </Link>
               <div className="flex flex-1 flex-col">
                 <div className="flex justify-between gap-4">
@@ -41,7 +41,7 @@ export default function Cart() {
                       {i.product.name}
                     </Link>
                     <p className="mt-1 text-sm text-muted">
-                      {[optionText(i), `${formatPrice(finalPrice(i.product))} each`].filter(Boolean).join(' · ')}
+                      {[optionText(i), `${formatPrice(linePrice(i))} each`].filter(Boolean).join(' · ')}
                     </p>
                     <StockWarning item={i} />
                   </div>
@@ -51,7 +51,7 @@ export default function Cart() {
                 </div>
                 <div className="mt-auto flex items-center justify-between pt-4">
                   <QtyStepper value={i.qty} onChange={(q) => setQty(i.id, q)} small />
-                  <p className="font-semibold">{formatPrice(finalPrice(i.product) * i.qty)}</p>
+                  <p className="font-semibold">{formatPrice(linePrice(i) * i.qty)}</p>
                 </div>
               </div>
             </li>

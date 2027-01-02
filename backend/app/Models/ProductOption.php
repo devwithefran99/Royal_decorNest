@@ -66,14 +66,15 @@ class ProductOption extends Model
     }
 
     /**
-     * For the select boxes on a product. One that is switched off is only there for the line that already has it.
+     * For the select boxes on a product. One that is switched off is only there when the product already has it.
      *
+     * @param  array<string>  $current  what the product has
      * @return array<string, string>
      */
-    public static function options(string $type, ?string $current = null): array
+    public static function options(string $type, array $current = []): array
     {
         return self::where('type', $type)
-            ->where(fn (Builder $query) => $query->where('is_active', true)->orWhere('name', (string) $current))
+            ->where(fn (Builder $query) => $query->where('is_active', true)->orWhereIn('name', $current))
             ->orderBy('sort')->orderBy('id')
             ->pluck('name', 'name')
             ->all();

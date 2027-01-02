@@ -6,8 +6,9 @@ import ProductArt from '../../components/ui/ProductArt'
 import TiltCard from '../../components/ui/TiltCard'
 import { useCart } from '../../store/cartStore'
 import { flyToCart } from '../../store/flyStore'
+import { useBuySheet } from '../../store/buySheetStore'
 import { useQuickView } from '../../store/quickViewStore'
-import { finalPrice, firstVariant } from '../../api/catalog'
+import { firstVariant, priceLabel } from '../../api/catalog'
 import { formatPrice } from '../../lib/format'
 
 // The two gold picture buttons. Always there on phones and touch screens; with a mouse
@@ -18,16 +19,22 @@ const action =
 export default function ProductCard({ product, index = 0, animateIn = true }) {
   const add = useCart((s) => s.add)
   const ensure = useCart((s) => s.ensure)
+  const openBuySheet = useBuySheet((s) => s.open)
   const openQuickView = useQuickView((s) => s.open)
   const navigate = useNavigate()
   const media = useRef(null)
 
+  // With more than one kind the customer chooses first
+  const mustChoose = product.variants.length > 1
+
   function addToCart() {
+    if (mustChoose) return openBuySheet(product)
     add(product, { variant: firstVariant(product.variants), silent: true })
     flyToCart(media.current, product)
   }
 
   function buyNow() {
+    if (mustChoose) return openBuySheet(product)
     ensure(product, { variant: firstVariant(product.variants) })
     navigate('/checkout')
   }
@@ -89,7 +96,7 @@ export default function ProductCard({ product, index = 0, animateIn = true }) {
           <h3 className="line-clamp-2 font-display text-[15px] leading-snug transition group-hover:text-gold-400 sm:text-lg">{product.name}</h3>
           <div className="mt-1.5 flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-              <span className="font-semibold">{formatPrice(finalPrice(product))}</span>
+              <span className="font-semibold">{priceLabel(product)}</span>
               {onSale && <span className="text-xs text-muted line-through sm:text-sm">{formatPrice(product.price)}</span>}
             </div>
           </div>

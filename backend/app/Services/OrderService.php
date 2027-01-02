@@ -331,19 +331,20 @@ class OrderService
         return collect($lines)->map(function (array $line) use ($variants): OrderItem {
             $variant = $variants->get($line['variant_id']);
 
-            return $this->item($variant, (int) $line['quantity'], $variant->product->sellingPrice());
+            return $this->item($variant, (int) $line['quantity'], $variant->sellingPrice());
         });
     }
 
-    /** Names and prices are copied, so later product changes do not rewrite old orders. */
+    /** Names, photos and prices are copied, so later product changes do not rewrite old orders. */
     private function item(ProductVariant $variant, int $quantity, int $unitPrice): OrderItem
     {
         return new OrderItem([
             'product_variant_id' => $variant->id,
             'product_name' => $variant->product->name,
             'variant_name' => $variant->label(),
+            'image' => $variant->photo(),
             'unit_price' => $unitPrice,
-            'buy_price' => $variant->product->buy_price,
+            'buy_price' => $variant->cost(),
             'quantity' => $quantity,
         ]);
     }

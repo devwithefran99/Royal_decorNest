@@ -6,6 +6,7 @@ import Footer from './Footer'
 import BottomNav from './BottomNav'
 import CartDrawer from '../../features/cart/CartDrawer'
 import FlyToCart from '../../features/cart/FlyToCart'
+import BuySheet from '../../features/catalog/BuySheet'
 import QuickView from '../../features/catalog/QuickView'
 import { useSeo } from '../../lib/useSeo'
 import { useOnProductPage } from '../../lib/useOnProductPage'
@@ -37,6 +38,7 @@ export default function Layout() {
       {!onProductPage && <BottomNav />}
       <CartDrawer />
       <QuickView />
+      <BuySheet />
       <FlyToCart />
       <ScrollRestoration />
     </>

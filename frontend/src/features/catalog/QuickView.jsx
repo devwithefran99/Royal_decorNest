@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
 import {
   LuArrowRight as ArrowRight,
@@ -13,10 +13,13 @@ import Button from '../../components/ui/Button'
 import QtyStepper from '../cart/QtyStepper'
 import OptionPicker from './OptionPicker'
 import { useVariant } from './useVariant'
-import { finalPrice, getCategory } from '../../api/catalog'
+import { finalPrice, getCategory, priceLabel } from '../../api/catalog'
 import { formatPrice } from '../../lib/format'
+import { useMediaQuery } from '../../lib/useMediaQuery'
+import { useModal } from '../../lib/useModal'
 import { useCart } from '../../store/cartStore'
 import { flyToCart } from '../../store/flyStore'
+import { useBuySheet } from '../../store/buySheetStore'
 import { useQuickView } from '../../store/quickViewStore'
 
 const spring = { type: 'spring', stiffness: 380, damping: 36 }
@@ -41,19 +44,17 @@ function Sheet({ product, onClose }) {
   const wide = useMediaQuery('(min-width: 768px)')
   const drag = useDragControls()
   const closeBtn = useRef(null)
+  const choice = useVariant(product)
+  const images = product.images.length ? product.images : [null] // no photo: the drawing
+  const [index, setIndex] = useState(0)
 
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    document.documentElement.style.overflow = 'hidden'
-    window.__lenis?.stop()
-    closeBtn.current?.focus({ preventScroll: true })
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.documentElement.style.overflow = ''
-      window.__lenis?.start()
-    }
-  }, [onClose])
+  /** The photo of the design or colour slides into view. */
+  function pick(field, value) {
+    const photo = images.indexOf(choice.pick(field, value).image)
+    if (field !== 'size' && photo >= 0) setIndex(photo)
+  }
+
+  useModal(onClose, closeBtn)
 
   const panel = wide
     ? { initial: { opacity: 0, scale: 0.94, y: 24 }, animate: { opacity: 1, scale: 1, y: 0 }, exit: { opacity: 0, scale: 0.96, y: 16 } }
@@ -105,8 +106,8 @@ function Sheet({ product, onClose }) {
         </button>
 
         <div className="overflow-y-auto overscroll-contain md:grid md:grid-cols-2">
-          <Gallery product={product} />
-          <Details product={product} onClose={onClose} />
+          <Gallery product={product} images={images} index={index} setIndex={setIndex} />
+          <Details product={product} choice={choice} pick={pick} onClose={onClose} />
         </div>
       </motion.div>
     </motion.div>
@@ -114,9 +115,7 @@ function Sheet({ product, onClose }) {
 }
 
 /** Swipeable pictures: drag sideways, or use the arrows / dots / arrow keys. */
-function Gallery({ product }) {
-  const [index, setIndex] = useState(0)
-  const images = product.images.length ? product.images : [null] // no photo: the drawing
+function Gallery({ product, images, index, setIndex }) {
   const count = images.length
   const go = (i) => setIndex(Math.max(0, Math.min(count - 1, i)))
 
@@ -127,7 +126,7 @@ function Gallery({ product }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [count])
+  }, [count, setIndex])
 
   const arrow =
     'absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur transition hover:bg-gold-400 hover:text-ink disabled:pointer-events-none disabled:opacity-0 md:grid'
@@ -193,11 +192,10 @@ function Gallery({ product }) {
   )
 }
 
-function Details({ product, onClose }) {
+function Details({ product, choice, pick, onClose }) {
   const add = useCart((s) => s.add)
-  const ensure = useCart((s) => s.ensure)
-  const navigate = useNavigate()
-  const { variant, colors, sizes, setColor, setSize } = useVariant(product)
+  const openBuySheet = useBuySheet((s) => s.open)
+  const { variant, pickers, sure } = choice
   const [wanted, setQty] = useState(1)
   const qty = Math.max(1, Math.min(wanted, variant.available))
   const soldOut = variant.available === 0
@@ -205,22 +203,24 @@ function Details({ product, onClose }) {
 
   const category = getCategory(product.category)
   const kind = category?.subcategories?.find((s) => s.slug === product.subcategory)?.name ?? category?.name
-  const onSale = product.salePrice && product.salePrice < product.price
-  const off = onSale ? Math.round((1 - product.salePrice / product.price) * 100) : 0
+  const priced = sure ? variant : product // the cheapest until something is chosen
+  const onSale = priced.salePrice !== null
+  const off = onSale ? Math.round((1 - priced.salePrice / priced.price) * 100) : 0
 
   function addToCart() {
+    if (!sure) return buyNow() // never a design the customer did not choose
     add(product, { variant, qty, silent: true })
     setAdded(true)
     // Let the button show "Added", then close and fly the picture into the cart.
     setTimeout(() => {
-      flyToCart(document.querySelector('[data-qv-gallery]'), product)
+      flyToCart(document.querySelector('[data-qv-gallery]'), product, variant.image ?? product.image)
       onClose()
     }, 450)
   }
 
   function buyNow() {
-    ensure(product, { variant, qty })
-    navigate('/checkout')
+    onClose()
+    openBuySheet(product, sure ? { variant, qty } : undefined)
   }
 
   return (
@@ -231,10 +231,10 @@ function Details({ product, onClose }) {
       </h2>
 
       <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-display text-3xl text-gold-500 dark:text-gold-300">{formatPrice(finalPrice(product))}</span>
+        <span className="font-display text-3xl text-gold-500 dark:text-gold-300">{sure ? formatPrice(finalPrice(variant)) : priceLabel(product)}</span>
         {onSale && (
           <>
-            <span className="text-muted line-through">{formatPrice(product.price)}</span>
+            <span className="text-muted line-through">{formatPrice(priced.price)}</span>
             <span className="rounded-full bg-gold-400 px-2 py-0.5 text-xs font-bold text-ink">-{off}%</span>
           </>
         )}
@@ -242,8 +242,9 @@ function Details({ product, onClose }) {
 
       {product.short && <p className="mt-3 text-sm leading-relaxed text-muted">{product.short}</p>}
 
-      <OptionPicker compact label="Colour" value={variant.color} options={colors} onChange={setColor} />
-      <OptionPicker compact label="Size" value={variant.size} options={sizes} onChange={setSize} />
+      {pickers.map(({ field, ...picker }) => (
+        <OptionPicker key={field} compact large={field === 'design'} {...picker} onChange={(value) => pick(field, value)} />
+      ))}
 
       <div className="mt-6 flex items-center gap-3">
         <QtyStepper value={qty} onChange={(q) => setQty(Math.max(1, q))} />
@@ -271,15 +272,4 @@ function Details({ product, onClose }) {
       </Link>
     </div>
   )
-}
-
-function useMediaQuery(query) {
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(query)
-    const onChange = () => setMatch(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [query])
-  return match
 }

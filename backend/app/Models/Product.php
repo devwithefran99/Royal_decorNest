@@ -6,11 +6,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
-/** Stock lives on the variants (colour/size), not here. Old products are switched off, never deleted. */
+/** Stock lives on the variants (design/colour/size), not here. Deleted ones are only hidden, for old orders and reports. */
 class Product extends Model
 {
+    use SoftDeletes;
+
     public const BEST_SELLER = 'best_seller';
 
     public const NEW_ARRIVAL = 'new_arrival';
@@ -65,7 +68,7 @@ class Product extends Model
 
     public function variants(): HasMany
     {
-        return $this->hasMany(ProductVariant::class);
+        return $this->hasMany(ProductVariant::class)->chaperone('product');
     }
 
     public function reviews(): HasMany
@@ -78,19 +81,38 @@ class Product extends Model
     {
         $slug = Str::slug($this->name);
 
-        return $slug === '' || self::where('slug', $slug)->exists() ? Str::slug("{$slug} {$this->code}") : $slug;
+        return $slug === '' || self::withTrashed()->where('slug', $slug)->exists() ? Str::slug("{$slug} {$this->code}") : $slug;
     }
 
-    /** Main photo first. @return array<string> */
+    /** Main photo first, then those of the designs and colours. The extra ones are only for a product without them. @return array<string> */
     public function photoUrls(): array
     {
+        $kinds = $this->variants->sortBy('id')->pluck('image')->filter()->all() ?: ($this->gallery ?? []);
+
         return array_map(
             fn (string $path): string => "/storage/{$path}",
-            array_values(array_filter([$this->image, ...($this->gallery ?? [])])),
+            array_values(array_unique(array_filter([$this->image, ...$kinds]))),
         );
     }
 
-    /** What the customer pays today. */
+    /** The line a "from" price comes from. */
+    public function cheapestVariant(): ?ProductVariant
+    {
+        return $this->variants->sortBy(fn (ProductVariant $variant): int => $variant->fullPrice())->first();
+    }
+
+    /** What the customer pays today for the cheapest size. */
+    public function lowestPrice(): int
+    {
+        return $this->cheapestVariant()?->sellingPrice() ?? $this->sellingPrice();
+    }
+
+    public function highestPrice(): int
+    {
+        return $this->variants->max(fn (ProductVariant $variant): int => $variant->sellingPrice()) ?? $this->sellingPrice();
+    }
+
+    /** What the customer pays today, for a size without its own price. */
     public function sellingPrice(): int
     {
         return $this->hasActiveDiscount() ? $this->discountedPrice() : (int) $this->price;
@@ -99,7 +121,12 @@ class Product extends Model
     /** The price during the offer, whether or not it is running today. */
     public function discountedPrice(): int
     {
-        $price = (int) $this->price;
+        return $this->afterDiscount((int) $this->price);
+    }
+
+    /** Any price of this product during the offer: each size gets the same % or ৳ off. */
+    public function afterDiscount(int $price): int
+    {
         $off = (int) $this->discount_value;
 
         return match ($this->discount_type) {
@@ -132,7 +159,7 @@ class Product extends Model
             ->where(fn (Builder $q) => $q->whereNull('discount_ends_on')->orWhereDate('discount_ends_on', '>=', $today));
     }
 
-    /** For sale, but a colour or size is finished or running low. */
+    /** For sale, but a design, colour or size is finished or running low. */
     public function scopeLowStock(Builder $query): void
     {
         $query->where('is_active', true)

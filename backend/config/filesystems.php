@@ -41,7 +41,8 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Without a domain: the admin must read photos from the address it was opened at
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

@@ -3,6 +3,7 @@
     /** @var \App\Models\Product $record */
     $taka = fn (int $amount): string => '৳' . number_format($amount);
     $onOffer = $record->hasActiveDiscount();
+    $price = $record->lowestPrice();
     $stock = (int) $record->variants->sum('stock');
     $isLow = $record->variants->contains(fn ($variant): bool => $variant->stock <= $variant->low_stock_at);
     $kinds = $record->variants->count();
@@ -39,9 +40,12 @@
 
     <div class="rd-product-price">
         <p>
-            <strong>{{ $taka($record->sellingPrice()) }}</strong>
+            @if ($record->highestPrice() > $price)
+                From
+            @endif
+            <strong>{{ $taka($price) }}</strong>
             @if ($onOffer)
-                <s>{{ $taka($record->price) }}</s>
+                <s>{{ $taka($record->cheapestVariant()?->fullPrice() ?? $record->price) }}</s>
             @endif
         </p>
         @if ($onOffer || $offerText)

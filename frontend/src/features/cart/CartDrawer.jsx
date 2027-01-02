@@ -6,8 +6,8 @@ import ProductArt from '../../components/ui/ProductArt'
 import Button from '../../components/ui/Button'
 import QtyStepper from './QtyStepper'
 import StockWarning from './StockWarning'
-import { cartSubtotal, optionText, useCart } from '../../store/cartStore'
-import { finalPrice } from '../../api/catalog'
+import { cartSubtotal, lineImage, linePrice, useCart } from '../../store/cartStore'
+import { optionText } from '../../api/catalog'
 import { formatPrice } from '../../lib/format'
 
 export default function CartDrawer() {
@@ -62,7 +62,7 @@ export default function CartDrawer() {
                   {items.map((i) => (
                     <motion.li layout key={i.id} className="flex gap-4 py-5">
                       <Link to={`/products/${i.product.slug}`} onClick={close} className="h-24 w-20 shrink-0 overflow-hidden rounded-xl">
-                        <ProductArt image={i.product.image} art={i.product.art} className="h-full w-full" label={i.product.name} />
+                        <ProductArt image={lineImage(i)} art={i.product.art} className="h-full w-full" label={i.product.name} />
                       </Link>
                       <div className="flex flex-1 flex-col">
                         <p className="text-sm font-medium">{i.product.name}</p>
@@ -72,7 +72,7 @@ export default function CartDrawer() {
                         <StockWarning item={i} />
                         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                           <QtyStepper value={i.qty} onChange={(q) => setQty(i.id, q)} small />
-                          <p className="text-sm font-semibold">{formatPrice(finalPrice(i.product) * i.qty)}</p>
+                          <p className="text-sm font-semibold">{formatPrice(linePrice(i) * i.qty)}</p>
                         </div>
                       </div>
                       <button onClick={() => remove(i.id)} className="self-start text-muted hover:text-fg" aria-label={`Remove ${i.product.name}`}>

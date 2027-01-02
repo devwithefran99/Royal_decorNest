@@ -11,12 +11,12 @@ export const useFly = create((set) => ({
   flights: [], // { id, from: {x, y, w, h}, image, art }
   landed: 0, // goes up each time a flight reaches the cart, so the button can bounce
 
-  launch: (from, product) => set((s) => ({ flights: [...s.flights, { id: nextId++, from, image: product.image, art: product.art }] })),
+  launch: (from, product, image) => set((s) => ({ flights: [...s.flights, { id: nextId++, from, image, art: product.art }] })),
   land: (id) => set((s) => ({ flights: s.flights.filter((f) => f.id !== id), landed: s.landed + 1 })),
 }))
 
 /** Start a flight from an element on the page (the product picture that was clicked). */
-export function flyToCart(element, product) {
+export function flyToCart(element, product, image = product.image) {
   const { launch } = useFly.getState()
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (!element || reduce) {
@@ -26,5 +26,5 @@ export function flyToCart(element, product) {
   }
   const r = element.getBoundingClientRect()
   // The flight removes itself when its animation ends (FlyToCart calls land).
-  launch({ x: r.left, y: r.top, w: r.width, h: r.height }, product)
+  launch({ x: r.left, y: r.top, w: r.width, h: r.height }, product, image)
 }

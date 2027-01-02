@@ -3,7 +3,7 @@
     /** @var \App\Models\Order $record */
     $item = $record->items->first();
     $more = $record->items->count() - 1;
-    $image = $item?->variant?->product?->image;
+    $image = $item?->photo();
     $time = $record->created_at->timezone(\Filament\Support\Facades\FilamentTimezone::get())->format('j M, g:i A');
 @endphp
 

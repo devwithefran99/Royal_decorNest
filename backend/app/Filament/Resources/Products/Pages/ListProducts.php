@@ -41,6 +41,10 @@ class ListProducts extends ListRecords
                 ->badge(Product::where('is_active', false)->count() ?: null)
                 ->badgeColor('gray')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('is_active', false)),
+            'deleted' => Tab::make('Deleted')
+                ->badge(Product::onlyTrashed()->count() ?: null)
+                ->badgeColor('gray')
+                ->modifyQueryUsing(fn (Builder $query) => $query->onlyTrashed()),
         ];
     }
 }

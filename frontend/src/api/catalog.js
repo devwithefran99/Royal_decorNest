@@ -1,6 +1,7 @@
 // Products and categories from the shop (GET /api/catalog). They are loaded once, before the pages
 // show (lib/shopData.js), so everything below can simply read them.
 import { categoryArt } from '../lib/categoryIcons'
+import { formatPrice } from '../lib/format'
 import { api } from './client'
 
 let products = []
@@ -47,6 +48,8 @@ export function getReviewShots() {
 }
 
 function toProduct(p) {
+  // { id, design, color, size, image (of the design or colour, or null), price, salePrice, available }
+  const variants = p.variants.map(({ selling_price, ...v }) => ({ ...v, salePrice: selling_price < v.price ? selling_price : null }))
   return {
     slug: p.slug,
     name: p.name,
@@ -57,14 +60,15 @@ function toProduct(p) {
     images: p.images,
     image: p.images[0] ?? null,
     art: categoryArt(getCategory(p.category)?.icon),
-    price: p.price,
+    price: p.price, // of the cheapest size
     salePrice: p.selling_price < p.price ? p.selling_price : null,
     isFeatured: p.is_featured,
     isNew: p.is_new,
     rating: p.rating, // average of the approved reviews, null without any
     reviewsCount: p.reviews_count ?? 0,
-    variants: p.variants, // { id, color, size, available }
-    inStock: p.variants.some((v) => v.available > 0),
+    variants,
+    manyPrices: new Set(variants.map(finalPrice)).size > 1,
+    inStock: variants.some((v) => v.available > 0),
   }
 }
 
@@ -130,6 +134,17 @@ export function countProducts({ category, sub } = {}) {
   return products.filter((p) => (!category || p.category === category) && (!sub || p.subcategory === sub)).length
 }
 
-export function finalPrice(product) {
-  return product.salePrice ?? product.price
+/** What the customer pays for one: a variant, or the cheapest of a product. */
+export function finalPrice(item) {
+  return item.salePrice ?? item.price
+}
+
+/** "৳1,600", or "From ৳1,600" when the sizes cost differently. */
+export function priceLabel(product) {
+  return `${product.manyPrices ? 'From ' : ''}${formatPrice(finalPrice(product))}`
+}
+
+/** "Design 1 · Gold · Small", or nothing when there is only one kind. */
+export function optionText(item) {
+  return [item.design, item.color, item.size].filter(Boolean).join(' · ')
 }
