@@ -23,7 +23,7 @@ use Illuminate\Support\Collection;
 class SalesReport
 {
     /** @var Collection<int, array{day: string, channel: int, products: int, delivery: int, discount: int, sales: int, pieces: int, profit: int, cost: int, uncosted: int}> */
-    private Collection $sold;
+    private Collection $sold; // keyed by order id
 
     public function __construct(
         public readonly CarbonImmutable $from,
@@ -104,6 +104,49 @@ class SalesReport
             ->get();
     }
 
+    /**
+     * Every product sold, in no order. Sales are before order discounts and add up to `products` in
+     * totals(). In the profit each line carries its share of the discount, so that adds up too.
+     *
+     * @return Collection<int, array{id: int, name: string, image: ?string, category: ?string, pieces: int, sales: int, profit: int, uncosted: int}>
+     */
+    public function byProduct(): Collection
+    {
+        $returned = OrderReturnItem::query()->groupBy('order_item_id')->selectRaw('order_item_id, SUM(quantity) AS quantity');
+
+        return $this->items()
+            ->leftJoinSub($returned, 'returned', 'returned.order_item_id', '=', 'order_items.id')
+            ->join('product_variants', 'product_variants.id', '=', 'order_items.product_variant_id')
+            ->join('products', 'products.id', '=', 'product_variants.product_id')
+            ->selectRaw('products.id, products.name, products.image, products.category, order_items.order_id, order_items.unit_price, order_items.buy_price')
+            ->selectRaw('order_items.quantity - COALESCE(returned.quantity, 0) AS pieces')
+            ->toBase()
+            ->get()
+            ->where('pieces', '>', 0)
+            ->groupBy('id')
+            ->map(function (Collection $lines): array {
+                $costed = $lines->whereNotNull('buy_price');
+
+                return [
+                    'id' => (int) $lines[0]->id,
+                    'name' => $lines[0]->name,
+                    'image' => $lines[0]->image,
+                    'category' => $lines[0]->category,
+                    'pieces' => (int) $lines->sum('pieces'),
+                    'sales' => (int) $lines->sum(fn (object $line): int => $line->unit_price * $line->pieces),
+                    'profit' => (int) round($costed->sum(function (object $line): float {
+                        $order = $this->sold[$line->order_id];
+                        $sales = $line->unit_price * $line->pieces;
+                        $discount = $order['products'] > 0 ? $order['discount'] * $sales / $order['products'] : 0;
+
+                        return $sales - $discount - $line->buy_price * $line->pieces;
+                    })),
+                    'uncosted' => (int) $lines->whereNull('buy_price')->sum('pieces'),
+                ];
+            })
+            ->values();
+    }
+
     /** Orders that are not in the sales. @return array<string, array{orders: int, total: int}> keyed by status */
     public function notCounted(): array
     {
@@ -159,6 +202,15 @@ class SalesReport
         };
     }
 
+    /** Orders of any status made on these days in Dhaka. @return Builder<Order> */
+    public static function ordersBetween(CarbonImmutable $from, CarbonImmutable $to, ?int $channelId = null): Builder
+    {
+        return Order::query()
+            ->where('orders.created_at', '>=', $from->startOfDay()->utc())
+            ->where('orders.created_at', '<', $to->addDay()->startOfDay()->utc())
+            ->when($channelId, fn (Builder $query) => $query->where('orders.sales_channel_id', $channelId));
+    }
+
     private function load(): Collection
     {
         $items = $this->sums($this->items(), 'order_items.quantity');
@@ -174,6 +226,7 @@ class SalesReport
             ->whereIn('status', OrderStatus::sold())
             ->toBase()
             ->get(['id', 'sales_channel_id', 'subtotal', 'delivery_charge', 'discount', 'total', 'created_at'])
+            ->keyBy('id')
             ->map(function (object $order) use ($items, $returnedItems, $returnedValues): array {
                 $kept = fn (string $key): int => (int) ($items->get($order->id)->{$key} ?? 0) - (int) ($returnedItems->get($order->id)->{$key} ?? 0);
                 $returnedValue = (int) ($returnedValues[$order->id] ?? 0);
@@ -222,10 +275,7 @@ class SalesReport
     /** @return Builder<Order> */
     private function orders(): Builder
     {
-        return Order::query()
-            ->where('orders.created_at', '>=', $this->from->startOfDay()->utc())
-            ->where('orders.created_at', '<', $this->to->addDay()->startOfDay()->utc())
-            ->when($this->channelId, fn (Builder $query) => $query->where('orders.sales_channel_id', $this->channelId));
+        return self::ordersBetween($this->from, $this->to, $this->channelId);
     }
 
     /** Lines of the sold orders. @return Builder<OrderItem> */

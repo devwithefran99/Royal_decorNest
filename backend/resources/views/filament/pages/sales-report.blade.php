@@ -20,28 +20,7 @@
 @endphp
 
 <x-filament-panels::page>
-    {{-- Filters --}}
-    <div class="grid gap-3">
-        @include('filament.pages.period')
-
-        <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
-            @include('filament.pages.period-dates')
-
-            <label class="rd-text col-span-2 grid gap-1 text-xs font-medium sm:w-56">
-                Sold from
-                <select class="rd-input" wire:model.live="channel">
-                    <option value="">All pages and shop</option>
-                    @foreach ($channels as $id => $name)
-                        <option value="{{ $id }}">{{ $name }}</option>
-                    @endforeach
-                </select>
-            </label>
-        </div>
-
-        <p class="rd-text text-sm">
-            <strong class="rd-heading">{{ $days }}</strong>, compared with {{ $previousDays }}
-        </p>
-    </div>
+    @include('filament.pages.report-filters')
 
     <div class="grid gap-4 transition-opacity lg:gap-6" wire:loading.class="opacity-50" wire:target="choosePeriod, from, to, channel">
         {{-- Headline numbers --}}

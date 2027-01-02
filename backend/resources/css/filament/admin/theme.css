@@ -786,6 +786,109 @@
     }
 }
 
+/* A few choices inside a card, one of them on */
+.rd-seg {
+    @apply flex w-full gap-1 rounded-lg p-1 sm:inline-flex sm:w-auto;
+    background: color-mix(in oklab, var(--rd-text) 12%, transparent);
+
+    & button {
+        @apply min-h-10 flex-1 cursor-pointer rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 sm:min-h-9 sm:px-4;
+        color: var(--rd-text);
+    }
+
+    & button:hover {
+        color: var(--rd-heading);
+    }
+
+    & button[aria-pressed='true'] {
+        @apply bg-primary-500 font-semibold text-gray-950;
+    }
+}
+
+.rd-trend {
+    @apply flex items-center gap-0.5 px-2;
+
+    & svg {
+        @apply h-3 w-3;
+    }
+}
+
+/* A list with pictures: photo or initials | name, bar and details */
+.rd-rank {
+    @apply -mx-2 grid;
+
+    & > li + li {
+        @apply border-t;
+        border-color: color-mix(in oklab, var(--rd-text) 12%, transparent);
+    }
+
+    & a {
+        @apply grid items-center gap-x-3 rounded-lg px-2 py-3 transition-colors duration-150;
+        grid-template-columns: 3rem minmax(0, 1fr);
+    }
+
+    & a:hover {
+        background: color-mix(in oklab, var(--primary-500) 8%, transparent);
+    }
+
+    & .rd-product-photo {
+        grid-area: auto;
+    }
+
+    & .rd-icon {
+        @apply h-12 w-12 rounded-full text-sm font-semibold;
+    }
+
+    & .rd-bar {
+        @apply mt-2 h-1.5;
+    }
+}
+
+.rd-rank-picture {
+    @apply relative;
+}
+
+.rd-rank-number {
+    @apply absolute -start-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] leading-none font-bold tabular-nums;
+    color: var(--rd-heading);
+    background: color-mix(in oklab, var(--rd-text) 25%, var(--rd-card));
+    box-shadow: 0 0 0 2px var(--rd-card);
+}
+
+/* The first three */
+.rd-rank > li:nth-child(-n + 3) .rd-rank-number {
+    @apply bg-primary-500 text-gray-950;
+}
+
+.rd-rank-top {
+    @apply flex items-start justify-between gap-3;
+}
+
+.rd-rank-name {
+    @apply line-clamp-2 min-w-0 text-sm leading-snug font-medium;
+    color: var(--rd-heading);
+}
+
+.rd-rank-value {
+    @apply shrink-0 text-sm font-semibold tabular-nums;
+    color: var(--rd-heading);
+}
+
+.rd-rank-note {
+    @apply mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs;
+    color: var(--rd-text);
+}
+
+/* Two sums side by side inside a card */
+.rd-box {
+    @apply min-w-0 rounded-lg p-3;
+    background: color-mix(in oklab, var(--rd-text) 8%, transparent);
+}
+
+.rd-dot {
+    @apply inline-block h-2.5 w-2.5 shrink-0 rounded-full;
+}
+
 /* Tall enough to read on a phone */
 .rd-graph .fi-wi-chart-frame {
     height: 280px;
