@@ -185,10 +185,10 @@
     background-image: linear-gradient(115deg, rgb(255 253 248 / 0.45), rgb(255 253 248 / 0) 65%);
     transition: background-color 1.2s ease-in-out;
   }
-  .hero-tone[data-tone='1'] { --tone: #ecccba; --shape: #b8705c; } /* rose ivory */
+  .hero-tone[data-tone='1'] { --tone: #cdd8da; --shape: #557a88; } /* blue ivory */
   .hero-tone[data-tone='2'] { --tone: #d6d8b6; --shape: #7f8c50; } /* sage ivory */
   .hero-tone[data-tone='3'] { --tone: #e2cdb0; --shape: #a06c42; } /* almond */
-  .hero-tone[data-tone='4'] { --tone: #dccfd0; --shape: #8f6b7a; } /* pearl */
+  .hero-tone[data-tone='4'] { --tone: #dad3c6; --shape: #7c7365; } /* pearl */
   .hero-shape {
     background-color: var(--shape);
     background-image: radial-gradient(circle at 35% 30%, rgb(255 250 235 / 0.55), rgb(255 250 235 / 0) 48%, rgb(20 12 4 / 0.55) 88%);
@@ -205,10 +205,10 @@
     --muted: #b5ac9c;
     background-image: linear-gradient(115deg, rgb(11 11 12 / 0.45), rgb(11 11 12 / 0) 65%);
   }
-  .dark .hero-tone[data-tone='1'] { --tone: #301b14; }
+  .dark .hero-tone[data-tone='1'] { --tone: #15222a; }
   .dark .hero-tone[data-tone='2'] { --tone: #1f2414; }
   .dark .hero-tone[data-tone='3'] { --tone: #2a1f17; }
-  .dark .hero-tone[data-tone='4'] { --tone: #261d22; }
+  .dark .hero-tone[data-tone='4'] { --tone: #24211c; }
   .dark .hero-tone .eyebrow { color: var(--color-gold-400); }
   .grain { position: relative; }
   .grain::after {
